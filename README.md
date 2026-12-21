@@ -1,8 +1,18 @@
 # Toca y aprende
 
-App para aprender a tocar el bajo y el piano desde cero: lecciones de teoría, afinador de bajo,
+App familiar para aprender bajo, guitarra, ukelele, piano y ajedrez: lecciones de teoría, afinador,
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
 (bien), amarillo (a destiempo) o rojo (equivocada), escuchando el instrumento por el micrófono.
+
+- **Ajedrez en 10 niveles**: primeros pasos, reglas especiales (enroque, captura al paso, coronar,
+  ahogado), piezas gratis, mate en 1, ataque doble, clavadas y enfiladas, mate en 2, finales contra
+  el móvil, aperturas y partidas completas. Además, partida libre contra el móvil (fácil, medio,
+  difícil) o entre dos personas.
+- **Premios**: puntos y monedas por lección, meta diaria, racha con protectores, calendario,
+  insignias, un diploma por cada nivel terminado y una liga semanal entre los usuarios de la casa.
+- **Personaje animado** de cada usuario (respira, parpadea, salta y saluda) con peinados, colores y
+  complementos que se compran con monedas o se ganan con insignias.
+- **Tarjeta de racha y diplomas** para compartir por WhatsApp o guardar.
 
 ## Cómo sale una versión nueva
 
@@ -47,6 +57,9 @@ Hace falta Java 17 o superior y, del SDK de Android, `platforms;android-35` y `b
 
 ```bash
 node tests/pitch.test.js
+node tests/chess.test.js
 ```
 
-Comprueba que la detección de notas reconoce bien tonos de bajo (Mi1 a Mi3) y de piano (Do3 a Do6).
+La primera comprueba que la detección de notas reconoce bien tonos de bajo (Mi1 a Mi3) y de piano
+(Do3 a Do6). La segunda comprueba las reglas del ajedrez contando todas las jugadas posibles en
+posiciones de referencia, que cada problema de los 10 niveles tenga solución y que el móvil sepa dar mate.

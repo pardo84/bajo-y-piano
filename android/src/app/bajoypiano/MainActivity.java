@@ -120,6 +120,7 @@ public class MainActivity extends Activity {
         updater = new Updater(this, web);
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update(String url) { runOnUiThread(() -> updater.start(url)); }
+            @JavascriptInterface public void shareImage(String b64, String text) { compartir(b64, text); }
         }, "AndroidApp");
 
         if (saved != null) web.restoreState(saved);
@@ -157,6 +158,28 @@ public class MainActivity extends Activity {
         web.evaluateJavascript(
             "(function(){var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()",
             r -> { if (!"1".equals(r)) finish(); });
+    }
+
+    // Guarda la imagen (racha o diploma) y abre el menú de compartir de Android
+    private void compartir(String b64, String text) {
+        try {
+            byte[] png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            java.io.File d = ShareProvider.dir(this);
+            java.io.File[] viejos = d.listFiles();
+            if (viejos != null) for (java.io.File v : viejos) v.delete();
+            String name = "toca-y-aprende-" + System.currentTimeMillis() + ".png";
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(d, name))) { out.write(png); }
+            Uri uri = Uri.parse("content://" + ShareProvider.AUTH + "/" + name);
+            Intent it = new Intent(Intent.ACTION_SEND);
+            it.setType("image/png");
+            it.putExtra(Intent.EXTRA_STREAM, uri);
+            if (text != null && !text.isEmpty()) it.putExtra(Intent.EXTRA_TEXT, text);
+            it.setClipData(android.content.ClipData.newRawUri("", uri));
+            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(() -> startActivity(Intent.createChooser(it, "Compartir")));
+        } catch (Exception e) {
+            runOnUiThread(() -> android.widget.Toast.makeText(this, "No se ha podido compartir la imagen", android.widget.Toast.LENGTH_SHORT).show());
+        }
     }
 
     @Override

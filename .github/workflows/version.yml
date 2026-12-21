@@ -29,6 +29,9 @@ jobs:
       - name: Probar la detección de notas
         run: node tests/pitch.test.js
 
+      - name: Probar el ajedrez
+        run: node tests/chess.test.js
+
       - name: Herramientas de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
