@@ -357,6 +357,163 @@ function parseChordsES(src) {
   }
   return { ch: ch.length ? ch : null, err: null };
 }
+
+// ===== Audio propio: se guarda solo en este dispositivo (IndexedDB) =====
+const AudioDB = {
+  db: null,
+  open() {
+    return this.db || (this.db = new Promise((ok, ko) => {
+      const r = indexedDB.open('bajo-piano-audio', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('f');
+      r.onsuccess = () => ok(r.result); r.onerror = () => { this.db = null; ko(r.error); };
+    }));
+  },
+  async op(mode, fn) {
+    const db = await this.open();
+    return new Promise((ok, ko) => { const tx = db.transaction('f', mode), req = fn(tx.objectStore('f')); tx.oncomplete = () => ok(req.result); tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error); });
+  },
+  get(k) { return this.op('readonly', s => s.get(k)); },
+  put(k, v) { return this.op('readwrite', s => s.put(v, k)); },
+  del(k) { return this.op('readwrite', s => s.delete(k)); }
+};
+// Relación entre tiempo de partitura (en tiempos) y segundo de la grabación.
+// a = { off, beats?, mapBpm? }: beats son los pulsos detectados (en segundos desde off).
+function beatMap(a, bpm) {
+  const B = a.beats && a.beats.length > 3 && a.mapBpm === bpm ? a.beats : null, sp = 60 / bpm, off = +a.off || 0, n = B ? B.length : 0;
+  const rel = b => {
+    if (!B) return b * sp;
+    if (b <= 0) return b * (B[1] - B[0]);
+    if (b >= n - 1) return B[n - 1] + (b - n + 1) * (B[n - 1] - B[n - 2]);
+    const i = Math.floor(b); return B[i] + (b - i) * (B[i + 1] - B[i]);
+  };
+  const inv = x => {
+    const r = x - off;
+    if (!B) return r / sp;
+    if (r <= 0) return r / (B[1] - B[0]);
+    if (r >= B[n - 1]) return n - 1 + (r - B[n - 1]) / (B[n - 1] - B[n - 2]);
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (B[m] <= r) lo = m; else hi = m; }
+    return lo + (r - B[lo]) / (B[lo + 1] - B[lo]);
+  };
+  return { t: b => off + rel(b), inv };
+}
+
+// ===== Borrador de la línea de bajo a partir de una grabación =====
+// Filtra los graves, busca el pulso (seguimiento de pulsos por programación dinámica)
+// y decide la nota de cada corchea por votación de los fotogramas de YIN.
+async function transcribeBass(buf, fixedBpm, prog, fromSec) {
+  const sr = 5512, len = Math.ceil(buf.duration * sr);
+  // Canal 0: graves para el tono; canal 1: solo lo más grave, para saber si suena el bajo
+  const oc = new OfflineAudioContext(2, len, sr);
+  const src = oc.createBufferSource(); src.buffer = buf;
+  const mg = oc.createChannelMerger(2), lp = (f, from) => { const a = oc.createBiquadFilter(), b = oc.createBiquadFilter(); a.type = b.type = 'lowpass'; a.frequency.value = b.frequency.value = f; from.connect(a); a.connect(b); return b; };
+  lp(260, src).connect(mg, 0, 0); lp(100, src).connect(mg, 0, 1); mg.connect(oc.destination); src.start();
+  const rb = await oc.startRendering(), x = rb.getChannelData(0), xl = rb.getChannelData(1);
+  let pk = 0; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+  if (pk < 1e-4) throw new Error('silencio');
+  for (let i = 0; i < x.length; i++) x[i] *= .5 / pk;
+  const pause = () => new Promise(r => setTimeout(r, 0));
+
+  // 1) Envolvente de ataques
+  const H = 64, fr = sr / H, nF = Math.floor((x.length - 128) / H);
+  const e = new Float32Array(nF);
+  let emax = 0;
+  for (let i = 0; i < nF; i++) { let s = 0; for (let j = i * H, k = j + 128; j < k; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / 128); emax = Math.max(emax, e[i]); }
+  const o = new Float32Array(nF);
+  for (let i = 1; i < nF; i++) o[i] = Math.max(0, Math.log(Math.max(e[i], emax * 1e-3)) - Math.log(Math.max(e[i - 1], emax * 1e-3)));
+  { let m = 0, v = 0; for (let i = 0; i < nF; i++) m += o[i]; m /= nF; for (let i = 0; i < nF; i++) v += (o[i] - m) ** 2; const sd = Math.sqrt(v / nF) || 1; for (let i = 0; i < nF; i++) o[i] /= sd; }
+
+  // 2) Tempo
+  let P;
+  if (fixedBpm) P = fr * 60 / fixedBpm;
+  else {
+    let best = -1e9;
+    for (let L = Math.floor(fr * 60 / 200); L <= Math.ceil(fr * 60 / 55); L++) {
+      let r = 0; for (let i = 0; i + L < nF; i++) r += o[i] * o[i + L];
+      const bp = fr * 60 / L, w = Math.exp(-.5 * (Math.log2(bp / 100) / 1) ** 2), s = r / (nF - L) * w;
+      if (s > best) { best = s; P = L; }
+    }
+    // Entre un tempo y su doble, se prefiere el más lento si también marca bien el pulso
+    const ac2 = L => { let r = 0; for (let i = 0; i + L < nF; i++) r += o[i] * o[i + L]; return r / (nF - L); };
+    if (fr * 60 / P > 125 && fr * 60 / (2 * P) >= 55 && ac2(2 * P) > .5 * ac2(P)) P *= 2;
+  }
+  prog(10);
+
+  // 3) Pulsos (programación dinámica)
+  const sc = new Float32Array(nF), bk = new Int32Array(nF).fill(-1), alpha = 100;
+  for (let i = 0; i < nF; i++) {
+    let bv = -1e9, bj = -1;
+    for (let j = i - Math.round(2 * P); j <= i - Math.round(P / 2); j++) {
+      if (j < 0) continue;
+      const v = sc[j] - alpha * Math.log((i - j) / P) ** 2;
+      if (v > bv) { bv = v; bj = j; }
+    }
+    sc[i] = o[i] + (bj >= 0 ? Math.max(0, bv) : 0); bk[i] = bv > 0 ? bj : -1;
+  }
+  let last = nF - 1; for (let i = Math.max(0, nF - Math.round(2 * P)); i < nF; i++) if (sc[i] > sc[last]) last = i;
+  const bf = []; for (let i = last; i >= 0; i = bk[i]) bf.unshift(i);
+  const B = bf.map(i => (i * H + 64) / sr);
+  if (B.length < 8) throw new Error('sin pulso');
+  prog(20);
+
+  // 4) Tono de los graves cada 23 ms
+  const W = 512, HP = 128, nP = Math.floor((x.length - W) / HP);
+  const pc = new Int8Array(nP).fill(-1), pw = new Float32Array(nP), pe = new Float32Array(nP);
+  for (let k = 0; k < nP; k++) {
+    const r = yin(x.subarray(k * HP, k * HP + W), sr);
+    let s2 = 0; for (let j = k * HP, z = j + W; j < z; j++) s2 += xl[j] * xl[j];
+    pe[k] = Math.sqrt(s2 / W);
+    if (r.f >= 37 && r.f <= 300) { pc[k] = ((Math.round(69 + 12 * Math.log2(r.f / 440)) % 12) + 12) % 12; pw[k] = r.rms * r.c; }
+    if (k % 400 === 399) { prog(20 + Math.round(k / nP * 75)); await pause(); }
+  }
+  const tc = k => (k * HP + W / 2) / sr;
+
+  // 5) Una casilla por corchea
+  const slots = [];
+  for (let i = 0; i < B.length - 1; i++) for (let j = 0; j < 2; j++) {
+    const d = (B[i + 1] - B[i]) / 2, s0 = B[i] + j * d, s1 = s0 + d;
+    const v = new Float32Array(12); let en = 0, nn = 0, tot = 0;
+    const k0 = Math.max(0, Math.ceil((s0 + d * .1) * sr / HP - W / 2 / HP)), k1 = Math.min(nP - 1, Math.floor(s1 * sr / HP - W / 2 / HP));
+    for (let k = k0; k <= k1; k++) { en += pe[k]; nn++; if (pc[k] >= 0) { v[pc[k]] += pw[k]; tot += pw[k]; } }
+    let bp = 0; for (let q = 1; q < 12; q++) if (v[q] > v[bp]) bp = q;
+    let mid = 0, mn = 0; for (let k = Math.max(0, Math.round((s0 + d * .4) * sr / HP - W / 2 / HP)); k <= Math.min(nP - 1, Math.round((s0 + d * .9) * sr / HP - W / 2 / HP)); k++) { mid += pe[k]; mn++; }
+    let on = 0; for (let f = Math.max(1, Math.floor((s0 - .03) * fr)); f <= Math.min(nF - 1, Math.ceil((s0 + .05) * fr)); f++) on = Math.max(on, o[f]);
+    slots.push({ beat: i, pc: tot > 0 && v[bp] / tot > .35 ? bp : -1, en: nn ? en / nn : 0, on, mid: mn ? mid / mn : 0 });
+  }
+  const med = a => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+  const eMed = med(slots.filter(s => s.pc >= 0).map(s => s.en));
+  slots.forEach(s => { if (s.pc >= 0 && s.en < eMed * .3) s.pc = -1; });
+  const onMed = med(slots.filter(s => s.pc >= 0).map(s => s.on));
+  const from = (fromSec || 0) - .15, first = slots.findIndex(s => s.pc >= 0 && B[s.beat] + (s === slots[s.beat * 2] ? 0 : (B[s.beat + 1] - B[s.beat]) / 2) >= from);
+  if (first < 0) throw new Error('sin notas');
+  let lastS = slots.length - 1; while (slots[lastS].pc < 0) lastS--;
+  const startBeat = slots[first].beat, q0 = startBeat * 2;
+
+  // 6) Notas: corcheas, unidas si no hay ataque nuevo; silencios agrupados
+  const notes = [];
+  for (let q = q0; q <= lastS; q++) {
+    const s = slots[q], b = (q - q0) / 2, prev = notes[notes.length - 1];
+    if (s.pc < 0) { if (prev && prev.rest && prev.d < 4) prev.d += .5; else notes.push({ rest:true, b, d:.5 }); continue; }
+    const m = 28 + ((s.pc - 4 + 12) % 12);
+    // Misma nota sin golpe nuevo y con el sonido apagándose: es la misma nota que sigue sonando
+    const ps = slots[q - 1];
+    if (prev && !prev.rest && prev.m === m && prev.d < 4 && ps && s.mid < ps.mid * .9 && s.on < onMed * .6) prev.d += .5;
+    else notes.push({ m, b, d:.5 });
+  }
+  const flats = notes.filter(n => !n.rest && [3, 8, 10].includes(n.m % 12)).length >= notes.filter(n => !n.rest && [1, 6].includes(n.m % 12)).length;
+  const NS = flats ? ['Do','Reb','Re','Mib','Mi','Fa','Solb','Sol','Lab','La','Sib','Si'] : ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+  const dur = d => d === 1 ? '' : '*' + String(d).replace(/^0\./, '.');
+  let text = '', bar = 0;
+  notes.forEach(n => {
+    const nb = Math.floor(n.b / 4 + 1e-9);
+    if (text && nb > bar) { text += (nb - bar > 0 ? ' |' : '') + (nb % 4 === 0 ? '\n' : ' '); bar = nb; } else if (text) text += ' ';
+    text += n.rest ? '-' + dur(n.d) : NS[n.m % 12] + (Math.floor(n.m / 12) - 1) + dur(n.d);
+  });
+  const ivs = []; for (let i = 1; i < B.length; i++) ivs.push(B[i] - B[i - 1]);
+  const bpm = fixedBpm ? Math.round(fixedBpm) : Math.round(60 / med(ivs));
+  const off = B[startBeat];
+  prog(100);
+  return { text, bpm, off: Math.round(off * 1000) / 1000, beats: B.slice(startBeat).map(t => Math.round((t - off) * 1000) / 1000), count: notes.filter(n => !n.rest).length };
+}
 function playList(ms, inst, gap) {
   const c = ctx(); let t = c.currentTime + .05;
   ms.forEach(m => { tone(m, t, gap || .5, inst); t += gap || .55; });
@@ -740,7 +897,7 @@ const VIEWS = {
       P.lastQ = q.value; save();
       const rows = [
         ...Object.entries(SONGS).filter(([, s]) => s.inst === P.inst).map(([id, s]) => ({ id, s, mine:false })),
-        ...(P.mine || []).filter(s => s.inst === P.inst).map(s => ({ id:'m_' + s.id, s:{ ...s, info:'Mi canción', lvl:'Mía' }, mine:true }))
+        ...(P.mine || []).filter(s => s.inst === P.inst).map(s => ({ id:'m_' + s.id, s:{ ...s, info: s.audio ? 'Mi canción · con audio' : 'Mi canción', lvl:'Mía' }, mine:true }))
       ].filter(r => !k || norm(r.s.t + ' ' + r.s.info + ' ' + (r.s.tags || '')).includes(k));
       const L = $('#sList'); L.textContent = '';
       if (!rows.length) {
@@ -780,16 +937,87 @@ const VIEWS = {
         <label class="stack" style="gap:6px"><span>Instrumento</span><select id="eInst" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><option value="bajo">Bajo</option><option value="piano">Piano</option></select></label>
         <label class="stack" style="gap:6px"><span>Tempo (ppm)</span><input id="eBpm" type="number" min="40" max="200" step="5" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       </div>
+      <div class="card stack" style="gap:10px">
+        <b>Canción de fondo (tu audio)</b>
+        <p class="small mut" style="margin:0">Elige un MP3 o M4A de tu móvil: suena mientras tocas y se guarda solo en este dispositivo. Usa auriculares; si suena por el altavoz, el micrófono también la oye.</p>
+        <input type="file" id="eFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav" hidden>
+        <div class="row"><button class="sec" id="ePick">Elegir audio</button><span class="small" id="eAudName" style="overflow-wrap:anywhere"></span><button id="eAudDel" hidden>Quitar</button></div>
+        <div id="eAudOpts" class="stack" style="gap:10px" hidden>
+          <div class="row small" style="gap:10px"><span>La nota 1 empieza en el segundo</span><div class="tempo"><button id="eOffM" aria-label="Un poco antes">−</button><input id="eOff" type="number" step="0.01" min="0" inputmode="decimal" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:96px;min-height:40px;text-align:center"><button id="eOffP" aria-label="Un poco después">+</button></div></div>
+          <div class="row"><button class="sec" id="eSync">Probar sincronía</button><button class="pri" id="eAuto">Sacar notas del audio</button></div>
+          <p class="small mut" style="margin:0">«Probar sincronía» pone la canción con clics en cada pulso: si el clic va antes o después del golpe, mueve el segundo de inicio. Para «Sacar notas», si la canción empieza sin bajo, pon antes el segundo en que entra el bajo.</p>
+          <div id="eAutoMsg" class="small" aria-live="polite"></div>
+        </div>
+      </div>
       <label class="stack" style="gap:6px"><span>Notas</span>
         <textarea id="eSrc" rows="5" spellcheck="false" placeholder="Mi1 Mi1 La1*2 | Re2 Re2 La1*2" style="border-radius:14px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:16px;font-family:inherit"></textarea></label>
       <div class="note small">Escribe cada nota con su nombre y su octava, separadas por espacios: <b>Do Re Mi Fa Sol La Si</b>, con <b>#</b> o <b>b</b> para sostenido o bemol. La duración va detrás de un asterisco en tiempos: <b>*2</b> blanca, <b>*.5</b> corchea; sin asterisco es una negra. Un guion <b>-</b> es un silencio y la barra <b>|</b> separa compases (es opcional). En el bajo, la cuerda Mi al aire es <b>Mi1</b> y la La al aire es <b>La1</b>; en el piano, el Do central es <b>Do4</b>.</div>
-      <label class="stack" style="gap:6px"><span>Acordes para el acompañamiento (opcional, uno por compás)</span><input id="eCh" placeholder="Mib Sib Dom Solm" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
+      <label class="stack" style="gap:6px"><span>Acordes para el acompañamiento (opcional, uno por compás; déjalo vacío si no los quieres)</span><input id="eCh" placeholder="Mib Sib Dom Solm" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       <div id="eErr" aria-live="polite"></div>
       <div class="paper"><canvas id="ePrev" role="img" aria-label="Vista previa de las primeras notas"></canvas></div>
       <div class="row"><button class="pri" id="eSave">Guardar</button><button class="sec" id="ePlay">Escuchar</button>${cur ? '<button id="eDel">Borrar</button>' : ''}</div>
     </div>`;
     const $ = x => app.querySelector(x);
     $('#eT').value = s.t; $('#eInst').value = s.inst; $('#eBpm').value = s.bpm; $('#eSrc').value = s.src; $('#eCh').value = s.ch || '';
+    // Audio propio: aud = datos guardados con la canción; blob = el archivo (en IndexedDB)
+    let aud = cur && cur.audio ? { ...cur.audio } : null, blob = null, blobChanged = false, lastAuto = aud && aud.mapBpm || null, syncEl = null, syncBus = null, syncT = 0;
+    const autoMsg = (t, err) => { const b = $('#eAutoMsg'); b.textContent = ''; if (t) { const d = document.createElement('div'); d.className = 'note' + (err ? ' err' : ''); d.textContent = t; b.append(d); } };
+    const showAud = () => {
+      $('#eAudName').textContent = aud ? aud.name : '';
+      $('#ePick').textContent = aud ? 'Cambiar audio' : 'Elegir audio';
+      $('#eAudDel').hidden = !aud; $('#eAudOpts').hidden = !aud;
+      if (aud) $('#eOff').value = (+aud.off || 0).toFixed(2);
+    };
+    showAud();
+    if (aud) AudioDB.get(cur.id).then(v => { if (v && v.blob) blob = v.blob; else autoMsg('No encuentro el audio guardado en este móvil. Elígelo otra vez.', true); })
+      .catch(() => autoMsg('Este navegador no deja leer el audio guardado.', true));
+    const stopSync = () => { clearTimeout(syncT); if (syncEl) { syncEl.pause(); URL.revokeObjectURL(syncEl.src); syncEl = null; } if (syncBus) { try { syncBus.disconnect(); } catch (e) {} syncBus = null; } const b = $('#eSync'); if (b) b.textContent = 'Probar sincronía'; };
+    cleanup.push(stopSync);
+    $('#ePick').onclick = () => $('#eFile').click();
+    $('#eFile').onchange = e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      if (f.size > 60e6) { autoMsg('Este archivo es muy grande (más de 60 MB). Usa un MP3 normal de la canción.', true); return; }
+      stopSync(); blob = f; blobChanged = true; aud = { name: f.name.slice(0, 120), off: 0 }; lastAuto = null; showAud();
+      autoMsg('Audio elegido. Pulsa «Sacar notas del audio» para tener un borrador del bajo, o escribe tú las notas. Recuerda guardar.');
+    };
+    $('#eAudDel').onclick = () => { stopSync(); aud = null; blob = null; blobChanged = true; showAud(); autoMsg(''); };
+    const setOff = v => { if (!aud) return; aud.off = Math.max(0, Math.round(v * 100) / 100); $('#eOff').value = aud.off.toFixed(2); };
+    $('#eOff').onchange = () => setOff(+$('#eOff').value || 0);
+    $('#eOffM').onclick = () => setOff((+aud.off || 0) - .05);
+    $('#eOffP').onclick = () => setOff((+aud.off || 0) + .05);
+    $('#eSync').onclick = async () => {
+      if (syncEl) { stopSync(); return; }
+      if (!blob) { autoMsg('Primero elige el audio.', true); return; }
+      const bpmV = Math.max(40, Math.min(200, Math.round(+$('#eBpm').value || 80))), map = beatMap(aud, bpmV), start = Math.max(0, map.t(-2));
+      const c = ctx(); syncEl = new Audio(URL.createObjectURL(blob)); syncEl.currentTime = start;
+      try { await syncEl.play(); } catch (e) { stopSync(); autoMsg('No puedo reproducir este archivo. Prueba con un MP3.', true); return; }
+      syncBus = c.createGain(); syncBus.connect(c.destination);
+      const base = c.currentTime - (syncEl.currentTime - start);
+      for (let b = 0; b < 8; b++) click(base + map.t(b) - start, b % 4 === 0, .2, syncBus);
+      $('#eSync').textContent = 'Parar';
+      syncT = setTimeout(stopSync, (map.t(8) - start) * 1000 + 400);
+    };
+    let armed2 = false;
+    $('#eAuto').onclick = async () => {
+      if ($('#eInst').value !== 'bajo') { autoMsg('Sacar notas del audio solo funciona para el bajo.', true); return; }
+      if (!blob) { autoMsg('Primero elige el audio.', true); return; }
+      if ($('#eSrc').value.trim() && !armed2) { armed2 = true; autoMsg('Esto sustituirá las notas que has escrito. Pulsa otra vez «Sacar notas» para seguir.'); return; }
+      armed2 = false; stopSync();
+      const btn = $('#eAuto'); btn.disabled = true;
+      const typed = Math.round(+$('#eBpm').value || 0), fixed = lastAuto && typed && typed !== lastAuto ? typed : null;
+      autoMsg('Analizando la canción… 0 %');
+      try {
+        const buf = await ctx().decodeAudioData(await blob.arrayBuffer());
+        const r = await transcribeBass(buf, fixed, p => { if ($('#eAutoMsg')) autoMsg(`Analizando la canción… ${p} %`); }, +aud.off || 0);
+        if (!$('#eSrc')) return;
+        $('#eSrc').value = r.text; $('#eBpm').value = r.bpm; lastAuto = r.bpm;
+        aud.off = r.off; aud.beats = r.beats; aud.mapBpm = r.bpm; showAud(); prev();
+        autoMsg(`He sacado ${r.count} notas a ${r.bpm} ppm, empezando en el segundo ${r.off.toFixed(2)}. Es un borrador: escúchalo con «Probar sincronía» y corrige las notas que no cuadren. Si el tempo sale el doble o la mitad, cámbialo arriba y vuelve a pulsar «Sacar notas»: usaré tu tempo.`);
+      } catch (e) {
+        autoMsg(e && /sin notas|silencio|sin pulso/.test(e.message) ? 'No he encontrado una línea de bajo clara en este audio. Puedes escribir tú las notas.' : 'No he podido leer este archivo de audio. Prueba con un MP3.', true);
+      } finally { const b = $('#eAuto'); if (b) b.disabled = false; }
+    };
     const read = () => {
       const r = parseES($('#eSrc').value), c = parseChordsES($('#eCh').value);
       const err = r.err || c.err || (!$('#eT').value.trim() ? 'Ponle un título.' : '') || (!r.n.length ? 'Escribe al menos una nota.' : '');
@@ -811,10 +1039,16 @@ const VIEWS = {
       const { r } = read(); const c = ctx(), sec = 60 / (+$('#eBpm').value || 80), t0 = c.currentTime + .1;
       r.n.forEach(n => tone(n.m, t0 + n.b * sec, n.d * sec * .95, $('#eInst').value));
     };
-    $('#eSave').onclick = () => {
+    $('#eSave').onclick = async () => {
       const { err } = read(); if (err) return;
       const item = { id: cur ? cur.id : Date.now().toString(36), t: $('#eT').value.trim().slice(0, 80), inst: $('#eInst').value,
-        bpm: Math.max(40, Math.min(200, Math.round(+$('#eBpm').value || 80))), src: $('#eSrc').value, ch: $('#eCh').value.trim() };
+        bpm: Math.max(40, Math.min(200, Math.round(+$('#eBpm').value || 80))), src: $('#eSrc').value, ch: $('#eCh').value.trim(),
+        audio: aud ? { name: aud.name, off: +aud.off || 0, beats: aud.beats, mapBpm: aud.mapBpm } : null };
+      if (blobChanged) {
+        $('#eSave').disabled = true;
+        try { if (blob) await AudioDB.put(item.id, { blob, name: aud.name }); else await AudioDB.del(item.id); }
+        catch (e) { $('#eSave').disabled = false; const d = document.createElement('div'); d.className = 'note err'; d.textContent = 'No he podido guardar el audio en este dispositivo (puede que falte espacio). La canción no se ha guardado.'; $('#eErr').append(d); return; }
+      }
       P.mine = (P.mine || []).filter(x => x.id !== item.id).concat(item);
       P.inst = item.inst; save(); go('songs');
     };
@@ -822,7 +1056,7 @@ const VIEWS = {
       let armed = false;
       $('#eDel').onclick = () => {
         if (!armed) { armed = true; $('#eDel').textContent = '¿Seguro? Pulsa otra vez para borrar'; return; }
-        P.mine = P.mine.filter(x => x.id !== cur.id); delete P.done['m_' + cur.id]; save(); go('songs');
+        P.mine = P.mine.filter(x => x.id !== cur.id); delete P.done['m_' + cur.id]; save(); AudioDB.del(cur.id).catch(() => {}); go('songs');
       };
     }
   },
@@ -832,7 +1066,7 @@ const VIEWS = {
     let song = null, songId = arg.song || (l && l.song) || null;
     if (songId && songId.startsWith('m_')) {
       const m = (P.mine || []).find(x => 'm_' + x.id === songId);
-      if (m) song = { t:m.t, inst:m.inst, bpm:m.bpm, n:parseES(m.src).n, ch:parseChordsES(m.ch).ch, mine:true, flats:/(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i.test(m.src) };
+      if (m) song = { t:m.t, inst:m.inst, bpm:m.bpm, n:parseES(m.src).n, ch:parseChordsES(m.ch).ch, mine:true, id:m.id, audio:m.audio || null, flats:/(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i.test(m.src) };
     } else if (songId) song = SONGS[songId];
     if (!song && !l) { go('songs'); return; }
     if (song) P.inst = song.inst;
@@ -843,7 +1077,9 @@ const VIEWS = {
     const inst = P.inst;
     const allBeats = all.length ? all[all.length - 1].b + all[all.length - 1].d : 4;
     const nBars = Math.max(1, Math.ceil(allBeats / 4 - 1e-9));
-    const R = { from: arg.from_ || 1, to: Math.min(arg.to || nBars, nBars), loop: !!arg.loop, band: arg.band ?? !!(song && (song.ch || song.drums)), guide: !!arg.guide };
+    const R = { from: arg.from_ || 1, to: Math.min(arg.to || nBars, nBars), loop: !!arg.loop, band: !!arg.band, guide: !!arg.guide, audio: arg.aud ?? true };
+    const hasAud = !!(song && song.audio);
+    const minB = hasAud ? Math.max(40, Math.round(song.bpm * .5)) : 40, maxB = hasAud ? song.bpm : 220;
     let bpm = arg.bpm || (song ? song.bpm : l.bpm);
     let mode = arg.mode || (P.mode === 'tap' ? 'tap' : 'mic');
     const keyId = l ? l.id : songId.startsWith('m_') ? songId : 's_' + songId;
@@ -860,6 +1096,7 @@ const VIEWS = {
       ${rehearse ? `<div class="card row" style="gap:10px 18px;padding:12px 16px">
         <label class="row small" style="gap:6px">Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Repetir en bucle</label>
+        ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Canción original (tu audio)</label>` : ''}
         <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Acompañamiento${song && song.ch ? ' (batería y acordes)' : ' (batería)'}</label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Guía (oír las notas)</label>
       </div>` : ''}
@@ -871,7 +1108,7 @@ const VIEWS = {
       </div>
       <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button><label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label></div>
       ${inst === 'bajo' ? fretHTML() : keyboardHTML(48, 72)}
-      <p class="mut small" id="tip">${inst === 'bajo' ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
+      <p class="mut small" id="tip">${inst === 'bajo' ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
     $('h1').textContent = title;
@@ -1003,8 +1240,26 @@ const VIEWS = {
     $('#toMic')?.addEventListener('click', e => { e.preventDefault(); go('mic', { from:'home' }); });
 
     const upd = () => { $('#bpm').textContent = bpm + ' ppm'; };
-    $('#slow').onclick = () => { if (!st) { bpm = Math.max(40, bpm - 5); upd(); } };
-    $('#fast').onclick = () => { if (!st) { bpm = Math.min(220, bpm + 5); upd(); } };
+    $('#slow').onclick = () => { if (!st) { bpm = Math.max(minB, bpm - 5); upd(); } };
+    $('#fast').onclick = () => { if (!st) { bpm = Math.min(maxB, bpm + 5); upd(); } };
+    if (bpm > maxB) bpm = maxB;
+    // Tu audio: se carga del dispositivo; la partitura se engancha a su posición
+    let audEl = null, lisT = 0;
+    const audMap = hasAud ? beatMap(song.audio, song.bpm) : null;
+    if (hasAud) AudioDB.get(song.id).then(v => {
+      if (!app.contains(cv)) return;
+      if (!v || !v.blob) { $('#mErr').insertAdjacentHTML('beforeend', '<div class="note err">No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo en «Editar».</div>'); return; }
+      audEl = new Audio(URL.createObjectURL(v.blob)); audEl.preload = 'auto';
+      const el = audEl; cleanup.push(() => { el.pause(); URL.revokeObjectURL(el.src); });
+    }).catch(() => {});
+    const useAud = () => !!(rehearse && audEl && R.audio);
+    const audLead = 4;
+    async function audStart(now) {
+      const rate = bpm / song.bpm, pos = Math.max(0, audMap.t(-audLead + off));
+      audEl.playbackRate = rate; audEl.preservesPitch = true; audEl.currentTime = pos;
+      st.t0 = now + (audMap.t(off) - pos) / rate;
+      try { await audEl.play(); } catch (e) {}
+    }
     $('#metro').onchange = e => { P.metro = e.target.checked; save(); };
     if (rehearse) {
       const fix = () => { R.from = +$('#rFrom').value; R.to = +$('#rTo').value; if (R.to < R.from) { R.to = R.from; $('#rTo').value = R.to; } section(); markNext(); draw(); };
@@ -1012,6 +1267,7 @@ const VIEWS = {
       $('#rLoop').onchange = e => R.loop = e.target.checked;
       $('#rBand').onchange = e => R.band = e.target.checked;
       $('#rGuide').onchange = e => R.guide = e.target.checked;
+      if (hasAud) $('#rAud').onchange = e => R.audio = e.target.checked;
     }
 
     // Todo el sonido de una sesión pasa por "bus": al parar se corta de golpe
@@ -1038,6 +1294,12 @@ const VIEWS = {
     }
 
     $('#listen').onclick = () => {
+      if (useAud()) {
+        const rate = bpm / song.bpm, p0 = audMap.t(off);
+        audEl.playbackRate = rate; audEl.preservesPitch = true; audEl.currentTime = p0; audEl.play().catch(() => {});
+        clearTimeout(lisT); lisT = setTimeout(() => { if (!st && audEl) audEl.pause(); }, (audMap.t(off + total) - p0) / rate * 1000);
+        return;
+      }
       const c = ctx(), sec = 60 / bpm, t0 = c.currentTime + .1;
       notes.forEach(n => tone(n.m, t0 + n.b * sec, n.d * sec * .95, inst));
     };
@@ -1050,6 +1312,7 @@ const VIEWS = {
         try { st.bus.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => st0.disconnect(), 100); } catch (e) {}
       }
       cancelAnimationFrame(raf); st = null;
+      if (audEl) audEl.pause();
     }
     let st0 = null;
     cleanup.push(stop);
@@ -1062,7 +1325,7 @@ const VIEWS = {
           const last = played ? notes.map(n => n.res || 'miss') : st.lastRes || null;
           if (played) passes.push(passAcc());
           stop();
-          if (last) results(last); else go('practice', { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide });
+          if (last) results(last); else go('practice', { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide, aud:R.audio });
         } else { stop(); go('practice', { ...arg, bpm, mode }); }
         return;
       }
@@ -1071,16 +1334,28 @@ const VIEWS = {
       const c = ctx(), sec = 60 / bpm;
       notes.forEach(n => { n.res = null; }); markNext(); windows(sec);
       const bus = c.createGain(); bus.connect(c.destination); st0 = bus;
-      st = { t0: c.currentTime + .3 + 4 * sec, running:true, bus, pass:1, next:false };
-      for (let i = 0; i < 4; i++) click(c.currentTime + .3 + i * sec, i === 0, .12, bus);
-      schedulePass(st.t0, bus);
+      clearTimeout(lisT);
+      if (useAud()) {
+        st = { t0: c.currentTime + 9, running:true, bus, pass:1, next:true, aud:true };
+        audStart(c.currentTime);
+      } else {
+        st = { t0: c.currentTime + .3 + 4 * sec, running:true, bus, pass:1, next:false };
+        for (let i = 0; i < 4; i++) click(c.currentTime + .3 + i * sec, i === 0, .12, bus);
+        schedulePass(st.t0, bus);
+      }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
-      if (rehearse) ['#rFrom', '#rTo', '#rBand', '#rGuide'].forEach(s => $(s).disabled = true);
+      if (rehearse) ['#rFrom', '#rTo', '#rBand', '#rGuide', '#rAud'].forEach(s => { if ($(s)) $(s).disabled = true; });
       const loop = () => {
         if (!st) return;
-        const now = ac.currentTime, beat = (now - st.t0) / sec;
+        const now = ac.currentTime;
+        if (st.aud && audEl && !audEl.paused && !audEl.seeking) {
+          // La partitura sigue a la grabación (también si el tempo de la canción varía)
+          const est = now - (audMap.inv(audEl.currentTime) - off) * sec, dd = est - st.t0;
+          st.t0 = Math.abs(dd) > .25 ? est : st.t0 + dd * .15;
+        }
+        const beat = (now - st.t0) / sec;
         countEl.textContent = beat < 0 ? String(Math.ceil(-beat)) : '';
         notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); markNext(); } });
         if (R.loop && rehearse) {
@@ -1089,7 +1364,7 @@ const VIEWS = {
             notes.forEach(n => { if (!n.res) n.res = 'miss'; });
             const a = passAcc(); passes.push(a); st.lastRes = notes.map(n => n.res);
             showChip(`Pasada ${st.pass}: ${a} %${passes.length > 1 ? (a > passes[passes.length - 2] ? ' · ¡mejor!' : '') : ''}`, a >= 90 ? 'ok' : a >= 60 ? 'late' : 'bad', 2200);
-            st.t0 += total * sec; st.pass++; st.next = false;
+            if (st.aud) { st.pass++; audStart(now); } else { st.t0 += total * sec; st.pass++; st.next = false; }
             notes.forEach(n => n.res = null); markNext();
           }
         } else if (beat > total + 1) { const r = notes.map(n => n.res); if (rehearse) passes.push(passAcc()); stop(); results(r); return; }
@@ -1113,7 +1388,7 @@ const VIEWS = {
       if (cnt.miss > n / 3) tip += mode === 'mic' ? ' Muchas notas no se oyeron: acerca el micrófono o sube el volumen.' : ' Muchas notas se quedaron sin tocar: baja el tempo.';
       if (rehearse && badBars.length) tip += ` Elige el tramo ${badBars[0]} a ${Math.min(nBars, badBars[0] + 1)} y ensáyalo en bucle.`;
       const L = lessonList(), i = l ? L.indexOf(l) : -1;
-      const same = { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide };
+      const same = { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide, aud:R.audio };
       app.innerHTML = `<div class="stack" style="max-width:560px;margin:0 auto">
         <div style="text-align:center"><div class="mut" id="rT"></div><h1 tabindex="-1">${s === 3 ? '¡Muy bien!' : s >= 1 ? (rehearse ? '¡Buen ensayo!' : '¡Aprobada!') : 'Casi, otra vez'}</h1></div>
         <div class="stars" aria-label="${s} de 3 estrellas">${[0,1,2].map(k => `<svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${k < s ? '#ff6a3d' : '#3a2a4a'}"/></svg>`).join('')}</div>
@@ -1132,7 +1407,7 @@ const VIEWS = {
       app.querySelector('#nx').onclick = () => { if (l && s >= 1 && L[i + 1]) openLesson(L[i + 1], 'path'); else go(rehearse ? 'songs' : 'path'); };
       window.__lastResult = { acc, cnt, passes:[...passes] };
     }
-    window.__practice = { get notes() { return notes; }, judge, get st() { return st; }, get bpm() { return bpm; }, R, passes };
+    window.__practice = { get notes() { return notes; }, judge, get st() { return st; }, get bpm() { return bpm; }, R, passes, get audEl() { return audEl; }, audMap, get off() { return off; } };
   }
 };
 

@@ -2,6 +2,7 @@ package app.bajoypiano;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -10,6 +11,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -25,6 +27,8 @@ public class MainActivity extends Activity {
     private static final int REQ_MIC = 7;
     private WebView web;
     private PermissionRequest pendiente;
+    private static final int REQ_FILE = 8;
+    private ValueCallback<Uri[]> archivos;
     private Updater updater;
 
     @Override
@@ -93,6 +97,23 @@ public class MainActivity extends Activity {
                     }
                 });
             }
+
+            // Selector de archivos para «Elegir audio»
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (archivos != null) archivos.onReceiveValue(null);
+                archivos = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("audio/*");
+                    startActivityForResult(Intent.createChooser(i, "Elige la canción"), REQ_FILE);
+                } catch (Exception e) {
+                    archivos = null;
+                    return false;
+                }
+                return true;
+            }
         });
 
         // Puente para que la página pueda pedir la actualización
@@ -112,6 +133,15 @@ public class MainActivity extends Activity {
             pendiente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
         else pendiente.deny();
         pendiente = null;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != REQ_FILE || archivos == null) return;
+        archivos.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        archivos = null;
     }
 
     @Override
