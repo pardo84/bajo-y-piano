@@ -142,6 +142,39 @@ public class MainActivity extends Activity {
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "profe");
                 return true;
             }
+            // Habla en castellano o catalán, con tono y velocidad (voces divertidas para los peques)
+            @JavascriptInterface public boolean speakAs(String text, String lang, float pitch, float rate) {
+                if (!ttsOk) return false;
+                Locale loc = "ca".equals(lang) ? new Locale("ca", "ES") : new Locale("es", "ES");
+                if (tts.isLanguageAvailable(loc) < 0) loc = new Locale("es", "ES");
+                tts.setLanguage(loc);
+                tts.setPitch(Math.max(.3f, Math.min(2.2f, pitch)));
+                tts.setSpeechRate(Math.max(.5f, Math.min(1.8f, rate)));
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "profe");
+                return true;
+            }
+            @JavascriptInterface public boolean hasLang(String lang) {
+                return ttsOk && tts.isLanguageAvailable(new Locale(lang, "ES")) >= 0;
+            }
+            // Widget de racha: datos de todos los usuarios, su personaje y anclarlo a la pantalla de inicio
+            @JavascriptInterface public void widgetData(String json) {
+                getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("data", json).apply();
+                RachaWidget.actualizarTodos(MainActivity.this);
+            }
+            @JavascriptInterface public void widgetAvatar(String id, String b64) {
+                try {
+                    byte[] png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                    java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "av_" + id.replaceAll("[^A-Za-z0-9_-]", "") + ".png"));
+                    o.write(png); o.close();
+                    RachaWidget.actualizarTodos(MainActivity.this);
+                } catch (Exception e) { }
+            }
+            @JavascriptInterface public boolean pinWidget(String id) {
+                android.appwidget.AppWidgetManager m = getSystemService(android.appwidget.AppWidgetManager.class);
+                if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
+                getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("pin_pending", id).apply();
+                return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, RachaWidget.class), null, null);
+            }
             @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
             // Vibración al conseguir premios: "espera,vibra,espera,vibra..." en milisegundos
             @JavascriptInterface public void vibrate(String pattern) {
@@ -156,7 +189,21 @@ public class MainActivity extends Activity {
         }, "AndroidApp");
 
         if (saved != null) web.restoreState(saved);
-        else web.loadUrl("https://" + HOST + "/index.html");
+        else web.loadUrl("https://" + HOST + "/index.html" + perfilQuery(getIntent()));
+    }
+
+    // Al tocar el widget se abre la app con el usuario de ese widget
+    private static String perfilQuery(Intent it) {
+        String p = it == null ? null : it.getStringExtra("perfil");
+        return p == null || p.isEmpty() ? "" : "?perfil=" + Uri.encode(p);
+    }
+
+    @Override
+    protected void onNewIntent(Intent it) {
+        super.onNewIntent(it);
+        String p = it.getStringExtra("perfil");
+        if (p != null && !p.isEmpty() && web != null)
+            web.evaluateJavascript("window.__perfil && window.__perfil(" + org.json.JSONObject.quote(p) + ")", null);
     }
 
     @Override
