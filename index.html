@@ -119,6 +119,8 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 .stage{position:relative;border-radius:18px;overflow:hidden;background:var(--card)}
 /* Móvil en horizontal: al tocar solo se ve la partitura y los controles */
 @media (orientation:landscape) and (max-height:560px){body.playing .top,body.playing .hideplay{display:none!important}body.playing .wrap{padding-top:8px}body.playing.micmode .inpad{display:none}}
+
+.showsm{display:none}#sty{gap:6px;flex-wrap:nowrap}#sty .sty{flex:1;min-height:38px;padding:0 6px;font-size:14px;border-radius:999px}#sty .sty.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip{position:absolute;left:50%;transform:translateX(-50%);top:6px;padding:8px 14px;border-radius:12px;font-weight:700;color:var(--dk);background:var(--paper);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;color:var(--dk);pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
@@ -352,6 +354,8 @@ details.lvl .list{margin-top:6px}
   details.lvl{padding:2px 10px}details.lvl summary{min-height:46px}details.lvl .item{min-height:42px;padding:4px 8px}details.lvl .item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.lvl .item .num{width:30px;height:30px}details.lvl .list{gap:4px}
   .sw{width:36px;height:36px}.ck{min-height:40px;padding:6px 10px}.ckgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pbar h1{font-size:20px!important}.pbar .ttl{flex:1 1 150px}
+  .pbar{flex-wrap:nowrap}.pbar .ttl{min-width:0}.pbar h1,#pSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mErr .note{font-size:13px;padding:6px 10px;line-height:1.35}.popts select{min-height:34px!important}.popts{gap:4px 12px!important}.showsm{display:inline!important}.pstack{gap:7px}.pcoach .coav{width:50px;height:66px}.pcoach .cobub{max-height:calc(3.6em + 17px)}
   .popts{gap:4px 14px!important;padding:8px 12px!important}.popts label{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.bigflame,.celbox,.celstars span.on,.confetti i{animation:none}.celgoal .meter i{transition:none}.confetti{display:none}}
@@ -570,6 +574,21 @@ const LESSONS = {
   ]
 };
 
+// Pistas originales de la app (melodías, bajos y riffs propios: no copian ninguna canción)
+const ORIG = {
+  rockB: 'E1*.5 E1*.5 E1*.5 E1*.5 E1*.5 E1*.5 G1*.5 A1*.5 C2*.5 C2*.5 C2*.5 C2*.5 C2*.5 C2*.5 B1*.5 C2*.5 G1*.5 G1*.5 G1*.5 G1*.5 G1*.5 G1*.5 A1*.5 B1*.5 D2*.5 D2*.5 D2*.5 D2*.5 D2*.5 D2*.5 E2*.5 F#2*.5',
+  funkE: 'E1*.75 E1*.25 r*.5 E2*.5 r*.25 E1*.25 D2*.5 E2*.5 r*.5', funkA: 'A1*.75 A1*.25 r*.5 A2*.5 r*.25 A1*.25 G2*.5 A2*.5 r*.5', funkB: 'B1*.75 B1*.25 r*.5 B2*.5 r*.25 B1*.25 A2*.5 B2*.5 r*.5',
+  popB: 'C2*1.5 C2*.5 G2 C2 G1*1.5 G1*.5 D2 G1 A1*1.5 A1*.5 E2 A1 F1*1.5 F1*.5 C2 F1',
+  rockG: 'E3*.5 E3*.5 G3*.5 E3*.5 A3*.5 E3*.5 B3*.5 A3*.5 G3 E3 D3*.5 E3*1.5 C3*.5 C3*.5 E3*.5 C3*.5 G3 D3*.5 D3*.5 F#3*.5 D3*.5 A3*.5 F#3*.5 D3*2',
+  funkGE: 'E3*.5 r*.25 E3*.25 G3*.5 A3*.25 r*.25 E3*.5 r*.5 D3*.5 E3*.5', funkGA: 'A3*.5 r*.25 A3*.25 C4*.5 D4*.25 r*.25 A3*.5 r*.5 G3*.5 A3*.5', funkGB: 'B3*.5 r*.25 B3*.25 D4*.5 E4*.25 r*.25 B3*.5 r*.5 A3*.5 B3*.5',
+  popM: 'E4 G4 G4*.5 A4*.5 G4 D4 D4*.5 E4*.5 D4 B3 C4 E4 A4*.5 G4*.5 E4 F4*.5 E4*.5 D4 C4*2 E4 G4 C5*.5 B4*.5 G4 B4 A4*.5 G4*.5 D4*2 C4*.5 D4*.5 E4 A4 G4 F4 E4*.5 D4*.5 C4*2',
+  rockU: 'A4*.5 A4*.5 C5*.5 A4*.5 D5*.5 A4*.5 E5*.5 D5*.5 C5 A4 G4*.5 A4*1.5 F4*.5 F4*.5 A4*.5 F4*.5 C5 G4*.5 G4*.5 B4*.5 G4*.5 D5*.5 B4*.5 G4*2',
+  funkUA: 'A4*.5 r*.25 A4*.25 C5*.5 D5*.25 r*.25 A4*.5 r*.5 G4*.5 A4*.5', funkUD: 'D5*.5 r*.25 D5*.25 F5*.5 G5*.25 r*.25 D5*.5 r*.5 C5*.5 D5*.5', funkUE: 'E5*.5 r*.25 E5*.25 G5*.5 A5*.25 r*.25 E5*.5 r*.5 D5*.5 E5*.5',
+  pianoRock: 'E4*.5 E4*.5 G4*.5 E4*.5 A4*.5 E4*.5 B4*.5 A4*.5 G4 E4 D4*.5 E4*1.5 C4*.5 C4*.5 E4*.5 C4*.5 G4 D4*.5 D4*.5 F#4*.5 D4*.5 A4*.5 F#4*.5 D4*2',
+  slowPop: 'A3 C4 E4 C4*.5 D4*.5 E4*2 G4 E4 F4 E4 D4 C4 D4*2 B3 D4 E4 G4 A4*1.5 G4*.5 E4 C4 D4*.5 E4*.5 G4 A4 G4 F4*.5 E4*.5 D4 C4*.5 B3*.5 A3*3'
+};
+const rep = (str, k) => Array(k).fill(str).join(' ');
+const ORIG_TXT = ' · pista original de la app';
 const SONGS = {
   oda_b: { inst:'bajo', t:'Oda a la alegría', info:'Beethoven · melodía en Re', lvl:'Fácil', bpm:70,
     n: seq('F#2 F#2 G2 A2 A2 G2 F#2 E2 D2 D2 E2 F#2 F#2*1.5 E2*.5 E2*2 F#2 F#2 G2 A2 A2 G2 F#2 E2 D2 D2 E2 F#2 E2*1.5 D2*.5 D2*2') },
@@ -605,7 +624,33 @@ const SONGS = {
   estrella: { inst:'piano', t:'Estrellita, ¿dónde estás?', info:'Popular infantil', lvl:'Fácil', bpm:80,
     n: seq('C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2 G4 G4 F4 F4 E4 E4 D4*2 G4 G4 F4 F4 E4 E4 D4*2 C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2') },
   martin: { inst:'piano', t:'Martinillo', info:'Canon popular', lvl:'Medio', bpm:80,
-    n: seq('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4*2 E4 F4 G4*2 G4*.5 A4*.5 G4*.5 F4*.5 E4 C4 G4*.5 A4*.5 G4*.5 F4*.5 E4 C4 C4 G3 C4*2 C4 G3 C4*2') }
+    n: seq('C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4*2 E4 F4 G4*2 G4*.5 A4*.5 G4*.5 F4*.5 E4 C4 G4*.5 A4*.5 G4*.5 F4*.5 E4 C4 C4 G3 C4*2 C4 G3 C4*2') },
+  rock_b: { inst:'bajo', t:'Motor de medianoche', info:'Rock moderno · corcheas en Mi menor' + ORIG_TXT, lvl:'Fácil', bpm:116, drums:'rock', style:'Rock', tags:'rock moderno original',
+    ch: rep('Em C G D', 2).split(' ').map(c => [c, 4]), n: seq(rep(ORIG.rockB, 2)) },
+  funk_b: { inst:'bajo', t:'Calcetines de neón', info:'Funk · semicorcheas y octavas en Mi' + ORIG_TXT, lvl:'Medio', bpm:92, drums:'funk', style:'Funk', tags:'funk groove moderno original slap',
+    ch: ['E7','E7','A7','A7','E7','E7','B7','A7'].map(c => [c, 4]), n: seq([ORIG.funkE, ORIG.funkE, ORIG.funkA, ORIG.funkA, ORIG.funkE, ORIG.funkE, ORIG.funkB, ORIG.funkA].join(' ')) },
+  pop_b: { inst:'bajo', t:'Verano en la azotea', info:'Pop · raíz y quinta en Do' + ORIG_TXT, lvl:'Fácil', bpm:100, drums:'pop', style:'Pop', tags:'pop moderno original',
+    ch: rep('C G Am F', 2).split(' ').map(c => [c, 4]), n: seq(rep(ORIG.popB, 2)) },
+  rock_g: { inst:'guitarra', t:'Motor de medianoche', info:'Rock moderno · riff en Mi menor' + ORIG_TXT, lvl:'Medio', bpm:104, drums:'rock', style:'Rock', tags:'rock moderno original riff',
+    ch: rep('Em Em C D', 2).split(' ').map(c => [c, 4]), n: seq(rep(ORIG.rockG, 2)) },
+  funk_g: { inst:'guitarra', t:'Calcetines de neón', info:'Funk · líneas con silencios en Mi' + ORIG_TXT, lvl:'Medio', bpm:90, drums:'funk', style:'Funk', tags:'funk groove moderno original',
+    ch: ['E7','E7','A7','E7','B7','A7','E7','E7'].map(c => [c, 4]), n: seq([ORIG.funkGE, ORIG.funkGE, ORIG.funkGA, ORIG.funkGE, ORIG.funkGB, ORIG.funkGA, ORIG.funkGE, ORIG.funkGE].join(' ')) },
+  pop_g: { inst:'guitarra', t:'Verano en la azotea', info:'Pop · melodía en Do' + ORIG_TXT, lvl:'Fácil', bpm:96, drums:'pop', style:'Pop', tags:'pop moderno original',
+    ch: rep('C G Am F', 2).split(' ').map(c => [c, 4]), n: seq(ORIG.popM) },
+  rock_u: { inst:'ukelele', t:'Motor de medianoche', info:'Rock moderno · riff en La menor' + ORIG_TXT, lvl:'Medio', bpm:100, drums:'rock', style:'Rock', tags:'rock moderno original riff',
+    ch: rep('Am Am F G', 2).split(' ').map(c => [c, 4]), n: seq(rep(ORIG.rockU, 2)) },
+  funk_u: { inst:'ukelele', t:'Calcetines de neón', info:'Funk · líneas con silencios en La' + ORIG_TXT, lvl:'Medio', bpm:88, drums:'funk', style:'Funk', tags:'funk groove moderno original',
+    ch: ['A7','A7','D7','A7','E7','D7','A7','A7'].map(c => [c, 4]), n: seq([ORIG.funkUA, ORIG.funkUA, ORIG.funkUD, ORIG.funkUA, ORIG.funkUE, ORIG.funkUD, ORIG.funkUA, ORIG.funkUA].join(' ')) },
+  pop_u: { inst:'ukelele', t:'Verano en la azotea', info:'Pop · melodía en Do' + ORIG_TXT, lvl:'Fácil', bpm:96, drums:'pop', style:'Pop', tags:'pop moderno original',
+    ch: rep('C G Am F', 2).split(' ').map(c => [c, 4]), n: seq(ORIG.popM.replace('D4 B3', 'D4 G4')) },
+  rock_p: { inst:'piano', t:'Motor de medianoche', info:'Rock moderno · riff con la mano derecha' + ORIG_TXT, lvl:'Medio', bpm:104, drums:'rock', style:'Rock', tags:'rock moderno original riff',
+    ch: rep('Em Em C D', 2).split(' ').map(c => [c, 4]), n: seq(rep(ORIG.pianoRock, 2)) },
+  funk_p: { inst:'piano', t:'Calcetines de neón', info:'Funk · ritmo sincopado en Mi' + ORIG_TXT, lvl:'Medio', bpm:90, drums:'funk', style:'Funk', tags:'funk groove moderno original',
+    ch: ['E7','E7','A7','E7','B7','A7','E7','E7'].map(c => [c, 4]), n: seq([ORIG.funkGE, ORIG.funkGE, ORIG.funkGA, ORIG.funkGE, ORIG.funkGB, ORIG.funkGA, ORIG.funkGE, ORIG.funkGE].join(' ')).map(x => ({ ...x, m: x.m + 12 })) },
+  pop_p: { inst:'piano', t:'Verano en la azotea', info:'Pop · melodía en Do' + ORIG_TXT, lvl:'Fácil', bpm:96, drums:'pop', style:'Pop', tags:'pop moderno original',
+    ch: rep('C G Am F', 2).split(' ').map(c => [c, 4]), n: seq(ORIG.popM) },
+  balada_p: { inst:'piano', t:'Luces de la ciudad', info:'Pop balada · melodía en La menor' + ORIG_TXT, lvl:'Fácil', bpm:76, drums:'pop', style:'Pop', tags:'pop balada moderno original',
+    ch: ['Am','C','F','G','Am','C','F','Am'].map(c => [c, 4]), n: seq(ORIG.slowPop) }
 };
 
 // ===== Estado guardado =====
@@ -1100,11 +1145,20 @@ function drum(kind, when, dest) {
     return;
   }
   if (!NOISE) { NOISE = c.createBuffer(1, Math.floor(c.sampleRate * .3), c.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const s = c.createBufferSource(), f = c.createBiquadFilter(), len = kind === 's' ? .16 : .035;
-  s.buffer = NOISE; f.type = kind === 's' ? 'bandpass' : 'highpass'; f.frequency.value = kind === 's' ? 1800 : 7000;
-  g.gain.setValueAtTime(kind === 's' ? .3 : .06, when); g.gain.exponentialRampToValueAtTime(.001, when + len);
+  const sn = kind === 's' || kind === 'g', s = c.createBufferSource(), f = c.createBiquadFilter(), len = kind === 's' ? .16 : kind === 'g' ? .08 : .035;
+  s.buffer = NOISE; f.type = sn ? 'bandpass' : 'highpass'; f.frequency.value = sn ? 1800 : 7000;
+  g.gain.setValueAtTime(kind === 's' ? .3 : kind === 'g' ? .07 : .06, when); g.gain.exponentialRampToValueAtTime(.001, when + len);
   s.connect(f); f.connect(g); s.start(when); s.stop(when + len + .02);
 }
+// Batería por estilo: posiciones en semicorcheas (0-15) dentro del compás
+const EIGHTHS = [0, 2, 4, 6, 8, 10, 12, 14];
+const DRUMS = {
+  base: { k:[0, 8], s:[4, 12], h:EIGHTHS },
+  punk: { k:[0, 8, 10], s:[4, 12], h:EIGHTHS },
+  rock: { k:[0, 6, 8, 10], s:[4, 12], h:EIGHTHS },
+  pop:  { k:[0, 7, 8], s:[4, 12], h:EIGHTHS },
+  funk: { k:[0, 3, 6, 10], s:[4, 12], h:[...Array(16).keys()], g:[7, 9, 15] }
+};
 const CH_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 function chordTones(name) {
   const m = /^([A-G])(#|b)?(m7|m|7)?$/.exec(name); if (!m) return [];
@@ -1535,7 +1589,7 @@ backBtn.onclick = () => go(backTo);
 document.getElementById('profBtn').onclick = () => go('profiles');
 const instName = () => instOf(P.inst).name;
 // Para las pruebas automáticas
-window.__app = { LESSONS, seq, fretPos, setInst: k => { P.inst = k; save(); }, get PROF() { return PROF; }, chess: () => ({ chessPos, legal, isMate, inCheck, applyMove, sqIdx, sqName, mkState, genMoves, makeMove, moveStr, mateIn2Moves, gameStatus, aiMove, START_POS }),
+window.__app = { LESSONS, SONGS, seq, fretPos, setInst: k => { P.inst = k; save(); }, get PROF() { return PROF; }, chess: () => ({ chessPos, legal, isMate, inCheck, applyMove, sqIdx, sqName, mkState, genMoves, makeMove, moveStr, mateIn2Moves, gameStatus, aiMove, START_POS }),
   get P() { return P; }, rew: () => ({ award, streakOf, settle, weekXP, todayS, dayAdd, checkBadges, BADGES, ITEMS, TRAIN }) };
 const instSeg = (pre, label, list) => { list = list || myInsts(); return list.length < 2 ? '' : `<div class="seg seg4" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="group" aria-label="${label}">${list.map(k => `<button id="${pre}_${k}" aria-pressed="${P.inst === k}">${COURSES[k]}</button>`).join('')}</div>`; };
 function lessonList() { return LESSONS[P.inst]; }
@@ -1791,19 +1845,20 @@ const VIEWS = {
       ${instSeg('s', 'Instrumento')}
       <label class="stack" style="gap:6px"><span class="small mut hidesm">Busca por título, estilo o grupo</span>
         <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: punk, blues, Oda…" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
+      <div class="row chips" id="sty">${['Todo','Rock','Funk','Pop'].map(x => `<button class="sty" data-sty="${x}">${x}</button>`).join('')}</div>
       <div class="list" id="sList"></div>
       <div class="row"><button class="pri" id="addMine">Añadir mi canción</button></div>
-      <p class="mut small hidesm">Las canciones de la app son populares, de dominio público o pistas de práctica con acordes. Las que añades tú se guardan solo en este dispositivo.</p>
+      <p class="mut small hidesm">Las canciones de la app son populares, de dominio público o pistas originales compuestas para la app (rock, funk y pop), sin copiar canciones con derechos. Las que añades tú se guardan solo en este dispositivo.</p>
     </div>`;
     const $ = s => app.querySelector(s);
-    const q = $('#q'); q.value = P.lastQ || '';
+    const q = $('#q'); q.value = P.lastQ || ''; const STY = ['rock', 'funk', 'pop'];
     const render = () => {
       const k = norm(q.value.trim());
       P.lastQ = q.value; save();
       const rows = [
         ...Object.entries(SONGS).filter(([, s]) => s.inst === P.inst).map(([id, s]) => ({ id, s, mine:false })),
         ...(P.mine || []).filter(s => s.inst === P.inst).map(s => ({ id:'m_' + s.id, s:{ ...s, info: s.audio ? 'Mi canción · con audio' : 'Mi canción', lvl:'Mía' }, mine:true }))
-      ].filter(r => !k || norm(r.s.t + ' ' + r.s.info + ' ' + (r.s.tags || '')).includes(k));
+      ].filter(r => !k || (STY.includes(k) ? norm(r.s.style || '') === k || (' ' + norm(r.s.tags || '') + ' ').includes(' ' + k + ' ') : norm(r.s.t + ' ' + r.s.info + ' ' + (r.s.tags || '')).includes(k)));
       const L = $('#sList'); L.textContent = '';
       if (!rows.length) {
         const p = document.createElement('p'); p.className = 'note';
@@ -1826,7 +1881,9 @@ const VIEWS = {
         L.append(b);
       });
     };
-    q.oninput = render; render();
+    const mark = () => app.querySelectorAll('#sty .sty').forEach(b => b.classList.toggle('on', b.dataset.sty === 'Todo' ? !q.value.trim() : norm(q.value.trim()) === norm(b.dataset.sty)));
+    app.querySelectorAll('#sty .sty').forEach(b => b.onclick = () => { q.value = b.dataset.sty === 'Todo' ? '' : b.dataset.sty.toLowerCase(); render(); mark(); });
+    q.oninput = () => { render(); mark(); }; render(); mark();
     myInsts().forEach(k => { const b = $('#s_' + k); if (b) b.onclick = () => { P.inst = k; save(); go('songs'); }; });
     $('#addMine').onclick = () => go('editor', { from:'songs' });
   },
@@ -2001,10 +2058,10 @@ const VIEWS = {
       </div>
       <div class="card row hideplay popts" style="gap:10px 18px;padding:12px 16px">
         ${rehearse ? `<label class="row small" style="gap:6px">Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Repetir en bucle</label>` : ''}
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Repetir en bucle</span><span class="showsm">Bucle</span></label>` : ''}
         ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Canción original (tu audio)</label>` : ''}
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">${song && song.ch ? 'Batería y acordes' : 'Batería'}</label>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Oír la melodía</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Batería${song && song.ch ? '<span class="hidesm"> y acordes</span>' : ''}</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Oír la melodía</span><span class="showsm">Melodía</span></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label>
       </div>
       <div id="gWarn" class="hideplay"></div>
@@ -2146,7 +2203,7 @@ const VIEWS = {
     $('#mMic').onclick = () => setMode('mic');
     $('#mTap').onclick = () => setMode('tap');
     if (mode === 'mic' && Mic.on) setMode('mic');
-    else if (mode === 'mic') $('#mErr').innerHTML = `<div class="note">Pulsa Empezar: la app te pedirá permiso para usar el micrófono.${P.micOk ? '' : ' Si es tu primera vez, haz antes la <a href="#" id="toMic">prueba de micrófono</a>.'}</div>`;
+    else if (mode === 'mic') $('#mErr').innerHTML = `<div class="note${P.micOk ? ' hidesm' : ''}"><span class="hidesm">Pulsa Empezar: la app te pedirá permiso para usar el micrófono. </span>${P.micOk ? '' : 'Si es tu primera vez, haz antes la <a href="#" id="toMic">prueba de micrófono</a>.'}</div>`;
     $('#toMic')?.addEventListener('click', e => { e.preventDefault(); go('mic', { from:'home' }); });
 
     const upd = () => { $('#bpm').textContent = bpm + ' ppm'; };
@@ -2207,11 +2264,13 @@ const VIEWS = {
       const sec = 60 / bpm;
       if (P.metro !== false) for (let b = 0; b < total; b++) click(t0 + b * sec, b % 4 === 0, R.band ? .03 : .04, bus);
       if (R.band) {
-        for (let b = 0; b < total; b += .5) {
-          const t = t0 + b * sec, beat = b % 4;
-          drum('h', t, bus);
-          if (beat === 0 || beat === 2 || (song && song.drums === 'punk' && beat === 2.5)) drum('k', t, bus);
-          if (beat === 1 || beat === 3) drum('s', t, bus);
+        const pat = DRUMS[song && song.drums] || DRUMS.base;
+        for (let b = 0; b < total; b += .25) {
+          const t = t0 + b * sec, i = Math.round(b * 4) % 16;
+          if (pat.h.includes(i)) drum('h', t, bus);
+          if (pat.k.includes(i)) drum('k', t, bus);
+          if (pat.s.includes(i)) drum('s', t, bus);
+          if (pat.g && pat.g.includes(i)) drum('g', t, bus);
         }
         if (song && song.ch) {
           let b = 0;
