@@ -294,6 +294,7 @@ details.lvl .list{margin-top:6px}
 .cobub::before{content:'';position:absolute;left:-11px;bottom:18px;border:10px solid transparent;border-left:0;border-right-color:var(--line)}
 .cobub::after{content:'';position:absolute;left:-7px;bottom:20px;border:8px solid transparent;border-left:0;border-right-color:var(--card)}
 .coach.sm .coav{width:56px;height:74px}.coach.sm .cobub{font-size:15px;padding:8px 40px 9px 12px;margin-bottom:8px}.coach.sm .coname{display:none}
+.pcoach .cotx{min-height:1.4em}body.playing .pcoach .coav{width:44px;height:58px}body.playing .pcoach .cobub{font-size:15px;padding:6px 12px;margin-bottom:4px}body.playing .pcoach .covoz{display:none}
 .coname{font-size:12px;font-weight:800;color:var(--yel);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
 .cobub.good{border-color:var(--tl)}.cobub.good::before{border-right-color:var(--tl)}
 .cobub.oops{border-color:#ff9b7a}.cobub.oops::before{border-right-color:#ff9b7a}
@@ -1904,7 +1905,7 @@ const VIEWS = {
     const barOpts = sel => Array.from({ length:nBars }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${i + 1}</option>`).join('');
     const sel = 'min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 8px;font-size:16px';
     app.innerHTML = `<div class="stack" style="gap:12px">
-      <div id="coach" class="hideplay sm"></div>
+      <div id="coach" class="sm pcoach"></div>
       <div class="pbar hideplay">
         <div class="ttl"><h1 tabindex="-1" style="font-size:clamp(24px,4vw,32px)"></h1><div class="mut small" id="pSub"></div></div>
         <div class="tempo"><button id="slow" aria-label="Más lento">−</button><span id="bpm">${bpm} ppm</span><button id="fast" aria-label="Más rápido">+</button></div>
@@ -2020,6 +2021,7 @@ const VIEWS = {
       if (pcOf(m) !== pcOf(best.m)) { best.res = 'bad'; showChip(`Tocaste ${nm(m)}; era ${nm(best.m)}${where(best.m)}`, 'bad'); }
       else if (Math.abs(dt) <= best.okw) { best.res = 'ok'; showChip(`¡Bien! ${nm(best.m)}`, 'ok'); }
       else { best.res = dt < 0 ? 'early' : 'late'; showChip(dt < 0 ? `Un poco pronto · ${nm(best.m)}` : `Un poco tarde · ${nm(best.m)}`, best.res); }
+      live(best.res);
       markNext();
     }
     function tapNote(m) {
@@ -2082,7 +2084,26 @@ const VIEWS = {
       try { await audEl.play(); } catch (e) {}
     }
     $('#metro').onchange = e => { P.metro = e.target.checked; save(); };
-    coach($('#coach'), rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y toca cada nota al llegar a la línea.`, { quiet:!!arg.bpm });
+    const co = coach($('#coach'), rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y toca cada nota al llegar a la línea.`, { quiet:!!arg.bpm });
+    // Comentarios mientras tocas: solo texto (la voz la oiría el micrófono) y sin agobiar
+    let cStreak = 0, cBad = 0, cLast = 0, cAlmost = false;
+    function live(res) {
+      if (!st) return;
+      const now = performance.now(), left = notes.filter(n => !n.res).length;
+      let t = null, mood = null;
+      if (res === 'ok') {
+        cStreak++; cBad = 0;
+        if (cStreak >= 10 && cStreak % 5 === 0) { t = `¡${cStreak} seguidas! Qué ritmo.`; mood = 'good'; }
+        else if (cStreak === 3 || cStreak === 6) { t = cStreak === 3 ? 'Sigue así.' : 'Vas muy bien.'; mood = 'good'; }
+      } else if (res === 'bad' || res === 'miss') {
+        cBad++;
+        if (cStreak >= 3 || cBad === 1 || cBad % 4 === 0) { t = res === 'miss' && mode === 'mic' ? 'Esa no la he oído.' : cBad >= 4 ? 'Si quieres, bájale el tempo con el −.' : 'La siguiente sale.'; mood = 'oops'; }
+        cStreak = 0;
+      }
+      if (!t && !cAlmost && left === 3 && notes.length > 8) { cAlmost = true; t = '¡Ya casi está!'; mood = 'good'; }
+      if (!t || now - cLast < 2200) return;
+      cLast = now; co.say(t, mood, { quiet:true });
+    }
     $('#rBand').onchange = e => R.band = e.target.checked;
     function gWarn() { $('#gWarn').innerHTML = R.guide && mode === 'mic' ? '<div class="note">Con la melodía sonando y el micrófono, usa auriculares: si suena por el altavoz, el micrófono la oye y te daría por buenas notas que no has tocado.</div>' : ''; }
     $('#rGuide').onchange = e => { R.guide = e.target.checked; if (!rehearse) { P.guide = R.guide; save(); } gWarn(); };
@@ -2176,8 +2197,10 @@ const VIEWS = {
         } else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); }
         return;
       }
-      stopDemo();
+      stopDemo(); hush();
       if (!notes.length) { showChip('Este tramo no tiene notas', 'miss'); return; }
+      cStreak = 0; cBad = 0; cAlmost = false; cLast = performance.now();
+      co.say('¡Allá vamos! Espera la cuenta y toca cuando la nota llegue a la línea.', null, { quiet:true });
       if (mode === 'mic' && !(await Mic.start())) { await setMode('mic'); }
       const c = ctx(), sec = 60 / bpm;
       notes.forEach(n => { n.res = null; }); markNext(); windows(sec);
@@ -2207,7 +2230,7 @@ const VIEWS = {
         }
         const beat = (now - st.t0) / sec;
         countEl.textContent = beat < 0 ? String(Math.ceil(-beat)) : '';
-        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); markNext(); } });
+        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); live('miss'); markNext(); } });
         if (R.loop && rehearse) {
           if (!st.next && beat > total / 2) { schedulePass(st.t0 + total * sec, st.bus); st.next = true; }
           if (beat >= total) {
