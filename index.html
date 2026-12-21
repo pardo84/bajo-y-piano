@@ -397,6 +397,33 @@ function beatMap(a, bpm) {
   return { t: b => off + rel(b), inv };
 }
 
+// Nota más fuerte en la franja del bajo (37–135 Hz): espectro de 0,19 s con ventana de Hann
+const FFTN = 4096, FW = 1024, HANN = Float32Array.from({ length: FW }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / (FW - 1)));
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let j = 0; j < len / 2; j++) { const p = i + j, q = p + len / 2, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } }
+  }
+}
+const FRE = new Float32Array(FFTN), FIM = new Float32Array(FFTN);
+function bassPeak(x, center, sr) {
+  FRE.fill(0); FIM.fill(0); let s2 = 0;
+  for (let i = 0; i < FW; i++) { const v = x[center - FW / 2 + i] || 0; FRE[i] = v * HANN[i]; s2 += v * v; }
+  const rms = Math.sqrt(s2 / FW);
+  if (rms < .004) return { f: 0, rms, c: 0 };
+  fft(FRE, FIM);
+  const b0 = Math.floor(37 * FFTN / sr), b1 = Math.ceil(135 * FFTN / sr), mag = i => Math.hypot(FRE[i], FIM[i]);
+  let bi = b0, bm = 0, sum = 0;
+  for (let i = b0; i <= b1; i++) { const m = mag(i); sum += m; if (m > bm) { bm = m; bi = i; } }
+  const a = Math.log(mag(bi - 1) + 1e-9), b = Math.log(bm + 1e-9), c = Math.log(mag(bi + 1) + 1e-9), den = a + c - 2 * b;
+  const fb = den ? bi + (a - c) / (2 * den) : bi;
+  return { f: fb * sr / FFTN, rms, c: Math.min(1, bm / (sum / (b1 - b0 + 1)) / 8) };
+}
+
 // ===== Borrador de la línea de bajo a partir de una grabación =====
 // Filtra los graves, busca el pulso (seguimiento de pulsos por programación dinámica)
 // y decide la nota de cada corchea por votación de los fotogramas de YIN.
@@ -459,10 +486,10 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   const W = 512, HP = 128, nP = Math.floor((x.length - W) / HP);
   const pc = new Int8Array(nP).fill(-1), pw = new Float32Array(nP), pe = new Float32Array(nP);
   for (let k = 0; k < nP; k++) {
-    const r = yin(x.subarray(k * HP, k * HP + W), sr);
+    const r = bassPeak(x, k * HP + W / 2, sr);
     let s2 = 0; for (let j = k * HP, z = j + W; j < z; j++) s2 += xl[j] * xl[j];
     pe[k] = Math.sqrt(s2 / W);
-    if (r.f >= 37 && r.f <= 300) { pc[k] = ((Math.round(69 + 12 * Math.log2(r.f / 440)) % 12) + 12) % 12; pw[k] = r.rms * r.c; }
+    if (r.f >= 37 && r.f <= 135) { pc[k] = ((Math.round(69 + 12 * Math.log2(r.f / 440)) % 12) + 12) % 12; pw[k] = r.rms * r.c; }
     if (k % 400 === 399) { prog(20 + Math.round(k / nP * 75)); await pause(); }
   }
   const tc = k => (k * HP + W / 2) / sr;
@@ -487,7 +514,7 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   for (let i = 0; i < B.length - 1; i++) for (let j = 0; j < 2; j++) {
     const d = (B[i + 1] - B[i]) / 2, s0 = B[i] + j * d, s1 = s0 + d;
     const v = new Float32Array(12); let en = 0, nn = 0, tot = 0;
-    const k0 = Math.max(0, Math.ceil((s0 + d * .1) * sr / HP - W / 2 / HP)), k1 = Math.min(nP - 1, Math.floor(s1 * sr / HP - W / 2 / HP));
+    const k1 = Math.min(nP - 1, Math.floor((s1 - .02) * sr / HP - W / 2 / HP)), k0 = Math.min(k1, Math.max(0, Math.ceil((s0 + Math.max(d * .1, FW / 2 / sr - .02)) * sr / HP - W / 2 / HP)));
     for (let k = k0; k <= k1; k++) { en += pe[k]; nn++; if (pc[k] >= 0) { v[pc[k]] += pw[k]; tot += pw[k]; } }
     let bp = 0; for (let q = 1; q < 12; q++) if (v[q] > v[bp]) bp = q;
     let mid = 0, mn = 0; for (let k = Math.max(0, Math.round((s0 + d * .4) * sr / HP - W / 2 / HP)); k <= Math.min(nP - 1, Math.round((s0 + d * .9) * sr / HP - W / 2 / HP)); k++) { mid += pe[k]; mn++; }
