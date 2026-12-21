@@ -35,6 +35,9 @@ public class MainActivity extends Activity {
     // Voz de la profe: el texto a voz del propio móvil
     private TextToSpeech tts;
     private volatile boolean ttsOk;
+    // Reconocimiento de voz (ejercicios de hablar en inglés)
+    private android.speech.SpeechRecognizer sr;
+    private String srLang = "en-GB";
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -145,7 +148,8 @@ public class MainActivity extends Activity {
             // Habla en castellano o catalán, con tono y velocidad (voces divertidas para los peques)
             @JavascriptInterface public boolean speakAs(String text, String lang, float pitch, float rate) {
                 if (!ttsOk) return false;
-                Locale loc = "ca".equals(lang) ? new Locale("ca", "ES") : new Locale("es", "ES");
+                Locale loc = "ca".equals(lang) ? new Locale("ca", "ES") : "en".equals(lang) ? Locale.UK : new Locale("es", "ES");
+                if (tts.isLanguageAvailable(loc) < 0 && "en".equals(lang)) loc = Locale.US;
                 if (tts.isLanguageAvailable(loc) < 0) loc = new Locale("es", "ES");
                 tts.setLanguage(loc);
                 tts.setPitch(Math.max(.3f, Math.min(2.2f, pitch)));
@@ -175,6 +179,18 @@ public class MainActivity extends Activity {
                 getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("pin_pending", id).apply();
                 return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, RachaWidget.class), null, null);
             }
+            // Escucha una frase y devuelve a la página lo que ha entendido: window.__sr({ok, alts|err})
+            @JavascriptInterface public String listenEn(String lang) {
+                if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return "none";
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC));
+                    return "noperm";
+                }
+                srLang = lang == null || lang.isEmpty() ? "en-GB" : lang;
+                runOnUiThread(() -> escuchar());
+                return "ok";
+            }
+            @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
             @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
             // Vibración al conseguir premios: "espera,vibra,espera,vibra..." en milisegundos
             @JavascriptInterface public void vibrate(String pattern) {
@@ -206,14 +222,48 @@ public class MainActivity extends Activity {
             web.evaluateJavascript("window.__perfil && window.__perfil(" + org.json.JSONObject.quote(p) + ")", null);
     }
 
+    private void srEnviar(String json) {
+        web.evaluateJavascript("window.__sr && window.__sr(" + org.json.JSONObject.quote(json) + ")", null);
+    }
+
+    private void escuchar() {
+        if (sr == null) {
+            sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(new android.speech.RecognitionListener() {
+                @Override public void onResults(Bundle b) {
+                    java.util.ArrayList<String> l = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    org.json.JSONArray a = new org.json.JSONArray();
+                    if (l != null) for (String x : l) a.put(x);
+                    srEnviar("{\"ok\":true,\"alts\":" + a.toString() + "}");
+                }
+                @Override public void onError(int e) { srEnviar("{\"ok\":false,\"err\":" + e + "}"); }
+                @Override public void onReadyForSpeech(Bundle b) { srEnviar("{\"ready\":true}"); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onPartialResults(Bundle b) { }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+        }
+        Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, srLang);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        sr.startListening(i);
+    }
+
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        if (sr != null) sr.destroy();
         super.onDestroy();
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_MIC && pendiente == null) { web.evaluateJavascript("window.__micPerm && window.__micPerm(" + (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) + ")", null); return; }
         if (code != REQ_MIC || pendiente == null) return;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
             pendiente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
