@@ -41,20 +41,25 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#1B1024"));
-        setContentView(web);
+        // La página va dentro de un marco que deja sitio a las barras del móvil:
+        // el navegador interno no hace caso del relleno puesto en él mismo.
+        android.widget.FrameLayout marco = new android.widget.FrameLayout(this);
+        marco.setBackgroundColor(Color.parseColor("#1B1024"));
+        marco.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(marco);
 
-        // Respeta la barra de estado y la de navegación (pantalla completa en Android 15)
-        web.setOnApplyWindowInsetsListener((v, ins) -> {
+        // Respeta la barra de estado, la de navegación y la cámara (pantalla completa en Android 15)
+        marco.setOnApplyWindowInsetsListener((v, ins) -> {
             int l, t, r, b;
             if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                android.graphics.Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
                 l = i.left; t = i.top; r = i.right; b = i.bottom;
             } else {
                 l = ins.getSystemWindowInsetLeft(); t = ins.getSystemWindowInsetTop();
                 r = ins.getSystemWindowInsetRight(); b = ins.getSystemWindowInsetBottom();
             }
             v.setPadding(l, t, r, b);
-            return ins;
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : ins.consumeSystemWindowInsets();
         });
 
         WebSettings s = web.getSettings();
@@ -138,6 +143,16 @@ public class MainActivity extends Activity {
                 return true;
             }
             @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
+            // Vibración al conseguir premios: "espera,vibra,espera,vibra..." en milisegundos
+            @JavascriptInterface public void vibrate(String pattern) {
+                try {
+                    String[] p = pattern.split(",");
+                    long[] ms = new long[p.length];
+                    for (int i = 0; i < p.length; i++) ms[i] = Math.min(1000, Math.max(0, Long.parseLong(p[i].trim())));
+                    android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (v != null && v.hasVibrator()) v.vibrate(android.os.VibrationEffect.createWaveform(ms, -1));
+                } catch (Exception e) { }
+            }
         }, "AndroidApp");
 
         if (saved != null) web.restoreState(saved);

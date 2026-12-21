@@ -196,6 +196,7 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 .badges{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .bdg{background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .bdg small{color:var(--mut)}
+button.bdg{min-height:0;font-weight:400}.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .medal{width:72px;height:72px;flex:none}.medal.off{filter:grayscale(1);opacity:.45}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px}
 .pod{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(30%,150px);text-align:center}
@@ -287,6 +288,8 @@ details.lvl .list{margin-top:6px}
 .pch.ready svg{animation:bob 1.4s ease-in-out infinite}.pch.ready{filter:drop-shadow(0 0 14px rgba(255,176,32,.55))}
 .ptr.got{filter:drop-shadow(0 0 12px rgba(255,176,32,.45))}
 @media(prefers-reduced-motion:reduce){.pbub,.pch.ready svg{animation:none}}
+.tdots{display:flex;gap:6px}.tdots i{flex:1;height:6px;border-radius:99px;background:var(--line)}.tdots i.done{background:var(--tl)}.tdots i.on{background:var(--yel)}
+.tnav{justify-content:space-between}.tnav #tNext,.tnav #next{margin-left:auto}
 /* Profe Lola */
 .coach{display:flex;align-items:flex-end;gap:10px}
 .coav{width:78px;height:102px;flex:none}
@@ -306,6 +309,51 @@ details.lvl .list{margin-top:6px}
 .covoz svg{width:100%;height:100%}
 .covoz[aria-pressed=true]{color:var(--tl)}
 @media(prefers-reduced-motion:reduce){.cobub.pop,.cobub.oops.pop,.cb .sq.mark{animation:none}}
+/* Móvil: todo cabe en la pantalla sin desplazar (probado a 360×720) */
+@media(max-width:600px){
+  .top{padding:6px 12px;gap:8px}.top .logo{width:28px;height:28px}.top .brand{font-size:16px}
+  .back,.pchip{min-height:40px}.back{width:40px}
+  .wrap{padding:4px 12px 12px}
+  h1{font-size:24px;line-height:1.1}h2{font-size:19px}
+  .stack{gap:10px}
+  .card{padding:12px;border-radius:16px}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile{min-height:62px;padding:9px 12px;gap:2px;border-radius:14px}.tile b{font-size:15px;line-height:1.2}.tile small{font-size:12.5px;line-height:1.25}
+  .hero{padding:12px 14px;gap:8px;border-radius:18px}.hero h2{font-size:21px!important}
+  .item{min-height:48px;padding:7px 12px}
+  .note{padding:8px 12px;font-size:14px}
+  .seg{padding:4px;border-radius:14px}.seg button{min-height:36px}
+  button{min-height:42px}
+  .coav{width:62px;height:82px}
+  .cobub{font-size:15px;line-height:1.35;padding:8px 38px 9px 12px;margin-bottom:8px;max-height:calc(5.4em + 17px);overflow-y:auto}
+  .coname{font-size:11px;margin-bottom:0}
+  .covoz{width:30px;height:30px;right:4px;top:4px}
+  .pstack .lrow .legend,#tip,.hidesm{display:none}
+  .pstack[data-mode=tap] .lrow{display:none}
+  .pstack[data-mode=mic] .inpad{display:none}
+  .ccard{background:none;padding:0;gap:8px!important}.ccard #ctask,.ccard #gTurn{font-size:15px;line-height:1.3}.ccard #cfb,.ccard #gMsg{font-size:14px;line-height:1.35}.cb{margin-bottom:6px}
+  .capt:empty{display:none}
+  body:not(.playing) .pstack .inpad,body.playing .pstack .hideplay{display:none}
+  .hud{gap:8px}.hudav{width:76px;height:98px}.hud h1{font-size:24px!important}
+  .hchips{gap:5px}.hc{min-height:34px;padding:0 9px;gap:4px}.hc b{font-size:15px}.hc span{font-size:12.5px}.hc .flame,.hc .coin,.hc svg{width:20px;height:20px}
+  .hero>div:first-child svg{max-height:58px;width:auto;max-width:100%;margin:0 auto}.hero .bar{height:6px}.hero .lt{min-height:42px}
+  .grid2 .tile{min-height:50px;justify-content:center}.grid2 .tile b,.grid2 .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.grid2 .tile b{font-size:14.5px}
+  #ver{font-size:11.5px;text-align:center}
+  .tdial{max-height:150px}.big{font-size:48px}
+  .pstack>div:empty{display:none}
+  .coach.full .cobub{max-height:none}
+  .badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bdg{padding:6px 2px;border-radius:12px;gap:2px}.bdg .medal{width:40px;height:40px}.bdg b{font-size:11.5px;line-height:1.15;font-weight:700}.bdg small{display:none}
+  .sthero .stnum{font-size:56px}.bigflame{width:72px!important;height:72px!important}.bigflame svg{width:100%;height:100%}
+  .cal{gap:2px}.cal button,.cal span{min-height:34px!important;height:34px}
+  .songl .item{min-height:44px}
+  .avstage{height:185px}.avwrap[data-tab=tienda] .avstage{display:none}
+  .shop{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.shopav{width:50px!important;height:50px!important}.shopit{padding:6px 4px;gap:3px;border-radius:12px}.shopit b{font-size:12px;line-height:1.15}.shopav{width:56px;height:56px}.shopit button{min-height:32px;font-size:13px}.shopit .small{font-size:11px;line-height:1.2}
+  .songl .item,#sList .item{min-height:44px;padding:6px 10px}#sList .item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  details.lvl{padding:2px 10px}details.lvl summary{min-height:46px}details.lvl .item{min-height:42px;padding:4px 8px}details.lvl .item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.lvl .item .num{width:30px;height:30px}details.lvl .list{gap:4px}
+  .sw{width:36px;height:36px}.ck{min-height:40px;padding:6px 10px}.ckgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pbar h1{font-size:20px!important}.pbar .ttl{flex:1 1 150px}
+  .popts{gap:4px 14px!important;padding:8px 12px!important}.popts label{font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){.bigflame,.celbox,.celstars span.on,.confetti i{animation:none}.celgoal .meter i{transition:none}.confetti{display:none}}
 </style>
 </head>
@@ -899,6 +947,13 @@ const rewardTiles = () => `
   <button class="tile" data-go="league"><b>Liga de casa</b><small>Puntos de esta semana</small></button>`;
 
 // Celebración al terminar: personaje, estrellas, puntos, monedas, meta, racha, insignias y diploma
+// Vibración al ganar premios (se puede quitar al editar el usuario)
+function buzz(kind) {
+  if (P.vibra === false) return;
+  const pat = kind === 'big' ? [0, 70, 60, 70, 60, 220] : kind === 'good' ? [0, 45, 70, 45] : [0, 30];
+  try { if (window.AndroidApp && AndroidApp.vibrate) { AndroidApp.vibrate(pat.join(',')); return; } } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(pat.slice(1)); } catch (e) {}
+}
 function celebrate(sum, o) {
   const dlg = document.getElementById('cel'), kid = curProf().kind === 'nino';
   const s = o.stars;
@@ -921,6 +976,7 @@ function celebrate(sum, o) {
     <div class="row celbtns">${sum.dipl ? '<button class="sec" id="celDip">Ver diploma</button>' : sum.badges.length ? '<button class="sec" id="celBdg">Ver insignias</button>' : ''}${(o.buttons || []).map((b, k) => `<button class="${b.pri ? 'pri' : 'sec'}" data-cb="${k}">${b.t}</button>`).join('')}</div>
   </div>`;
   dlg.hidden = false; document.body.classList.add('modal');
+  buzz(sum.badges.length || sum.dipl || sum.frzWon || sum.met ? 'big' : (o.stars == null || o.stars > 0) ? 'good' : 'tap');
   const tn = toon(dlg.querySelector('#celAv'), P.av, { calm:!kid });
   tn.act(s === 0 ? 'hop' : 'cheer'); if (kid && s) tn.act('cheer');
   requestAnimationFrame(() => requestAnimationFrame(() => { const m = dlg.querySelector('.celgoal i'); if (m) m.style.width = m.dataset.to + '%'; }));
@@ -1450,6 +1506,15 @@ const app = document.getElementById('app');
 const backBtn = document.getElementById('backBtn');
 let cleanup = [];
 let backTo = null;
+// Encoge el tablero lo justo para que la pantalla quepa sin desplazar
+function fitScreen() {
+  const el = app.querySelector('[data-fit]') || app.querySelector('.cb');
+  if (!el || innerWidth > 900) return;
+  el.style.width = '';
+  const over = document.documentElement.scrollHeight - innerHeight;
+  if (over > 0) el.style.width = Math.max(220, el.getBoundingClientRect().width - over - 2) + 'px';
+}
+addEventListener('resize', () => requestAnimationFrame(fitScreen));
 function go(view, arg) {
   cleanup.forEach(f => f()); cleanup = []; hush();
   FLAT = false;
@@ -1463,7 +1528,8 @@ function go(view, arg) {
   pb.hidden = view === 'profiles' || view === 'profEdit';
   document.getElementById('micState').hidden = !Mic.on;
   VIEWS[view](arg || {});
-  app.querySelector('h1')?.focus?.();
+  app.querySelector('h1')?.focus?.({ preventScroll:true });
+  requestAnimationFrame(fitScreen);
 }
 backBtn.onclick = () => go(backTo);
 document.getElementById('profBtn').onclick = () => go('profiles');
@@ -1510,7 +1576,7 @@ const VIEWS = {
         <button class="tile" data-go="songs"><b>Buscar y ensayar</b><small>Canciones, tramos en bucle y acompañamiento</small></button>
         ${rewardTiles()}
       </div>
-      <p class="mut small">Tu progreso se guarda en este dispositivo.</p>
+      <p class="mut small hidesm">Tu progreso se guarda en este dispositivo.</p>
       <p class="mut small" id="ver">${verText()}</p>
     </div>`;
     hudMount();
@@ -1536,30 +1602,50 @@ const VIEWS = {
   },
 
   theory({ l }) {
+    // Por pasos: la profe lee cada párrafo y debajo sale lo que lo acompaña; al final, la pregunta
+    const steps = [];
+    l.blocks.forEach((b, i) => { if (b.p || !steps.length) steps.push({ p:b.p || '', items:[] }); if (!b.p) steps[steps.length - 1].items.push(i); });
+    const NQ = steps.length;
     app.innerHTML = `<div class="stack">
       <div><div class="mut small">Teoría · ${instName()}</div><h1 tabindex="-1">${l.t}</h1></div>
-      <div id="coach"></div>
-      ${l.blocks.map((b, i) => b.p ? `<p style="max-width:68ch">${b.p}</p>`
+      <div class="tdots" aria-hidden="true">${steps.map((_, k) => `<i data-k="${k}"></i>`).join('')}<i data-k="${NQ}"></i></div>
+      <div id="coach" class="full"></div>
+      ${steps.map((st, k) => `<div class="tstep stack" data-step="${k}" ${k ? 'hidden' : ''}>${st.items.map(i => { const b = l.blocks[i]; return b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(nm).join(', ')}"></canvas></div>`
         : b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(nm).join(', ')}"></canvas></div>`
         : b.chord ? `<div class="card" style="display:flex;justify-content:center">${chordSVG(b.chord)}</div>`
         : b.strum ? `<div><button class="sec" data-strum="${i}">${b.label}</button></div>`
-        : `<div><button class="sec" data-play="${i}">${b.label}</button></div>`).join('')}
-      ${l.quiz.key != null ? `<div class="card stack" style="gap:12px"><b>${l.quiz.q}</b>${keyboardHTML(48, 72)}<div id="fb" class="mut" aria-live="polite">Toca una tecla</div></div>`
-        : `<div class="card stack" style="gap:12px"><b>Comprueba: ${l.quiz.q}</b><div class="opts">${l.quiz.opts.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div><div id="fb" class="mut" aria-live="polite">Toca una respuesta</div></div>`}
-      <div class="row"><button class="pri" id="next" disabled>Siguiente lección</button></div>
+        : `<div><button class="sec" data-play="${i}">${b.label}</button></div>`; }).join('')}</div>`).join('')}
+      <div class="tstep" data-step="${NQ}" hidden>${l.quiz.key != null ? `<div class="card stack" style="gap:12px"><b>${l.quiz.q}</b>${keyboardHTML(48, 72)}<div id="fb" class="mut" aria-live="polite">Toca una tecla</div></div>`
+        : `<div class="card stack" style="gap:12px"><b>Comprueba: ${l.quiz.q}</b><div class="opts">${l.quiz.opts.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div><div id="fb" class="mut" aria-live="polite">Toca una respuesta</div></div>`}</div>
+      <div class="row tnav"><button class="sec" id="tPrev">Atrás</button><button class="pri" id="tNext">Siguiente</button><button class="pri" id="next" disabled hidden>Siguiente lección</button></div>
     </div>`;
-    const draw = () => l.blocks.forEach((b, i) => { if (b.staff) drawStatic(app.querySelector(`[data-st="${i}"]`), P.inst, b.staff, b.dur); });
+    const draw = () => l.blocks.forEach((b, i) => { const c = app.querySelector(`[data-st="${i}"]`); if (b.staff && c && c.offsetWidth) drawStatic(c, P.inst, b.staff, b.dur); });
     draw(); const ro = new ResizeObserver(draw); ro.observe(app); cleanup.push(() => ro.disconnect());
     app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playList(l.blocks[+b.dataset.play].play, P.inst));
     app.querySelectorAll('[data-strum]').forEach(b => b.onclick = () => strum(l.blocks[+b.dataset.strum].strum, P.inst));
     const fb = app.querySelector('#fb'), next = app.querySelector('#next');
-    const co = coach(app.querySelector('#coach'), `Hoy aprendemos: ${l.t}. Lee conmigo y prueba los botones para escucharlo.`);
+    const co = coach(app.querySelector('#coach'), '');
+    let cur = 0;
+    const tPrev = app.querySelector('#tPrev'), tNext = app.querySelector('#tNext');
+    const show = k => {
+      cur = k;
+      app.querySelectorAll('.tstep').forEach(x => x.hidden = +x.dataset.step !== k);
+      app.querySelectorAll('.tdots i').forEach(x => x.className = +x.dataset.k < k ? 'done' : +x.dataset.k === k ? 'on' : '');
+      tPrev.hidden = k === 0; tNext.hidden = k === NQ; next.hidden = k !== NQ;
+      if (k < NQ) co.say((k === 0 ? `Hoy aprendemos: ${l.t}. ` : '') + steps[k].p);
+      else { co.say('Ahora, a ver si lo has entendido: ' + l.quiz.q); if (l.quiz.key != null) centerKb(app, 60); }
+      draw(); requestAnimationFrame(fitScreen);
+    };
+    tPrev.onclick = () => show(Math.max(0, cur - 1));
+    tNext.onclick = () => show(Math.min(NQ, cur + 1));
+    show(0);
     let passed = false;
     const pass = () => {
       const prev = P.done[l.id] || 0; P.done[l.id] = 3; save(); next.disabled = false;
       if (passed) return; passed = true;
       const L = lessonList(), nl = L[L.indexOf(l) + 1];
-      setTimeout(() => celebrate(award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }), { stars:3, buttons:[{ t:'Quedarme aquí', go(){} }, nl ? { t:'Siguiente lección', pri:1, go:() => openLesson(nl, 'path') } : { t:'Volver al camino', pri:1, go:() => go('path') }] }), 700);
+      const sum = award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }), here = fb;
+      setTimeout(() => app.contains(here) && celebrate(sum, { stars:3, buttons:[{ t:'Quedarme aquí', go(){} }, nl ? { t:'Siguiente lección', pri:1, go:() => openLesson(nl, 'path') } : { t:'Volver al camino', pri:1, go:() => go('path') }] }), 700);
     };
     centerKb(app, 60);
     if (l.quiz.key != null) {
@@ -1644,7 +1730,7 @@ const VIEWS = {
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Afinador · ${INSTS[ti].name}</h1>
       <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:6px">
-        <svg viewBox="0 0 300 170" style="width:min(100%,340px)" role="img" aria-label="Aguja del afinador">
+        <svg viewBox="0 0 300 170" class="tdial" style="width:min(100%,340px)" role="img" aria-label="Aguja del afinador">
           <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#3a2a4a" stroke-width="22" stroke-linecap="round"/>
           <path d="M138 30.6 A120 120 0 0 1 162 30.6" fill="none" stroke="#3fd1c0" stroke-width="22"/>
           <text x="40" y="168" font-size="13" fill="#cbb9d9">Grave</text><text x="260" y="168" text-anchor="end" font-size="13" fill="#cbb9d9">Agudo</text>
@@ -1703,11 +1789,11 @@ const VIEWS = {
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Buscar y ensayar</h1>
       ${instSeg('s', 'Instrumento')}
-      <label class="stack" style="gap:6px"><span class="small mut">Busca por título, estilo o grupo</span>
+      <label class="stack" style="gap:6px"><span class="small mut hidesm">Busca por título, estilo o grupo</span>
         <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: punk, blues, Oda…" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       <div class="list" id="sList"></div>
       <div class="row"><button class="pri" id="addMine">Añadir mi canción</button></div>
-      <p class="mut small">Las canciones de la app son populares, de dominio público o pistas de práctica con acordes. Las que añades tú se guardan solo en este dispositivo.</p>
+      <p class="mut small hidesm">Las canciones de la app son populares, de dominio público o pistas de práctica con acordes. Las que añades tú se guardan solo en este dispositivo.</p>
     </div>`;
     const $ = s => app.querySelector(s);
     const q = $('#q'); q.value = P.lastQ || '';
@@ -1904,7 +1990,7 @@ const VIEWS = {
     const keyId = l ? l.id : songId.startsWith('m_') ? songId : 's_' + songId;
     const barOpts = sel => Array.from({ length:nBars }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${i + 1}</option>`).join('');
     const sel = 'min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 8px;font-size:16px';
-    app.innerHTML = `<div class="stack" style="gap:12px">
+    app.innerHTML = `<div class="stack pstack" data-mode="${mode}">
       <div id="coach" class="sm pcoach"></div>
       <div class="pbar hideplay">
         <div class="ttl"><h1 tabindex="-1" style="font-size:clamp(24px,4vw,32px)"></h1><div class="mut small" id="pSub"></div></div>
@@ -1913,21 +1999,22 @@ const VIEWS = {
       <div class="seg hideplay" role="group" aria-label="Cómo vas a tocar" style="max-width:420px">
         <button id="mMic" aria-pressed="${mode === 'mic'}">Micrófono</button><button id="mTap" aria-pressed="${mode === 'tap'}">Táctil</button>
       </div>
-      <div class="card row hideplay" style="gap:10px 18px;padding:12px 16px">
+      <div class="card row hideplay popts" style="gap:10px 18px;padding:12px 16px">
         ${rehearse ? `<label class="row small" style="gap:6px">Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Repetir en bucle</label>` : ''}
         ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Canción original (tu audio)</label>` : ''}
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Acompañamiento${song && song.ch ? ' (batería y acordes)' : ' (batería)'}</label>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Oír la melodía mientras tocas</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">${song && song.ch ? 'Batería y acordes' : 'Batería'}</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Oír la melodía</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label>
       </div>
       <div id="gWarn" class="hideplay"></div>
       <div id="mErr" class="hideplay"></div>
       <div class="stage"><canvas id="cv" role="img" aria-label="Partitura que avanza hacia la línea de tocar"></canvas><div class="chip" id="chip" hidden></div><div class="count" id="count"></div></div>
-      <div class="row hideplay" style="justify-content:space-between">
+      <div class="row hideplay lrow" style="justify-content:space-between">
         <div class="legend"><span><i class="dot" style="background:var(--tl)"></i>Bien</span><span><i class="dot" style="background:var(--yel)"></i>A destiempo</span><span><i class="dot" style="background:var(--red)"></i>Nota equivocada</span><span><i class="dot" style="background:#8f7ca0"></i>No te he oído</span></div>
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
-      <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button><label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label></div>
+      <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button></div>
       <div class="inpad">${isFret(inst) ? fretHTML(inst) : keyboardHTML(48, 72)}</div>
       <p class="mut small hideplay" id="tip">${isFret(inst) ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
@@ -2051,7 +2138,7 @@ const VIEWS = {
     Mic.subs.add(micSub); cleanup.push(() => Mic.subs.delete(micSub));
 
     const setMode = async md => {
-      mode = md; P.mode = md; save();
+      mode = md; P.mode = md; save(); app.querySelector('.pstack').dataset.mode = md;
       $('#mMic').setAttribute('aria-pressed', md === 'mic'); $('#mTap').setAttribute('aria-pressed', md === 'tap');
       $('#mErr').innerHTML = ''; if ($('#gWarn')) gWarn();
       if (md === 'mic' && !(await Mic.start())) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); }
@@ -2084,7 +2171,7 @@ const VIEWS = {
       try { await audEl.play(); } catch (e) {}
     }
     $('#metro').onchange = e => { P.metro = e.target.checked; save(); };
-    const co = coach($('#coach'), rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y toca cada nota al llegar a la línea.`, { quiet:!!arg.bpm });
+    const co = coach($('#coach'), rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y ¡a tocar!`, { quiet:!!arg.bpm });
     // Comentarios mientras tocas: solo texto (la voz la oiría el micrófono) y sin agobiar
     let cStreak = 0, cBad = 0, cLast = 0, cAlmost = false;
     function live(res) {
@@ -2802,7 +2889,7 @@ const starsBy = fails => fails === 0 ? 3 : fails <= 2 ? 2 : 1;
 Object.assign(VIEWS, {
   chess({ l }) {
     app.innerHTML = `<div class="stack">${chessHead(l)}<div id="coach"></div>
-      <div class="card stack" style="gap:12px"><b id="ctask" aria-live="polite"></b><div class="cbox" id="cbox"><div class="cb" id="cb"></div></div><div id="cfb" class="mut" aria-live="polite"></div>
+      <div class="card stack ccard" style="gap:12px"><b id="ctask" aria-live="polite"></b><div class="cbox" id="cbox"><div class="cb" id="cb"></div></div><div id="cfb" class="mut" aria-live="polite"></div>
       <div class="row" id="cbtns"></div></div></div>`;
     const box = app.querySelector('#cbox'), el = app.querySelector('#cb'), task = app.querySelector('#ctask'), fb = app.querySelector('#cfb'), btns = app.querySelector('#cbtns');
     const co = coach(app.querySelector('#coach'), (Array.isArray(l.text) ? l.text : [l.text]).join(' '));
@@ -3000,7 +3087,7 @@ Object.assign(VIEWS, {
     app.innerHTML = `<div class="stack">
       <div><div class="mut small">Ajedrez · ${ai ? 'Contra el móvil (' + ['', 'fácil', 'medio', 'difícil'][arg.level] + ')' : 'Partida a dos'}</div><h1 tabindex="-1">${ai ? (me === 'w' ? 'Juegas con blancas' : 'Juegas con negras') : 'Blancas contra negras'}</h1></div>
       ${ai ? '<div id="coach" class="sm"></div>' : ''}
-      <div class="card stack" style="gap:12px"><b id="gTurn" aria-live="polite"></b><div class="cbox" id="cbox"></div><div id="gMsg" aria-live="polite"></div>
+      <div class="card stack ccard" style="gap:12px"><b id="gTurn" aria-live="polite"></b><div class="cbox" id="cbox"></div><div id="gMsg" aria-live="polite"></div>
       <div class="row"><button class="sec" id="gUndo">Deshacer</button><button class="sec" id="gNew">Nueva partida</button>${ai ? '' : '<button class="sec" id="gFlip">Girar tablero</button>'}</div></div></div>`;
     const turn = app.querySelector('#gTurn'), msg = app.querySelector('#gMsg');
     let flip = me === 'b', pb;
@@ -3051,8 +3138,13 @@ Object.assign(VIEWS, {
         <span><b>${esc(u.name)}</b><small>${u.kind === 'nino' ? 'Niño o niña' : 'Adulto'} · ${u.courses.map(c => COURSES[c]).join(', ')}</small></span></button>
         <button class="sec pedit" data-e="${u.id}">Editar</button></div>`).join('')}</div>
       <button class="sec" id="padd" style="border-style:dashed">Añadir usuario</button>
+      <div class="card row" style="gap:8px 20px;padding:10px 14px"><b class="small" style="width:100%">Para ${esc(curProf().name)}</b>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="oVib" ${P.vibra !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Vibrar con los premios</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="oVoz" ${P.voice !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Voz de la profe</label></div>
       <p class="mut small">Cada usuario tiene sus cursos y su progreso. Todo se guarda solo en este dispositivo.</p>
     </div>`;
+    app.querySelector('#oVib').onchange = e => { P.vibra = e.target.checked; save(); if (P.vibra) buzz('good'); };
+    app.querySelector('#oVoz').onchange = e => { P.voice = e.target.checked; save(); if (P.voice) speak('Hola, soy la profe Lola.'); else hush(); };
     app.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { save(); PROF.cur = b.dataset.u; saveProf(); loadP(); go('home'); });
     app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => go('profEdit', { id:b.dataset.e }));
     app.querySelector('#padd').onclick = () => go('profEdit', {});
@@ -3072,11 +3164,11 @@ Object.assign(VIEWS, {
       </div>
       <div class="card stack" style="gap:12px">
         <b>Cursos en los que está matriculado</b>
-        ${AREAS.map(a => `<div class="stack" style="gap:8px"><div class="mut small">${a.t}</div><div class="grid2">${a.c.map(c => `<label class="ck"><input type="checkbox" value="${c}" ${d.courses.includes(c) ? 'checked' : ''}> ${COURSES[c]}</label>`).join('')}</div></div>`).join('')}
+        ${AREAS.map(a => `<div class="stack" style="gap:8px"><div class="mut small">${a.t}</div><div class="grid2 ckgrid">${a.c.map(c => `<label class="ck"><input type="checkbox" value="${c}" ${d.courses.includes(c) ? 'checked' : ''}> ${COURSES[c]}</label>`).join('')}</div></div>`).join('')}
       </div>
       <div id="pmsg" class="small" aria-live="polite" style="color:#ff9b7a"></div>
       <div class="row"><button class="pri" id="psave">Guardar</button>${!nu && PROF.list.length > 1 ? '<button class="sec" id="pdel" style="border-color:var(--red)">Borrar usuario</button>' : ''}</div>
-      ${!nu ? '<p class="mut small">Quitar un curso no borra su progreso: si lo vuelves a marcar, sigue donde lo dejó.</p>' : ''}
+      ${!nu ? '<p class="mut small hidesm">Quitar un curso no borra su progreso: si lo vuelves a marcar, sigue donde lo dejó.</p>' : ''}
     </div>`;
     const $ = s => app.querySelector(s);
     ['nino', 'adulto'].forEach(k => $('#k_' + k).onclick = () => { d.kind = k; $('#k_nino').setAttribute('aria-pressed', k === 'nino'); $('#k_adulto').setAttribute('aria-pressed', k === 'adulto'); });
@@ -3112,7 +3204,7 @@ VIEWS.chessHome = () => {
     <div class="hero">
       <div>${art}</div>
       <div class="stack" style="gap:12px">
-        <div><div class="small" style="font-weight:600">Nivel ${lv} de ${CLEVELS.length} · ${CLEVELS[lv - 1]} · Lección ${LL.indexOf(nx) + 1} de ${LL.length}</div><h2 style="font-size:28px">${nx.t}</h2></div>
+        <div><div class="small" style="font-weight:600">Nivel ${lv} · ${CLEVELS[lv - 1]} · ${LL.indexOf(nx) + 1} de ${LL.length}</div><h2 style="font-size:28px">${nx.t}</h2></div>
         <div class="bar" aria-label="${done} de ${L.length} lecciones hechas"><i style="width:${done / L.length * 100}%"></i></div>
         <button class="lt" id="cont" style="background:var(--dk);color:var(--ink)">${done ? 'Seguir' : 'Empezar'}</button>
       </div>
@@ -3124,7 +3216,7 @@ VIEWS.chessHome = () => {
       ${rewardTiles()}
       <button class="tile" data-go="profiles"><b>Usuarios</b><small>Cambiar de usuario o de cursos</small></button>
     </div>
-    <p class="mut small">Tu progreso se guarda en este dispositivo.</p>
+    <p class="mut small hidesm">Tu progreso se guarda en este dispositivo.</p>
     <p class="mut small" id="ver">${verText()}</p>
   </div>`;
   hudMount();
@@ -3299,22 +3391,27 @@ Object.assign(VIEWS, {
       ${SETTLED ? `<div class="note" style="background:#22344a">${SHIELD} Tu protector salvó la racha ${SETTLED.length === 1 ? 'el ' + fechaLarga(SETTLED[0]).replace(/ de \d+$/, '') : `${SETTLED.length} días`}.</div>` : ''}
       ${weekDots(P)}
       <button class="pri" id="share">Compartir mi racha</button>
-      <div class="card stack" style="gap:12px">
+      <div class="seg seg3" role="tablist" aria-label="Secciones">${[['cal', 'Calendario'], ['prot', 'Protectores'], ['meta', 'Meta']].map(([k, t], i) => `<button role="tab" data-tab="${k}" aria-pressed="${!i}" aria-selected="${!i}">${t}</button>`).join('')}</div>
+      <div class="card stack" style="gap:12px" data-pane="cal">
         <div class="row" style="justify-content:space-between"><button class="sec" id="mPrev" aria-label="Mes anterior">‹</button><b id="mT"></b><button class="sec" id="mNext" aria-label="Mes siguiente">›</button></div>
         <div class="cal" id="cal"></div>
         <div class="legend"><span><i class="dot" style="background:var(--acc)"></i>Meta cumplida</span><span><i class="dot" style="background:#6ab0ff"></i>Protegido</span><span><i class="dot" style="background:var(--line)"></i>Sin practicar</span></div>
       </div>
-      <div class="card stack" style="gap:10px">
+      <div class="card stack" style="gap:10px" data-pane="prot" hidden>
         <b>Protectores de racha</b>
         <div class="row">${Array.from({ length:FRZ_MAX }, (_, k) => `<span class="shbig ${k < P.frz ? '' : 'off'}">${SHIELD}</span>`).join('')}<span>Tienes ${P.frz} de ${FRZ_MAX}</span></div>
         <p class="small mut">Si un día no practicas, un protector salva tu racha solo. Ganas uno cada 7 días de racha, o lo compras.</p>
         <div class="row"><button class="sec" id="buyF" ${P.frz >= FRZ_MAX || P.coins < FRZ_COST ? 'disabled' : ''}>Comprar por ${FRZ_COST} ${COIN}</button><span class="small mut">Tienes ${P.coins} monedas</span></div>
       </div>
-      <div class="card stack" style="gap:10px">
+      <div class="card stack" style="gap:10px" data-pane="meta" hidden>
         <b>Meta diaria</b><div class="small mut">Hoy llevas ${d.xp} puntos. Cada lección da hasta 35.</div>
         <div class="goals" role="radiogroup" aria-label="Meta diaria">${GOALS.map(g => `<button role="radio" aria-checked="${P.goal === g.n}" data-g="${g.n}"><b>${g.t}</b><small>${g.n} puntos al día · ${g.d}</small></button>`).join('')}</div>
       </div>
     </div>`;
+    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      app.querySelectorAll('[data-tab]').forEach(x => { x.setAttribute('aria-pressed', x === b); x.setAttribute('aria-selected', x === b); });
+      app.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane !== b.dataset.tab);
+    });
     const cal = app.querySelector('#cal'), mT = app.querySelector('#mT');
     const drawCal = () => {
       const y = mo.getFullYear(), m = mo.getMonth(), first = (mo.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
@@ -3344,7 +3441,7 @@ Object.assign(VIEWS, {
     const a = P.av, kid = curProf().kind === 'nino';
     app.innerHTML = `<div class="stack">
       <div><div class="mut small">${esc(curProf().name)}</div><h1 tabindex="-1">Mi personaje</h1></div>
-      <div class="avwrap"><div class="avstage" id="avS"></div>
+      <div class="avwrap" data-tab="${tab}"><div class="avstage" id="avS"></div>
         <div class="stack" style="gap:12px">
           <div class="row"><span class="hc">${COIN}<b>${P.coins}</b> monedas</span></div>
           <div class="tabs" role="tablist">${[['pelo', 'Pelo'], ['cara', 'Cara'], ['ropa', 'Ropa'], ['tienda', 'Tienda']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" data-t="${k}">${t}</button>`).join('')}</div>
@@ -3361,7 +3458,7 @@ Object.assign(VIEWS, {
       if (tab === 'tienda') pn.innerHTML = `<div class="shop">${ITEMS.map(it => {
         const own = P.own.includes(it.id), worn = a.on[it.slot] === it.id, b = it.badge && BADGES.find(x => x.id === it.badge), unlocked = it.badge ? !!P.badges[it.badge] : true;
         const btn = worn ? `<button class="sec" data-off="${it.id}">Quitar</button>` : own || (it.badge && unlocked) ? `<button class="pri" data-on="${it.id}">Ponerse</button>`
-          : it.badge ? `<span class="small mut">Se gana con la insignia «${b.t}»</span>` : `<button class="sec" data-buy="${it.id}" ${P.coins < it.cost ? 'disabled' : ''}>Comprar · ${it.cost} ${COIN}</button>`;
+          : it.badge ? `<span class="small mut">Insignia «${b.t}»</span>` : `<button class="sec" data-buy="${it.id}" ${P.coins < it.cost ? 'disabled' : ''} aria-label="Comprar por ${it.cost} monedas"><span class="hidesm">Comprar · </span>${it.cost} ${COIN}</button>`;
         return `<div class="shopit ${worn ? 'on' : ''}"><div class="shopav">${toonSVG({ ...a, on:{ [it.slot]:it.id } }, { head:it.slot !== 'neck' && it.slot !== 'pin' })}</div><b>${it.t}</b>${btn}</div>`;
       }).join('')}</div><div class="small mut" id="shopMsg" aria-live="polite"></div>`;
       pn.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { a[b.dataset.k] = b.dataset.v; save(); mount('hop'); panel(); });
@@ -3374,7 +3471,7 @@ Object.assign(VIEWS, {
       pn.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { const it = ITEMS.find(x => x.id === b.dataset.off); delete a.on[it.slot]; save(); mount('hop'); panel(); });
       if (arg.bought && tab === 'tienda') { pn.querySelector('#shopMsg').textContent = `¡${arg.bought} es tuyo!${arg.nb && arg.nb.length ? ' Insignia nueva: ' + arg.nb.join(', ') + '.' : ''}`; arg.bought = null; }
     };
-    app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; app.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); panel(); });
+    app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; app.querySelector('.avwrap').dataset.tab = tab; app.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); panel(); });
     mount(arg.bought ? 'cheer' : 'wave'); panel();
   },
 
@@ -3382,12 +3479,14 @@ Object.assign(VIEWS, {
     const dk = Object.keys(P.dipl);
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Insignias y diplomas</h1>
-      <div class="badges">${BADGES.map(b => { const got = !!P.badges[b.id]; return `<div class="bdg ${got ? '' : 'off'}">${badgeSVG(b, got)}<b>${b.t}</b><small>${got ? 'Conseguida el ' + fechaLarga(P.badges[b.id]) : b.d}</small></div>`; }).join('')}</div>
+      <div class="note" id="bInfo" aria-live="polite">Toca una insignia para ver cómo se consigue. Tienes ${Object.keys(P.badges).length} de ${BADGES.length}.</div>
+      <div class="badges">${BADGES.map(b => { const got = !!P.badges[b.id]; return `<button class="bdg ${got ? '' : 'off'}" data-b="${b.id}">${badgeSVG(b, got)}<b>${b.t}</b><small>${got ? 'Conseguida el ' + fechaLarga(P.badges[b.id]) : b.d}</small></button>`; }).join('')}</div>
       <h2>Diplomas</h2>
       ${dk.length ? `<div class="list">${dk.map(k => { const [c, v] = k.split('-'); return `<button class="item done" data-d="${k}"><span class="num">${v}</span><span><b>${COURSES[c]} · Nivel ${v}</b><small>${levelTitle(c, +v)} · ${fechaLarga(P.dipl[k])}</small></span><span class="st">Ver</span></button>`; }).join('')}</div>`
         : '<p class="mut">Termina todas las lecciones de un nivel para conseguir tu primer diploma.</p>'}
     </div>`;
     app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => go('diploma', { key:b.dataset.d, from:'badges' }));
+    app.querySelectorAll('[data-b]').forEach(el => el.onclick = () => { const b = BADGES.find(x => x.id === el.dataset.b), got = P.badges[b.id]; app.querySelector('#bInfo').innerHTML = `<b>${b.t}:</b> ${b.d}${got ? ` · ¡Conseguida el ${fechaLarga(got)}!` : ''}`; });
   },
 
   async diploma({ key }) {
@@ -3454,19 +3553,20 @@ VIEWS.train = () => {
   const dz = dailyPuzzle(), dd = P.daily[todayS()], due = revDue();
   app.innerHTML = `<div class="stack">
     <div><div class="mut small">Ajedrez</div><h1 tabindex="-1">Entrenamiento</h1></div>
-    <p class="mut" style="max-width:68ch">Aquí practicas lo que ya sabes. Cada apartado se abre al terminar un nivel de «Mi camino».</p>
+    <p class="mut hidesm" style="max-width:68ch">Aquí practicas lo que ya sabes. Cada apartado se abre al terminar un nivel de «Mi camino».</p>
     <div class="grid2">
       <button class="tile ${dz && !dd ? 'hl' : ''}" id="tDaily" ${dz ? '' : 'disabled'}><b>Problema del día${dd ? ' ✓' : ''}</b><small>${!dz ? 'Se abre al aprobar «El jaque» (nivel 1)' : dd ? 'Hecho hoy. Mañana hay otro.' : 'Uno nuevo cada día · hasta 20 puntos'}</small></button>
       <button class="tile" id="tRev" ${due.length ? '' : 'disabled'}><b>Repaso${due.length ? ' (' + due.length + ')' : ''}</b><small>${due.length ? 'Problemas que fallaste' : 'Nada que repasar hoy'}</small></button>
     </div>
-    ${TRAIN_SECTIONS.map(sec => {
+    ${TRAIN_SECTIONS.filter(sec => !sec.soon).map(sec => {
       const open = trainOpen(sec), ls = TRAIN.filter(x => x.train === sec.id), dn = ls.filter(x => P.done[x.id]).length;
       return `<details class="lvl" ${open ? 'open' : ''}><summary><span class="num" style="width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:${open ? 'var(--tl)' : 'var(--line)'};color:${open ? 'var(--dk)' : 'var(--mut)'}">${open ? '★' : LOCK}</span>
         <span>${sec.t}</span><small>${sec.soon ? 'Próximamente' : open ? `${dn} de ${ls.length}` : 'Nivel ' + sec.need}</small></summary>
-        <p class="small mut" style="margin:4px 0 8px">${sec.d}</p>
+        <p class="small mut hidesm" style="margin:4px 0 8px">${sec.d}</p>
         ${open ? `<div class="list">${ls.map(l => { const d = P.done[l.id]; return `<button class="item ${d ? 'done' : ''}" data-t="${l.id}"><span class="num">${l.puzzles.length}</span><span><b>${l.t}</b><small>${l.k}</small></span><span class="st">${d ? stars(d) : 'Abrir'}</span></button>`; }).join('')}</div>`
           : `<p class="small">${sec.soon ? 'Lo prepararé más adelante. ' : ''}Se abre al terminar el nivel ${sec.need} · ${CLEVELS[sec.need - 1]}.</p>`}</details>`;
     }).join('')}
+    ${TRAIN_SECTIONS.some(sec => sec.soon) ? `<p class="mut small">Próximamente: ${TRAIN_SECTIONS.filter(sec => sec.soon).map(sec => `${sec.t} (al terminar el nivel ${sec.need})`).join(', ')}.</p>` : ''}
   </div>`;
   app.querySelector('#tDaily').onclick = () => { const l = dailyLesson(); if (l) go('chess', { l, from:'train' }); };
   app.querySelector('#tRev').onclick = () => { const l = reviewLesson(); if (l) go('chess', { l, from:'train' }); };
