@@ -1,0 +1,137 @@
+package app.bajoypiano;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.InputStream;
+
+public class MainActivity extends Activity {
+    // La app se sirve desde un origen https propio para que el navegador interno permita el micrófono.
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final int REQ_MIC = 7;
+    private WebView web;
+    private PermissionRequest pendiente;
+    private Updater updater;
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#1B1024"));
+        setContentView(web);
+
+        // Respeta la barra de estado y la de navegación (pantalla completa en Android 15)
+        web.setOnApplyWindowInsetsListener((v, ins) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                l = i.left; t = i.top; r = i.right; b = i.bottom;
+            } else {
+                l = ins.getSystemWindowInsetLeft(); t = ins.getSystemWindowInsetTop();
+                r = ins.getSystemWindowInsetRight(); b = ins.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, b);
+            return ins;
+        });
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                String path = u.getPath();
+                if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
+                try {
+                    InputStream in = getAssets().open(path.substring(1));
+                    String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript"
+                            : path.endsWith(".css") ? "text/css" : path.endsWith(".png") ? "image/png" : "application/octet-stream";
+                    return new WebResourceResponse(mime, "utf-8", in);
+                } catch (Exception e) {
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", null, null);
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                return !HOST.equals(req.getUrl().getHost());
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean audio = false;
+                    for (String r : request.getResources())
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) audio = true;
+                    if (!audio) { request.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        pendiente = request;
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                    }
+                });
+            }
+        });
+
+        // Puente para que la página pueda pedir la actualización
+        updater = new Updater(this, web);
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void update(String url) { runOnUiThread(() -> updater.start(url)); }
+        }, "AndroidApp");
+
+        if (saved != null) web.restoreState(saved);
+        else web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code != REQ_MIC || pendiente == null) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
+            pendiente.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else pendiente.deny();
+        pendiente = null;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    // El botón «atrás» del móvil usa el botón Volver de la app; en el inicio, cierra.
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        web.evaluateJavascript(
+            "(function(){var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()",
+            r -> { if (!"1".equals(r)) finish(); });
+    }
+
+    @Override
+    protected void onPause() { super.onPause(); web.onPause(); }
+
+    @Override
+    protected void onResume() { super.onResume(); web.onResume(); if (updater != null) updater.onResume(); }
+}

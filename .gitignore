@@ -1,0 +1,10 @@
+# Clave de firma: NUNCA en el repositorio (va en los secretos de GitHub)
+*.jks
+*.keystore
+# Archivos generados al compilar
+*.apk
+android/build/
+android/assets/
+android/res/values/repo.xml
+node_modules/
+*.idsig
