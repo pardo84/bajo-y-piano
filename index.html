@@ -466,6 +466,21 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
     if (k % 400 === 399) { prog(20 + Math.round(k / nP * 75)); await pause(); }
   }
   const tc = k => (k * HP + W / 2) / sr;
+  // Entrada del bajo (si no se indica): primer momento en que los graves profundos
+  // suben a su nivel normal de la canción y se mantienen ahí al menos 2 segundos
+  let entry = null;
+  if (fromSec == null) {
+    // Ventanas cortas (¼ s): el bajo se mantiene, el bombo es un golpe y se apaga
+    const win = Math.max(2, Math.round(.25 * sr / HP)), sm = new Float32Array(nP);
+    let acc = 0; for (let k = 0; k < nP; k++) { acc += pe[k]; if (k >= win) acc -= pe[k - win]; sm[k] = acc / Math.min(k + 1, win); }
+    const sorted = Array.from(sm).sort((p, q) => p - q), ref = sorted[Math.floor(sorted.length * .75)], hold = Math.round(2 * sr / HP);
+    for (let k = win; k + hold < nP && entry == null; k++) {
+      if (sm[k] < ref * .5) continue;
+      let on = 0; for (let j = k; j < k + hold; j++) if (sm[j] >= ref * .4) on++;
+      if (on >= hold * .85) entry = Math.max(0, tc(k) - .1);
+    }
+    fromSec = entry == null ? 0 : entry;
+  }
 
   // 5) Una casilla por corchea
   const slots = [];
@@ -512,7 +527,7 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   const bpm = fixedBpm ? Math.round(fixedBpm) : Math.round(60 / med(ivs));
   const off = B[startBeat];
   prog(100);
-  return { text, bpm, off: Math.round(off * 1000) / 1000, beats: B.slice(startBeat).map(t => Math.round((t - off) * 1000) / 1000), count: notes.filter(n => !n.rest).length };
+  return { entry, text, bpm, off: Math.round(off * 1000) / 1000, beats: B.slice(startBeat).map(t => Math.round((t - off) * 1000) / 1000), count: notes.filter(n => !n.rest).length };
 }
 function playList(ms, inst, gap) {
   const c = ctx(); let t = c.currentTime + .05;
@@ -945,7 +960,7 @@ const VIEWS = {
         <div id="eAudOpts" class="stack" style="gap:10px" hidden>
           <div class="row small" style="gap:10px"><span>La nota 1 empieza en el segundo</span><div class="tempo"><button id="eOffM" aria-label="Un poco antes">−</button><input id="eOff" type="number" step="0.01" min="0" inputmode="decimal" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:96px;min-height:40px;text-align:center"><button id="eOffP" aria-label="Un poco después">+</button></div></div>
           <div class="row"><button class="sec" id="eSync">Probar sincronía</button><button class="pri" id="eAuto">Sacar notas del audio</button></div>
-          <p class="small mut" style="margin:0">«Probar sincronía» pone la canción con clics en cada pulso: si el clic va antes o después del golpe, mueve el segundo de inicio. Para «Sacar notas», si la canción empieza sin bajo, pon antes el segundo en que entra el bajo.</p>
+          <p class="small mut" style="margin:0">«Probar sincronía» pone la canción con clics en cada pulso: si el clic va antes o después del golpe, mueve el segundo de inicio. «Sacar notas» busca sola dónde entra el bajo; si se equivoca, pon tú el segundo y vuelve a pulsarlo.</p>
           <div id="eAutoMsg" class="small" aria-live="polite"></div>
         </div>
       </div>
@@ -978,11 +993,12 @@ const VIEWS = {
       const f = e.target.files && e.target.files[0]; e.target.value = '';
       if (!f) return;
       if (f.size > 60e6) { autoMsg('Este archivo es muy grande (más de 60 MB). Usa un MP3 normal de la canción.', true); return; }
-      stopSync(); blob = f; blobChanged = true; aud = { name: f.name.slice(0, 120), off: 0 }; lastAuto = null; showAud();
+      stopSync(); blob = f; blobChanged = true; aud = { name: f.name.slice(0, 120), off: 0 }; lastAuto = null; offTouched = false; showAud();
       autoMsg('Audio elegido. Pulsa «Sacar notas del audio» para tener un borrador del bajo, o escribe tú las notas. Recuerda guardar.');
     };
     $('#eAudDel').onclick = () => { stopSync(); aud = null; blob = null; blobChanged = true; showAud(); autoMsg(''); };
-    const setOff = v => { if (!aud) return; aud.off = Math.max(0, Math.round(v * 100) / 100); $('#eOff').value = aud.off.toFixed(2); };
+    let offTouched = false;
+    const setOff = v => { if (!aud) return; offTouched = true; aud.off = Math.max(0, Math.round(v * 100) / 100); $('#eOff').value = aud.off.toFixed(2); };
     $('#eOff').onchange = () => setOff(+$('#eOff').value || 0);
     $('#eOffM').onclick = () => setOff((+aud.off || 0) - .05);
     $('#eOffP').onclick = () => setOff((+aud.off || 0) + .05);
@@ -1009,11 +1025,11 @@ const VIEWS = {
       autoMsg('Analizando la canción… 0 %');
       try {
         const buf = await ctx().decodeAudioData(await blob.arrayBuffer());
-        const r = await transcribeBass(buf, fixed, p => { if ($('#eAutoMsg')) autoMsg(`Analizando la canción… ${p} %`); }, +aud.off || 0);
+        const r = await transcribeBass(buf, fixed, p => { if ($('#eAutoMsg')) autoMsg(`Analizando la canción… ${p} %`); }, offTouched ? +aud.off || 0 : null);
         if (!$('#eSrc')) return;
         $('#eSrc').value = r.text; $('#eBpm').value = r.bpm; lastAuto = r.bpm;
-        aud.off = r.off; aud.beats = r.beats; aud.mapBpm = r.bpm; showAud(); prev();
-        autoMsg(`He sacado ${r.count} notas a ${r.bpm} ppm, empezando en el segundo ${r.off.toFixed(2)}. Es un borrador: escúchalo con «Probar sincronía» y corrige las notas que no cuadren. Si el tempo sale el doble o la mitad, cámbialo arriba y vuelve a pulsar «Sacar notas»: usaré tu tempo.`);
+        aud.off = r.off; aud.beats = r.beats; aud.mapBpm = r.bpm; offTouched = false; showAud(); prev();
+        autoMsg(`${r.entry != null && r.off > 1 ? `El bajo entra hacia el segundo ${r.off.toFixed(1)}: empiezo ahí. ` : ''}He sacado ${r.count} notas a ${r.bpm} ppm, empezando en el segundo ${r.off.toFixed(2)}. Es un borrador: escúchalo con «Probar sincronía» y corrige las notas que no cuadren. Si el tempo sale el doble o la mitad, cámbialo arriba y vuelve a pulsar «Sacar notas»: usaré tu tempo.`);
       } catch (e) {
         autoMsg(e && /sin notas|silencio|sin pulso/.test(e.message) ? 'No he encontrado una línea de bajo clara en este audio. Puedes escribir tú las notas.' : 'No he podido leer este archivo de audio. Prueba con un MP3.', true);
       } finally { const b = $('#eAuto'); if (b) b.disabled = false; }
