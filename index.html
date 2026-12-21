@@ -34,6 +34,8 @@ p{margin:0}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--card);border-radius:16px;padding:6px}
 .seg button{background:transparent;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--dk)}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg4 button{padding-left:4px;padding-right:4px;font-size:clamp(13px,3.6vw,16px)}
 .stack{display:flex;flex-direction:column;gap:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -177,12 +179,28 @@ const NAMES_B = ['Do','Re♭','Re','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La'
 let FLAT = false;
 const nm = m => (FLAT ? NAMES_B : NAMES)[pcOf(m)];
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const STR = [ {n:'Mi', m:28, num:4, en:'E'}, {n:'La', m:33, num:3, en:'A'}, {n:'Re', m:38, num:2, en:'D'}, {n:'Sol', m:43, num:1, en:'G'} ];
-function bassPos(m) {
+// Instrumentos. shift: la guitarra y el bajo se escriben una octava por encima de como suenan.
+// str: cuerdas en orden de número (de la 6ª/4ª a la 1ª); m = nota MIDI al aire.
+const INSTS = {
+  bajo: { name:'Bajo', fret:true, clef:'F', shift:12, str:[ {n:'Mi', m:28, num:4, en:'E'}, {n:'La', m:33, num:3, en:'A'}, {n:'Re', m:38, num:2, en:'D'}, {n:'Sol', m:43, num:1, en:'G'} ] },
+  guitarra: { name:'Guitarra', fret:true, clef:'G', shift:12, str:[ {n:'Mi', m:40, num:6, en:'E'}, {n:'La', m:45, num:5, en:'A'}, {n:'Re', m:50, num:4, en:'D'}, {n:'Sol', m:55, num:3, en:'G'}, {n:'Si', m:59, num:2, en:'B'}, {n:'Mi', m:64, num:1, en:'E'} ] },
+  ukelele: { name:'Ukelele', fret:true, clef:'G', shift:0, str:[ {n:'Sol', m:67, num:4, en:'G'}, {n:'Do', m:60, num:3, en:'C'}, {n:'Mi', m:64, num:2, en:'E'}, {n:'La', m:69, num:1, en:'A'} ] },
+  piano: { name:'Piano', fret:false, clef:'G', shift:0, str:[] }
+};
+const INST_ORDER = ['bajo', 'guitarra', 'ukelele', 'piano'];
+const instOf = i => INSTS[i] || INSTS.bajo;
+const isFret = i => instOf(i).fret;
+const strsOf = i => instOf(i).str;
+const STR = INSTS.bajo.str;
+// Nombre de una cuerda (en la guitarra hay dos Mi)
+const strName = (s, i) => i === 'guitarra' && s.n === 'Mi' ? (s.num === 1 ? 'Mi aguda' : 'Mi grave') : s.n;
+// Dónde se toca una nota: la cuerda con el traste más bajo
+function fretPos(m, i) {
   let best = null;
-  for (const s of STR) { const f = m - s.m; if (f >= 0 && f <= 12 && (!best || f < best.f)) best = { s, f }; }
+  for (const s of strsOf(i || 'bajo')) { const f = m - s.m; if (f >= 0 && f <= 12 && (!best || f < best.f)) best = { s, f }; }
   return best;
 }
+const bassPos = m => fretPos(m, 'bajo');
 // "E1 E1*2 r*1" -> notas con su pulso
 function seq(str) {
   let b = 0; const out = [];
@@ -224,6 +242,62 @@ const LESSONS = {
     { id:'b7', type:'play', t:'Ritmo con blancas y negras', k:'Práctica', bpm:70, n:seq('E1*2 E1*2 A1*2 A1*2 E1 E1 A1*2 D2 D2 A1*2 E1*4') },
     { id:'b8', type:'play', t:'Canción: Oda a la alegría', k:'Canción · fácil', song:'oda_b' }
   ],
+  guitarra: [
+    { id:'g1', type:'theory', t:'Conoce tu guitarra', k:'Teoría · 3 min', blocks:[
+      {p:'La guitarra tiene <b>6 cuerdas</b>. De la más gruesa (grave) a la más fina (aguda) son: <b>Mi, La, Re, Sol, Si y Mi</b> (en inglés E, A, D, G, B, E).'},
+      {p:'Se numeran desde la más fina: la <b>1ª</b> es la Mi aguda y la <b>6ª</b> la Mi grave. Las dos se llaman Mi, pero la 6ª suena dos octavas más grave.'},
+      {p:'Siéntate con la guitarra apoyada en la pierna derecha y el mástil un poco hacia arriba. Pulsa las cuerdas con una <b>púa</b> o con el pulgar, cerca de la boca de la guitarra.'},
+      {p:'Los <b>trastes</b> son las barras metálicas del mástil. Para pisar una nota, pon la yema del dedo justo detrás del traste, sin aplastar las cuerdas de al lado.'},
+      {play:[40,45,50,55,59,64], label:'Escuchar las 6 cuerdas al aire'}],
+      quiz:{q:'¿Cuál es la 1ª cuerda de la guitarra?', opts:['Mi aguda','Si','Sol','Mi grave'], a:'Mi aguda', why:'La 1ª es la más fina: la Mi aguda.'} },
+    { id:'g2', type:'tuner', t:'Afina las 6 cuerdas', k:'Afinador' },
+    { id:'g3', type:'play', t:'Cuerdas al aire: Mi, Si y Sol', k:'Práctica · tres cuerdas finas', bpm:60, n:seq('E4 E4 E4 E4 B3 B3 B3 B3 G3 G3 G3 G3 B3 B3 E4*2') },
+    { id:'g4', type:'theory', t:'Las cuerdas en el pentagrama', k:'Teoría · clave de sol', blocks:[
+      {p:'La guitarra se escribe en <b>clave de sol</b>, una octava por encima de como suena. Estas son las tres cuerdas finas al aire: Sol, Si y Mi.'},
+      {staff:[55,59,64]},
+      {p:'Debajo del pentagrama verás la <b>tablatura</b>: cada línea es una cuerda (la de arriba es la 1ª, Mi aguda) y el número es el traste. 0 es al aire.'},
+      {play:[55,59,64], label:'Escuchar Sol, Si y Mi'}],
+      quiz:{q:'En la tablatura, ¿qué significa un 0?', opts:['Cuerda al aire','Primer traste','Silencio','Cuerda 6ª'], a:'Cuerda al aire', why:'El 0 es la cuerda sin pisar.'} },
+    { id:'g5', type:'play', t:'Fa y Sol en la 1ª cuerda', k:'Práctica · trastes 1 y 3', bpm:60, n:seq('E4 F4 G4*2 G4 F4 E4*2 E4 F4 G4 F4 E4*4') },
+    { id:'g6', type:'play', t:'Do y Re en la cuerda Si', k:'Práctica · trastes 1 y 3', bpm:60, n:seq('B3 C4 D4*2 D4 C4 B3*2 B3 C4 D4 C4 B3*4') },
+    { id:'g7', type:'theory', t:'Tus primeros acordes', k:'Teoría · Mi menor y La menor', blocks:[
+      {p:'Un <b>acorde</b> son varias notas a la vez. En el diagrama, las líneas verticales son las cuerdas (la 6ª a la izquierda) y las horizontales los trastes. Los puntos dicen dónde pisar; <b>o</b> es cuerda al aire y <b>x</b> es cuerda que no se toca.'},
+      {chord:{name:'Mi menor (Em)', f:[0,2,2,0,0,0]}},
+      {p:'<b>Mi menor</b> solo usa dos dedos: el medio y el anular en el traste 2 de las cuerdas La y Re. Rasguea las 6 cuerdas de arriba abajo.'},
+      {chord:{name:'La menor (Am)', f:[-1,0,2,2,1,0]}},
+      {p:'<b>La menor</b> usa tres dedos y no se toca la 6ª cuerda. Practica el cambio entre los dos: el medio y el anular solo bajan una cuerda.'},
+      {strum:[40,47,52,55,59,64], label:'Escuchar Mi menor'}],
+      quiz:{q:'¿Cuántos dedos pisan en el acorde de Mi menor?', opts:['1','2','3','4'], a:'2', why:'Dos dedos, en el traste 2 de las cuerdas La y Re.'} },
+    { id:'g8', type:'play', t:'Arpegio de Mi menor', k:'Práctica · nota a nota', bpm:60, n:seq('E2 B2 E3 G3 B3 E4*2 B3 G3 E3 B2 E2*4') },
+    { id:'g9', type:'play', t:'Canción: Oda a la alegría', k:'Canción · fácil', song:'oda_g' }
+  ],
+  ukelele: [
+    { id:'u1', type:'theory', t:'Conoce tu ukelele', k:'Teoría · 3 min', blocks:[
+      {p:'El ukelele tiene <b>4 cuerdas</b>: <b>Sol, Do, Mi y La</b> (en inglés G, C, E, A), de la de arriba a la de abajo cuando lo sujetas.'},
+      {p:'Las cuerdas se numeran desde abajo: la <b>1ª</b> es La y la <b>4ª</b> es Sol. Ojo: la cuerda Sol está afinada <b>aguda</b>, así que la nota más grave es el Do (3ª).'},
+      {p:'Sujeta el ukelele contra el pecho, con el antebrazo derecho por encima. Toca con la yema del <b>índice</b>, rasgueando hacia abajo sobre el final del mástil.'},
+      {play:[67,60,64,69], label:'Escuchar las 4 cuerdas al aire'}],
+      quiz:{q:'¿Qué cuerda suena más grave en el ukelele?', opts:['Sol','Do','Mi','La'], a:'Do', why:'La 4ª, Sol, está afinada aguda; la más grave es Do, la 3ª.'} },
+    { id:'u2', type:'tuner', t:'Afina las 4 cuerdas', k:'Afinador' },
+    { id:'u3', type:'play', t:'Las 4 cuerdas al aire', k:'Práctica', bpm:60, n:seq('C4 C4 E4 E4 G4 G4 A4 A4 A4 A4 G4 G4 E4 E4 C4*2') },
+    { id:'u4', type:'theory', t:'Las notas en el pentagrama', k:'Teoría · clave de sol', blocks:[
+      {p:'El ukelele se escribe en <b>clave de sol</b> y suena como se escribe. El Do de la 3ª cuerda es el <b>Do central</b>, con una línea extra por debajo.'},
+      {staff:[60,64,67,69]},
+      {p:'En la tablatura, la línea de arriba es la 1ª cuerda (La) y la de abajo la 4ª (Sol). El número es el traste.'},
+      {play:[60,64,67,69], label:'Escuchar Do, Mi, Sol y La'}],
+      quiz:{q:'¿Qué nota lleva una línea extra por debajo del pentagrama?', opts:['Do','Mi','Sol','La'], a:'Do', why:'Es el Do central: la 3ª cuerda al aire.'} },
+    { id:'u5', type:'play', t:'Re y Fa: tus primeros trastes', k:'Práctica · trastes 1 y 2', bpm:60, n:seq('C4 D4 E4*2 E4 F4 G4*2 G4 F4 E4 D4 C4*4') },
+    { id:'u6', type:'theory', t:'Tus primeros acordes', k:'Teoría · Do y La menor', blocks:[
+      {p:'En el diagrama, las líneas verticales son las cuerdas (la 4ª, Sol, a la izquierda) y las horizontales los trastes. Los puntos dicen dónde pisar y <b>o</b> es cuerda al aire.'},
+      {chord:{name:'Do (C)', f:[0,0,0,3]}},
+      {p:'<b>Do</b> se hace con un solo dedo: el anular en el traste 3 de la 1ª cuerda.'},
+      {chord:{name:'La menor (Am)', f:[2,0,0,0]}},
+      {p:'<b>La menor</b> también usa un dedo: el medio en el traste 2 de la 4ª cuerda. Rasguea las 4 cuerdas y alterna Do y La menor.'},
+      {strum:[67,60,64,72], label:'Escuchar Do'}],
+      quiz:{q:'¿Cuántos dedos necesitas para el acorde de Do?', opts:['1','2','3','4'], a:'1', why:'Solo el anular, en el traste 3 de la 1ª cuerda.'} },
+    { id:'u7', type:'play', t:'Arpegio de Do', k:'Práctica · nota a nota', bpm:60, n:seq('C4 E4 G4 C5*2 G4 E4 C4*2 C4 E4 G4 E4 C4*4') },
+    { id:'u8', type:'play', t:'Canción: Estrellita', k:'Canción · fácil', song:'estrella_u' }
+  ],
   piano: [
     { id:'p1', type:'theory', t:'Encuentra el Do', k:'Teoría · el teclado', blocks:[
       {p:'Las teclas negras van en grupos de <b>2</b> y de <b>3</b>. El <b>Do</b> es la tecla blanca justo a la izquierda de cada grupo de 2 negras.'},
@@ -262,6 +336,21 @@ const SONGS = {
   punk: { inst:'bajo', t:'Punk pop en Mi♭', info:'Acordes como los de «Basket Case» · corcheas en la raíz', lvl:'Medio', bpm:110, drums:'punk', flats:true, tags:'green day basket case punk 90',
     ch: ['Eb','Bb','Cm','Gm','Ab','Eb','Bb','Bb'].map(c => [c, 4]),
     n: seq(['Eb2','Bb1','C2','G1','Ab1','Eb2','Bb1','Bb1'].map(x => Array(8).fill(x + '*.5').join(' ')).join(' ')) },
+  oda_g: { inst:'guitarra', t:'Oda a la alegría', info:'Beethoven · cuerdas Mi y Si', lvl:'Fácil', bpm:70,
+    n: seq('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4*1.5 D4*.5 D4*2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4*1.5 C4*.5 C4*2') },
+  estrella_g: { inst:'guitarra', t:'Estrellita, ¿dónde estás?', info:'Popular infantil · cuerdas finas', lvl:'Fácil', bpm:80,
+    n: seq('C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2 G4 G4 F4 F4 E4 E4 D4*2 G4 G4 F4 F4 E4 E4 D4*2 C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2') },
+  cumple_g: { inst:'guitarra', t:'Cumpleaños feliz', info:'Popular · en Fa', lvl:'Medio', bpm:90, flats:true, tags:'happy birthday',
+    n: seq('C4*.75 C4*.25 D4 C4 F4 E4*2 C4*.75 C4*.25 D4 C4 G4 F4*2 C4*.75 C4*.25 C5 A4 F4 E4 D4*2 Bb4*.75 Bb4*.25 A4 F4 G4 F4*2') },
+  punk_gt: { inst:'guitarra', t:'Punk pop en Mi♭', info:'Acordes como los de «Basket Case» · raíces en corcheas', lvl:'Medio', bpm:100, drums:'punk', flats:true, tags:'green day basket case punk 90',
+    ch: ['Eb','Bb','Cm','Gm','Ab','Eb','Bb','Bb'].map(c => [c, 4]),
+    n: seq(['Eb3','Bb2','C3','G2','Ab2','Eb3','Bb2','Bb2'].map(x => Array(8).fill(x + '*.5').join(' ')).join(' ')) },
+  estrella_u: { inst:'ukelele', t:'Estrellita, ¿dónde estás?', info:'Popular infantil', lvl:'Fácil', bpm:80,
+    n: seq('C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2 G4 G4 F4 F4 E4 E4 D4*2 G4 G4 F4 F4 E4 E4 D4*2 C4 C4 G4 G4 A4 A4 G4*2 F4 F4 E4 E4 D4 D4 C4*2') },
+  oda_u: { inst:'ukelele', t:'Oda a la alegría', info:'Beethoven · en Do', lvl:'Fácil', bpm:70,
+    n: seq('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4*1.5 D4*.5 D4*2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4*1.5 C4*.5 C4*2') },
+  cumple_u: { inst:'ukelele', t:'Cumpleaños feliz', info:'Popular · en Fa', lvl:'Medio', bpm:90, flats:true, tags:'happy birthday',
+    n: seq('C4*.75 C4*.25 D4 C4 F4 E4*2 C4*.75 C4*.25 D4 C4 G4 F4*2 C4*.75 C4*.25 C5 A4 F4 E4 D4*2 Bb4*.75 Bb4*.25 A4 F4 G4 F4*2') },
   oda_p: { inst:'piano', t:'Oda a la alegría', info:'Beethoven · mano derecha en Do', lvl:'Fácil', bpm:80,
     n: seq('E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4*1.5 D4*.5 D4*2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4*1.5 C4*.5 C4*2') },
   estrella: { inst:'piano', t:'Estrellita, ¿dónde estás?', info:'Popular infantil', lvl:'Fácil', bpm:80,
@@ -287,8 +376,8 @@ function tone(m, when, dur, inst, vol, dest) {
   const c = ctx(), t = when ?? c.currentTime, g = c.createGain();
   g.connect(dest || c.destination);
   const f = hz(m), v = vol ?? 0.35;
-  const parts = inst === 'bajo' ? [1, .7, .35, .2] : [1, .45, .25, .12, .06];
-  const len = inst === 'bajo' ? Math.max(dur, .6) : Math.max(dur, 1.2);
+  const parts = inst === 'bajo' ? [1, .7, .35, .2] : inst === 'guitarra' || inst === 'ukelele' ? [1, .6, .45, .3, .2, .1] : [1, .45, .25, .12, .06];
+  const len = inst === 'bajo' ? Math.max(dur, .6) : inst === 'ukelele' ? Math.max(dur, .7) : inst === 'guitarra' ? Math.max(dur, 1) : Math.max(dur, 1.2);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(v, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0008, t + len);
@@ -558,6 +647,7 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   prog(100);
   return { entry, text, bpm, off: Math.round(off * 1000) / 1000, beats: B.slice(startBeat).map(t => Math.round((t - off) * 1000) / 1000), count: notes.filter(n => !n.rest).length };
 }
+function strum(ms, inst) { const c = ctx(); ms.forEach((m, i) => tone(m, c.currentTime + .05 + i * .035, 1.6, inst, .25)); }
 function playList(ms, inst, gap) {
   const c = ctx(); let t = c.currentTime + .05;
   ms.forEach(m => { tone(m, t, gap || .5, inst); t += gap || .55; });
@@ -623,7 +713,7 @@ const L7 = [0,0,1,1,2,3,3,4,4,5,5,6], SH = [0,1,0,1,0,0,1,0,1,0,1,0];
 const BASE = 88, GAP = 12;
 const L7B = [0,1,1,2,2,3,4,4,5,5,6,6];
 function stepOf(wm) { return (Math.floor(wm / 12) - 1) * 7 + (FLAT ? L7B : L7)[pcOf(wm)]; }
-function yOf(m, inst) { const wm = inst === 'bajo' ? m + 12 : m; const ref = inst === 'bajo' ? stepOf(43) : stepOf(64); return BASE - (stepOf(wm) - ref) * GAP / 2; }
+function yOf(m, inst) { const I = instOf(inst || 'piano'), wm = m + I.shift, ref = I.clef === 'F' ? stepOf(43) : stepOf(64); return BASE - (stepOf(wm) - ref) * GAP / 2; }
 const BASS_CLEF = new Path2D('M14 44c0-12 19-14 21 0 2 16-12 26-23 31');
 const TREB_CLEF = new Path2D('M30 98c-8 0-9-10-1-11 9-1 10 12 0 14-14 2-18-20-3-33 13-11 14-28 7-38-7 8-8 22-3 34l6 34');
 function staffBase(g, w, inst) {
@@ -636,8 +726,9 @@ function clef(g, inst) {
   g.strokeStyle = '#1b1024'; g.lineWidth = 1.2;
   for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(0, BASE - i * GAP); g.lineTo(58, BASE - i * GAP); g.stroke(); }
   g.save(); const s = GAP / 14; g.translate(6, BASE - 4 * GAP - 24 * s); g.scale(s, s);
-  g.lineWidth = inst === 'bajo' ? 3 : 2.6; g.lineCap = 'round'; g.stroke(inst === 'bajo' ? BASS_CLEF : TREB_CLEF);
-  if (inst === 'bajo') { g.fillStyle = '#1b1024'; [[13,44,4],[42,34,2.3],[42,45,2.3]].forEach(([x,y,r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }
+  const F = instOf(inst).clef === 'F';
+  g.lineWidth = F ? 3 : 2.6; g.lineCap = 'round'; g.stroke(F ? BASS_CLEF : TREB_CLEF);
+  if (F) { g.fillStyle = '#1b1024'; [[13,44,4],[42,34,2.3],[42,45,2.3]].forEach(([x,y,r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }
   g.restore();
 }
 function noteGlyph(g, x, m, d, col, inst, label, labCol) {
@@ -656,9 +747,9 @@ function noteGlyph(g, x, m, d, col, inst, label, labCol) {
     if (d < 1) { g.beginPath(); g.moveTo(sx, ey); g.quadraticCurveTo(sx + 10, ey + (up ? 10 : -10), sx + 8, ey + (up ? 22 : -22)); g.stroke(); }
   }
   if (d === 1.5 || d === 3) { g.fillStyle = col; g.beginPath(); g.arc(x + 13, y - 2, 2.2, 0, 7); g.fill(); }
-  const wm = inst === 'bajo' ? m + 12 : m;
+  const wm = m + instOf(inst).shift;
   if (SH[pcOf(wm)]) { g.fillStyle = col; g.font = '700 18px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(FLAT ? '♭' : '♯', x - 18, y + 6); }
-  if (label) { g.fillStyle = labCol || '#1b1024'; g.font = '700 13px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(label, x, 142); }
+  if (label) { g.fillStyle = labCol || '#1b1024'; g.font = '700 13px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(label, x, Math.min(148, Math.max(142, y + 17))); }
 }
 function fitCanvas(cv, h) {
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600;
@@ -684,14 +775,31 @@ function keyboardHTML(lo, hi) {
   whites.forEach((m, i) => { if (m < hi && SH[pcOf(m + 1)]) html += `<button class="b" data-m="${m + 1}" aria-label="${nm(m + 1)}" style="left:calc(${(i + 1) * ww}% - ${ww * .3}%);width:${ww * .6}%"></button>`; });
   return `<div class="scroll"><div class="kb" id="kb">${html}</div></div>`;
 }
-function fretHTML() {
+function fretHTML(inst) {
+  inst = inst || 'bajo';
   let h = '<div class="scroll"><div class="fret" id="fret"><span></span>';
   for (let f = 0; f <= 5; f++) h += `<span class="fn">${f === 0 ? 'al aire' : 'traste ' + f}</span>`;
-  [...STR].reverse().forEach(s => {
-    h += `<span class="lab">${s.n}</span>`;
-    for (let f = 0; f <= 5; f++) h += `<button class="${f ? '' : 'open'}" data-m="${s.m + f}" data-s="${s.num}" data-f="${f}" aria-label="${s.n} traste ${f}: ${nm(s.m + f)}">${nm(s.m + f)}</button>`;
+  [...strsOf(inst)].reverse().forEach(s => {
+    const sn = strName(s, inst);
+    h += `<span class="lab">${sn}</span>`;
+    for (let f = 0; f <= 5; f++) h += `<button class="${f ? '' : 'open'}" data-m="${s.m + f}" data-s="${s.num}" data-f="${f}" aria-label="Cuerda ${sn}, ${f ? 'traste ' + f : 'al aire'}: ${nm(s.m + f)}">${nm(s.m + f)}</button>`;
   });
   return h + '</div></div>';
+}
+// Diagrama de acorde: f = traste por cuerda (de la cuerda más grave a la 1ª), 0 al aire, -1 no se toca
+function chordSVG(c) {
+  const n = c.f.length, W = 40 + (n - 1) * 32, x = i => 20 + i * 32, y = k => 40 + k * 34;
+  let h = `<svg viewBox="0 0 ${W} 200" width="${W}" height="200" role="img" aria-label="Acorde ${c.name}">`;
+  h += `<rect x="${x(0) - 2}" y="${y(0) - 5}" width="${x(n - 1) - x(0) + 4}" height="6" fill="#fbf5ee"/>`;
+  for (let k = 1; k <= 4; k++) h += `<line x1="${x(0)}" y1="${y(k)}" x2="${x(n - 1)}" y2="${y(k)}" stroke="#8f7ca0" stroke-width="2"/>`;
+  for (let i = 0; i < n; i++) {
+    h += `<line x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(4)}" stroke="#fbf5ee" stroke-width="${2 + (n - 1 - i) * .25}"/>`;
+    const f = c.f[i];
+    if (f < 0) h += `<text x="${x(i)}" y="27" text-anchor="middle" font-size="18" font-weight="700" fill="#ff4d6d">×</text>`;
+    else if (f === 0) h += `<circle cx="${x(i)}" cy="21" r="7" fill="none" stroke="#3fd1c0" stroke-width="2.5"/>`;
+    else h += `<circle cx="${x(i)}" cy="${y(f) - 17}" r="11" fill="#ff6a3d"/>`;
+  }
+  return h + `<text x="${W / 2}" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#fbf5ee">${c.name}</text></svg>`;
 }
 const KEYMAP = { a:60, w:61, s:62, e:63, d:64, f:65, t:66, g:67, y:68, h:69, u:70, j:71, k:72, o:73, l:74 };
 
@@ -710,7 +818,11 @@ function go(view, arg) {
   app.querySelector('h1')?.focus?.();
 }
 backBtn.onclick = () => go(backTo);
-const instName = () => P.inst === 'bajo' ? 'Bajo' : 'Piano';
+if (!INSTS[P.inst]) P.inst = 'bajo';
+const instName = () => instOf(P.inst).name;
+// Para las pruebas automáticas
+window.__app = { LESSONS, seq, fretPos, setInst: k => { P.inst = k; save(); } };
+const instSeg = (pre, label) => `<div class="seg seg4" role="group" aria-label="${label}">${INST_ORDER.map(k => `<button id="${pre}_${k}" aria-pressed="${P.inst === k}">${INSTS[k].name}</button>`).join('')}</div>`;
 function lessonList() { return LESSONS[P.inst]; }
 function nextLesson() { const L = lessonList(); return L.find(l => !P.done[l.id]) || L[L.length - 1]; }
 function unlocked(i) { const L = lessonList(); return i === 0 || !!P.done[L[i - 1].id]; }
@@ -725,15 +837,13 @@ const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const VIEWS = {
   home() {
     const nx = nextLesson(), L = lessonList(), idx = L.indexOf(nx), done = L.filter(l => P.done[l.id]).length;
-    const art = P.inst === 'bajo'
-      ? `<svg viewBox="0 0 320 100" aria-hidden="true"><rect y="8" width="320" height="84" rx="10" fill="#3a2016"/><rect y="8" width="9" height="84" fill="#f3e6cf"/>${[78,150,218,282].map(x => `<rect x="${x}" y="8" width="3" height="84" fill="#cfc6bb"/>`).join('')}<circle cx="184" cy="50" r="5" fill="#f3e6cf" opacity=".5"/>${[20,40,60,80].map((y, i) => `<line x1="0" y1="${y}" x2="320" y2="${y}" stroke="#e9dcc7" stroke-width="${1.5 + i * .6}"/>`).join('')}<circle cx="30" cy="80" r="10" fill="#3fd1c0"/><circle cx="30" cy="60" r="10" fill="#fbf5ee"/></svg>`
+    const ns = strsOf(P.inst).length, gap = ns ? 80 / (ns + 1) : 0, thick = P.inst === 'bajo' ? .6 : P.inst === 'guitarra' ? .35 : .2;
+    const art = isFret(P.inst)
+      ? `<svg viewBox="0 0 320 100" aria-hidden="true"><rect y="8" width="320" height="84" rx="10" fill="#3a2016"/><rect y="8" width="9" height="84" fill="#f3e6cf"/>${[78,150,218,282].map(x => `<rect x="${x}" y="8" width="3" height="84" fill="#cfc6bb"/>`).join('')}<circle cx="184" cy="50" r="5" fill="#f3e6cf" opacity=".5"/>${Array.from({ length:ns }, (_, i) => `<line x1="0" y1="${8 + gap * (i + 1)}" x2="320" y2="${8 + gap * (i + 1)}" stroke="#e9dcc7" stroke-width="${1.2 + i * thick}"/>`).join('')}<circle cx="30" cy="${8 + gap * ns}" r="${Math.min(10, gap * .45)}" fill="#3fd1c0"/><circle cx="114" cy="${8 + gap * (ns - 1)}" r="${Math.min(10, gap * .45)}" fill="#fbf5ee"/></svg>`
       : `<svg viewBox="0 0 320 100" aria-hidden="true"><rect y="4" width="320" height="92" rx="10" fill="#1b1024"/>${[0,1,2,3,4,5,6].map(i => `<rect x="${6 + i * 44.3}" y="10" width="42" height="80" rx="4" fill="${i ? '#fbf5ee' : '#3fd1c0'}"/>`).join('')}${[0,1,3,4,5].map(i => `<rect x="${6 + (i + 1) * 44.3 - 13}" y="10" width="24" height="48" rx="3" fill="#1b1024"/>`).join('')}</svg>`;
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Vamos a tocar</h1>
-      <div class="seg" role="group" aria-label="Instrumento">
-        <button id="iBajo" aria-pressed="${P.inst === 'bajo'}">Bajo</button>
-        <button id="iPiano" aria-pressed="${P.inst === 'piano'}">Piano</button>
-      </div>
+      ${instSeg('i', 'Instrumento')}
       <div class="hero">
         <div>${art}</div>
         <div class="stack" style="gap:12px">
@@ -744,15 +854,14 @@ const VIEWS = {
       </div>
       <div class="grid2">
         <button class="tile" data-go="mic"><b>Prueba de micrófono</b><small>Comprueba que la app te oye</small></button>
-        ${P.inst === 'bajo' ? '<button class="tile" data-go="tuner"><b>Afinador</b><small>Mi, La, Re, Sol</small></button>' : ''}
+        ${isFret(P.inst) ? `<button class="tile" data-go="tuner"><b>Afinador</b><small>${strsOf(P.inst).map(s => s.n).join(', ')}</small></button>` : ''}
         <button class="tile" data-go="path"><b>Mi camino</b><small>${done} de ${L.length} lecciones</small></button>
         <button class="tile" data-go="songs"><b>Buscar y ensayar</b><small>Canciones, tramos en bucle y acompañamiento</small></button>
       </div>
       <p class="mut small">Tu progreso se guarda en este dispositivo.</p>
       <p class="mut small" id="ver">${verText()}</p>
     </div>`;
-    app.querySelector('#iBajo').onclick = () => { P.inst = 'bajo'; save(); go('home'); };
-    app.querySelector('#iPiano').onclick = () => { P.inst = 'piano'; save(); go('home'); };
+    INST_ORDER.forEach(k => app.querySelector('#i_' + k).onclick = () => { P.inst = k; save(); go('home'); });
     app.querySelector('#cont').onclick = () => openLesson(nx, 'home');
     app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, { from:'home' }));
   },
@@ -778,6 +887,8 @@ const VIEWS = {
       <div><div class="mut small">Teoría · ${instName()}</div><h1 tabindex="-1">${l.t}</h1></div>
       ${l.blocks.map((b, i) => b.p ? `<p style="max-width:68ch">${b.p}</p>`
         : b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(nm).join(', ')}"></canvas></div>`
+        : b.chord ? `<div class="card" style="display:flex;justify-content:center">${chordSVG(b.chord)}</div>`
+        : b.strum ? `<div><button class="sec" data-strum="${i}">${b.label}</button></div>`
         : `<div><button class="sec" data-play="${i}">${b.label}</button></div>`).join('')}
       ${l.quiz.key != null ? `<div class="card stack" style="gap:12px"><b>${l.quiz.q}</b>${keyboardHTML(48, 72)}<div id="fb" class="mut" aria-live="polite">Toca una tecla</div></div>`
         : `<div class="card stack" style="gap:12px"><b>Comprueba: ${l.quiz.q}</b><div class="opts">${l.quiz.opts.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div><div id="fb" class="mut" aria-live="polite">Toca una respuesta</div></div>`}
@@ -786,6 +897,7 @@ const VIEWS = {
     const draw = () => l.blocks.forEach((b, i) => { if (b.staff) drawStatic(app.querySelector(`[data-st="${i}"]`), P.inst, b.staff, b.dur); });
     draw(); const ro = new ResizeObserver(draw); ro.observe(app); cleanup.push(() => ro.disconnect());
     app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playList(l.blocks[+b.dataset.play].play, P.inst));
+    app.querySelectorAll('[data-strum]').forEach(b => b.onclick = () => strum(l.blocks[+b.dataset.strum].strum, P.inst));
     const fb = app.querySelector('#fb'), next = app.querySelector('#next');
     const pass = () => { P.done[l.id] = 3; save(); next.disabled = false; };
     centerKb(app, 60);
@@ -818,10 +930,11 @@ const VIEWS = {
   },
 
   mic() {
-    const target = P.inst === 'bajo' ? { pc:9, txt:'la cuerda <b>La</b> al aire (3ª cuerda)' } : { pc:0, txt:'el <b>Do central</b>' };
+    const laStr = strsOf(P.inst).find(s => s.n === 'La');
+    const target = laStr ? { pc:9, txt:`la cuerda <b>La</b> al aire (${laStr.num}ª cuerda)` } : { pc:0, txt:'el <b>Do central</b>' };
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Prueba de micrófono</h1>
-      <p style="max-width:68ch">Pon el ${P.inst === 'bajo' ? 'bajo (mejor enchufado a un amplificador)' : 'piano'} cerca del ${'móvil u ordenador'}. Usa auriculares para que la música de la app no se cuele en el micrófono.</p>
+      <p style="max-width:68ch">Pon ${({ bajo:'el bajo (mejor enchufado a un amplificador)', guitarra:'la guitarra', ukelele:'el ukelele', piano:'el piano' })[P.inst]} cerca del ${'móvil u ordenador'}. Usa auriculares para que la música de la app no se cuele en el micrófono.</p>
       <div class="card stack" style="gap:14px">
         <div class="chk" id="c1"><i>1</i><span>Permiso para usar el micrófono</span></div>
         <div class="chk" id="c2"><i>2</i><span>Te oigo con suficiente volumen</span></div>
@@ -862,9 +975,11 @@ const VIEWS = {
   },
 
   tuner({ l }) {
-    let sel = -1; const ok = new Set(P.tuned || []);
+    // Si estás en el piano, el afinador es el del bajo
+    const ti = isFret(P.inst) ? P.inst : 'bajo', TS = strsOf(ti), tk = ti === 'bajo' ? 'tuned' : 'tuned_' + ti;
+    let sel = -1; const ok = new Set(P[tk] || []);
     app.innerHTML = `<div class="stack">
-      <h1 tabindex="-1">Afinador</h1>
+      <h1 tabindex="-1">Afinador · ${INSTS[ti].name}</h1>
       <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:6px">
         <svg viewBox="0 0 300 170" style="width:min(100%,340px)" role="img" aria-label="Aguja del afinador">
           <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#3a2a4a" stroke-width="22" stroke-linecap="round"/>
@@ -878,7 +993,7 @@ const VIEWS = {
         <div id="tMsg" class="note" style="margin-top:6px">Esperando sonido…</div>
       </div>
       <div><div class="mut small" style="margin-bottom:8px">Cuerda (automático si no eliges ninguna)</div>
-        <div class="opts" id="tStr">${STR.map((s, i) => `<button data-i="${i}" aria-pressed="false"><span style="font-size:19px">${s.n}</span><br><small>${s.en} · ${s.num}ª</small></button>`).join('')}</div></div>
+        <div class="opts" id="tStr">${TS.map((s, i) => `<button data-i="${i}" aria-pressed="false"><span style="font-size:19px">${s.n}</span><br><small>${s.en} · ${s.num}ª</small></button>`).join('')}</div></div>
       <div id="mErr"></div>
       <div class="row"><button class="pri" id="tGo">Activar micrófono</button><button class="sec" id="tRef">Escuchar la nota de referencia</button>${l ? '<button id="tDone">Terminar</button>' : ''}</div>
       <p class="mut small">Gira la clavija poco a poco. Si la aguja se va a la izquierda, la cuerda está grave: ténsala. Si va a la derecha, aflójala.</p>
@@ -890,25 +1005,25 @@ const VIEWS = {
     });
     paint();
     $('#tStr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; sel = sel === i ? -1 : i; paint(); };
-    $('#tRef').onclick = () => tone(STR[sel < 0 ? 0 : sel].m, null, 2, 'bajo', .5);
+    $('#tRef').onclick = () => tone(TS[sel < 0 ? 0 : sel].m, null, 2, ti, .5);
     let inTune = 0, cur = -1;
     const sub = ev => {
       if (ev.kind !== 'frame') return;
       if (ev.midi == null || ev.c < .85 || ev.rms < Math.max(ev.thr, .01)) return;
       let i = sel;
-      if (i < 0) { let bd = 99; STR.forEach((s, k) => { let d = ((ev.midi - s.m) % 12 + 12) % 12; if (d > 6) d -= 12; if (Math.abs(d) < bd) { bd = Math.abs(d); i = k; } }); }
-      const s = STR[i];
+      if (i < 0) { let bd = 1e9; TS.forEach((s, k) => { let d = ((ev.midi - s.m) % 12 + 12) % 12; if (d > 6) d -= 12; const sc = Math.abs(d) * 100 + Math.abs(ev.midi - s.m) / 100; if (sc < bd) { bd = sc; i = k; } }); }
+      const s = TS[i];
       let c = ((ev.midi - s.m) * 100) % 1200; if (c > 600) c -= 1200; if (c < -600) c += 1200;
       const deg = Math.max(-60, Math.min(60, c * 1.2));
       const col = Math.abs(c) <= 5 ? '#3fd1c0' : '#ff6a3d';
       $('#needle').style.transform = `rotate(${deg}deg)`;
       $('#needle line').setAttribute('stroke', col); $('#hub').setAttribute('fill', col);
-      $('#tNote').textContent = s.n;
+      $('#tNote').textContent = strName(s, ti);
       $('#tHz').textContent = `${ev.f.toFixed(1)} Hz · ${c > 0 ? '+' : ''}${c.toFixed(0)} cents`;
       const msg = $('#tMsg');
       if (Math.abs(c) <= 5) { msg.textContent = '¡Afinada!'; msg.style.background = 'var(--tl)'; msg.style.color = 'var(--dk)'; }
       else { msg.textContent = c < 0 ? 'Grave: tensa la clavija' : 'Aguda: afloja la clavija'; msg.style.background = 'var(--acc)'; msg.style.color = 'var(--dk)'; }
-      if (Math.abs(c) <= 5 && i === cur) { if (++inTune > 30 && !ok.has(i)) { ok.add(i); P.tuned = [...ok]; save(); paint(); if (ok.size === 4 && l) { P.done[l.id] = 3; save(); msg.textContent = '¡Las 4 cuerdas afinadas!'; } } }
+      if (Math.abs(c) <= 5 && i === cur) { if (++inTune > 30 && !ok.has(i)) { ok.add(i); P[tk] = [...ok]; save(); paint(); if (ok.size === TS.length && l) { P.done[l.id] = 3; save(); msg.textContent = `¡Las ${TS.length} cuerdas afinadas!`; } } }
       else { inTune = 0; cur = i; }
     };
     Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
@@ -924,10 +1039,7 @@ const VIEWS = {
     const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Buscar y ensayar</h1>
-      <div class="seg" role="group" aria-label="Instrumento">
-        <button id="sBajo" aria-pressed="${P.inst === 'bajo'}">Bajo</button>
-        <button id="sPiano" aria-pressed="${P.inst === 'piano'}">Piano</button>
-      </div>
+      ${instSeg('s', 'Instrumento')}
       <label class="stack" style="gap:6px"><span class="small mut">Busca por título, estilo o grupo</span>
         <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: punk, blues, Oda…" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       <div class="list" id="sList"></div>
@@ -966,8 +1078,7 @@ const VIEWS = {
       });
     };
     q.oninput = render; render();
-    $('#sBajo').onclick = () => { P.inst = 'bajo'; save(); go('songs'); };
-    $('#sPiano').onclick = () => { P.inst = 'piano'; save(); go('songs'); };
+    INST_ORDER.forEach(k => $('#s_' + k).onclick = () => { P.inst = k; save(); go('songs'); });
     $('#addMine').onclick = () => go('editor', { from:'songs' });
   },
 
@@ -978,7 +1089,7 @@ const VIEWS = {
       <h1 tabindex="-1">${cur ? 'Editar mi canción' : 'Añadir mi canción'}</h1>
       <label class="stack" style="gap:6px"><span>Título</span><input id="eT" maxlength="80" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       <div class="grid2">
-        <label class="stack" style="gap:6px"><span>Instrumento</span><select id="eInst" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><option value="bajo">Bajo</option><option value="piano">Piano</option></select></label>
+        <label class="stack" style="gap:6px"><span>Instrumento</span><select id="eInst" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px">${INST_ORDER.map(k => `<option value="${k}">${INSTS[k].name}</option>`).join('')}</select></label>
         <label class="stack" style="gap:6px"><span>Tempo (ppm)</span><input id="eBpm" type="number" min="40" max="200" step="5" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       </div>
       <div class="card stack" style="gap:10px">
@@ -995,7 +1106,7 @@ const VIEWS = {
       </div>
       <label class="stack" style="gap:6px"><span>Notas</span>
         <textarea id="eSrc" rows="5" spellcheck="false" placeholder="Mi1 Mi1 La1*2 | Re2 Re2 La1*2" style="border-radius:14px;border:2px solid var(--line);background:var(--card);padding:12px 14px;font-size:16px;font-family:inherit"></textarea></label>
-      <div class="note small">Escribe cada nota con su nombre y su octava, separadas por espacios: <b>Do Re Mi Fa Sol La Si</b>, con <b>#</b> o <b>b</b> para sostenido o bemol. La duración va detrás de un asterisco en tiempos: <b>*2</b> blanca, <b>*.5</b> corchea; sin asterisco es una negra. Un guion <b>-</b> es un silencio y la barra <b>|</b> separa compases (es opcional). En el bajo, la cuerda Mi al aire es <b>Mi1</b> y la La al aire es <b>La1</b>; en el piano, el Do central es <b>Do4</b>.</div>
+      <div class="note small">Escribe cada nota con su nombre y su octava, separadas por espacios: <b>Do Re Mi Fa Sol La Si</b>, con <b>#</b> o <b>b</b> para sostenido o bemol. La duración va detrás de un asterisco en tiempos: <b>*2</b> blanca, <b>*.5</b> corchea; sin asterisco es una negra. Un guion <b>-</b> es un silencio y la barra <b>|</b> separa compases (es opcional). En el bajo, la cuerda Mi al aire es <b>Mi1</b>; en la guitarra, la 6ª cuerda es <b>Mi2</b> y la 1ª <b>Mi4</b>; en el ukelele, la cuerda Do es <b>Do4</b>; en el piano, el Do central es <b>Do4</b>.</div>
       <label class="stack" style="gap:6px"><span>Acordes para el acompañamiento (opcional, uno por compás; déjalo vacío si no los quieres)</span><input id="eCh" placeholder="Mib Sib Dom Solm" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
       <div id="eErr" aria-live="polite"></div>
       <div class="paper"><canvas id="ePrev" role="img" aria-label="Vista previa de las primeras notas"></canvas></div>
@@ -1152,13 +1263,14 @@ const VIEWS = {
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
       <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button><label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label></div>
-      <div class="inpad">${inst === 'bajo' ? fretHTML() : keyboardHTML(48, 72)}</div>
-      <p class="mut small hideplay" id="tip">${inst === 'bajo' ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
+      <div class="inpad">${isFret(inst) ? fretHTML(inst) : keyboardHTML(48, 72)}</div>
+      <p class="mut small hideplay" id="tip">${isFret(inst) ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
     $('h1').textContent = title;
     const cv = $('#cv'), chip = $('#chip'), countEl = $('#count');
-    const H = inst === 'bajo' ? 236 : 158;
+    const NS = strsOf(inst).length, H = isFret(inst) ? 156 + NS * 20 : 158;
+    const pos = m => fretPos(m, inst);
     let G = fitCanvas(cv, H);
     let notes = [], total = 4, off = 0;
     function section() {
@@ -1177,10 +1289,10 @@ const VIEWS = {
       const { g, w } = G, ph = Math.max(110, w * .28), ppb = PPB();
       const beat = st ? (ac.currentTime - st.t0) * bpm / 60 : -2;
       staffBase(g, w, inst);
-      if (inst === 'bajo') {
+      if (isFret(inst)) {
         g.fillStyle = '#2b1b3a'; g.fillRect(0, 150, w, H - 150);
         g.strokeStyle = '#6d5a7c'; g.lineWidth = 2;
-        for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, 166 + i * 20); g.lineTo(w, 166 + i * 20); g.stroke(); }
+        for (let i = 0; i < NS; i++) { g.beginPath(); g.moveTo(0, 166 + i * 20); g.lineTo(w, 166 + i * 20); g.stroke(); }
       }
       g.strokeStyle = '#1b1024'; g.lineWidth = 1.2;
       for (let b = 0; b <= total; b += 4) { const x = ph + (b - beat) * ppb - ppb * .35; if (x > 0 && x < w) { g.beginPath(); g.moveTo(x, BASE - 4 * GAP); g.lineTo(x, BASE); g.stroke(); } }
@@ -1194,37 +1306,37 @@ const VIEWS = {
         if (x < -20 || x > w + 20) return;
         const col = n.res ? COL[n.res] : '#1b1024';
         noteGlyph(g, x, n.m, n.d, col, inst, nm(n.m), n.res ? col : '#6d5a7c');
-        if (inst === 'bajo') {
-          const p = bassPos(n.m); if (!p) return;
+        if (isFret(inst)) {
+          const p = pos(n.m); if (!p) return;
           const y = 166 + (p.s.num - 1) * 20;
           g.fillStyle = n.res ? col : '#fbf5ee'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
           g.fillStyle = '#1b1024'; g.font = '800 14px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(String(p.f), x, y + 5);
         }
       });
       clef(g, inst);
-      if (inst === 'bajo') { g.fillStyle = '#2b1b3a'; g.fillRect(0, 150, 30, H - 150); g.fillStyle = '#cbb9d9'; g.font = '600 13px Outfit, sans-serif'; g.textAlign = 'left'; ['G','D','A','E'].forEach((s, i) => g.fillText(s, 10, 171 + i * 20)); }
+      if (isFret(inst)) { g.fillStyle = '#2b1b3a'; g.fillRect(0, 150, 30, H - 150); g.fillStyle = '#cbb9d9'; g.font = '600 13px Outfit, sans-serif'; g.textAlign = 'left'; [...strsOf(inst)].reverse().forEach((s, i) => g.fillText(inst === 'guitarra' && s.num === 1 ? 'e' : s.en, 10, 171 + i * 20)); }
     }
     const resize = () => { G = fitCanvas(cv, H); draw(); };
     const ro = new ResizeObserver(resize); ro.observe(cv); cleanup.push(() => ro.disconnect());
 
-    const inputEl = inst === 'bajo' ? $('#fret') : $('#kb');
+    const inputEl = isFret(inst) ? $('#fret') : $('#kb');
     function markNext() {
       inputEl.querySelectorAll('.next').forEach(e => e.classList.remove('next'));
       const n = notes.find(n => !n.res); if (!n) return;
-      if (inst === 'bajo') { const p = bassPos(n.m); p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`)?.classList.add('next'); }
+      if (isFret(inst)) { const p = pos(n.m); p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`)?.classList.add('next'); }
       else inputEl.querySelector(`[data-m="${n.m}"]`)?.classList.add('next');
     }
     markNext();
     if (inst === 'piano' && notes.length) centerKb(app, Math.min(...notes.map(n => n.m)));
     function flash(m) {
-      const el = inst === 'bajo' ? (() => { const p = bassPos(m); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); })() : inputEl.querySelector(`[data-m="${m}"]`);
+      const el = isFret(inst) ? (() => { const p = pos(m); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); })() : inputEl.querySelector(`[data-m="${m}"]`);
       if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 180);
     }
     function showChip(text, res, ms) {
       chip.hidden = false; chip.textContent = text; chip.style.background = COL[res] || 'var(--paper)';
       clearTimeout(chipT); chipT = setTimeout(() => chip.hidden = true, ms || 1400);
     }
-    const where = m => { if (inst !== 'bajo') return ''; const p = bassPos(m); return p ? ` (cuerda ${p.s.n}, ${p.f ? 'traste ' + p.f : 'al aire'})` : ''; };
+    const where = m => { if (!isFret(inst)) return ''; const p = pos(m); return p ? ` (cuerda ${strName(p.s, inst)}, ${p.f ? 'traste ' + p.f : 'al aire'})` : ''; };
 
     // Ventana de cada nota: más estrecha cuando las notas van muy seguidas
     function windows(sec) {
