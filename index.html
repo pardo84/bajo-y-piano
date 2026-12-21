@@ -2989,6 +2989,11 @@ async function shareCanvas(cv, file, text) {
     const f = new File([blob], file, { type:'image/png' });
     if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], text }); return 'ok'; }
   } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  // Dentro del visor de Claude, la descarga pasa por su permiso de guardar archivos
+  if (window.claude && claude.use) {
+    const dl = await claude.use('downloads').catch(() => null);
+    if (dl) { try { await dl.save({ filename:file, data:blob }); return 'saved'; } catch (e) { return e && e.code === 'declined' ? 'cancel' : 'error'; } }
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); return 'saved';
 }
@@ -3001,7 +3006,7 @@ function cardModal(cv, file, text, alt) {
   dlg.hidden = false; document.body.classList.add('modal');
   const close = () => { dlg.hidden = true; dlg.innerHTML = ''; document.body.classList.remove('modal'); };
   dlg.querySelector('#cardX').onclick = close;
-  dlg.querySelector('#cardS').onclick = async () => { const r = await shareCanvas(cv, file, text); if (r === 'saved') dlg.querySelector('#cardMsg').textContent = 'Imagen guardada en descargas.'; };
+  dlg.querySelector('#cardS').onclick = async () => { const r = await shareCanvas(cv, file, text); dlg.querySelector('#cardMsg').textContent = r === 'saved' ? 'Imagen guardada en descargas.' : r === 'error' ? 'Aquí no se puede guardar la imagen.' : ''; };
   dlg.querySelector('h2').focus();
 }
 
@@ -3116,7 +3121,7 @@ Object.assign(VIEWS, {
     const box = app.querySelector('#dipBox'); if (!box) return;
     box.innerHTML = `<img class="cardimg" src="${cv.toDataURL('image/png')}" alt="Diploma de ${esc(name)}: nivel ${v} de ${COURSES[c]}, ${levelTitle(c, +v)}">`;
     const b = app.querySelector('#dipS'); b.disabled = false;
-    b.onclick = async () => { const r = await shareCanvas(cv, `diploma-${c}-${v}.png`, `¡He terminado el nivel ${v} de ${COURSES[c]} en Toca y aprende!`); if (r === 'saved') app.querySelector('#dipM').textContent = 'Imagen guardada en descargas.'; };
+    b.onclick = async () => { const r = await shareCanvas(cv, `diploma-${c}-${v}.png`, `¡He terminado el nivel ${v} de ${COURSES[c]} en Toca y aprende!`); app.querySelector('#dipM').textContent = r === 'saved' ? 'Imagen guardada en descargas.' : r === 'error' ? 'Aquí no se puede guardar la imagen.' : ''; };
   },
 
   league() {
