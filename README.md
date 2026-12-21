@@ -8,6 +8,9 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
   ahogado), piezas gratis, mate en 1, ataque doble, clavadas y enfiladas, mate en 2, finales contra
   el móvil, aperturas y partidas completas. Además, partida libre contra el móvil (fácil, medio,
   difícil) o entre dos personas.
+- **Entrenamiento de ajedrez**: problema del día con los problemas ya aprendidos, repaso automático
+  de los problemas fallados y mates típicos (pasillo, coz, árabe, Anastasia, beso de la dama,
+  escalera y dos alfiles), que se abren al terminar el nivel 4.
 - **Premios**: puntos y monedas por lección, meta diaria, racha con protectores, calendario,
   insignias, un diploma por cada nivel terminado y una liga semanal entre los usuarios de la casa.
 - **Personaje animado** de cada usuario (respira, parpadea, salta y saluda) con peinados, colores y

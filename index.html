@@ -144,6 +144,7 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 /* premios */
 .hud{display:flex;align-items:center;gap:14px}
+.tile.hl{box-shadow:inset 0 0 0 3px var(--tl)}
 .hudav{width:104px;height:136px;flex:none;padding:0;background:radial-gradient(closest-side,#3a2a4a,rgba(58,42,74,0));border-radius:20px}
 .hudav:active,.hc:active,.tile:active{transform:scale(.97)}
 .toon{width:100%;height:100%;display:block;overflow:visible}
@@ -689,7 +690,9 @@ const BADGES = [
   { id:'ganador', t:'Ganador', d:'Gana una partida al móvil', ic:'knight' },
   { id:'campeon', t:'Campeón', d:'Gana al móvil en difícil. Premio: medalla', ic:'crown' },
   { id:'estilo', t:'Con estilo', d:'Compra tu primer complemento', ic:'shirt' },
-  { id:'diploma', t:'Graduado', d:'Consigue tu primer diploma', ic:'scroll' }
+  { id:'diploma', t:'Graduado', d:'Consigue tu primer diploma', ic:'scroll' },
+  { id:'mates', t:'Mates de memoria', d:'Termina todos los mates típicos', ic:'knight' },
+  { id:'diario7', t:'Siete problemas del día', d:'Resuelve 7 problemas del día', ic:'ring', n:7 }
 ];
 const ICONS = {
   flame:'<path d="M50 12 C58 30 76 38 74 62 C72 80 60 90 50 90 C38 90 26 80 26 64 C26 50 34 44 38 34 C42 44 46 48 50 48 C52 38 48 24 50 12 Z" fill="#ff6a3d"/><path d="M50 52 C56 62 64 66 62 76 C60 84 54 88 50 88 C44 88 38 84 38 76 C38 68 44 64 50 52 Z" fill="#ffb020"/>',
@@ -713,7 +716,7 @@ function badgeSVG(b, got) {
 function rinit(p, u) {
   const def = (k, v) => { if (p[k] == null) p[k] = v; };
   def('xp', 0); def('coins', 0); def('days', {}); def('goal', u && u.kind === 'nino' ? 10 : 30); def('frz', 1); def('frozen', []);
-  def('badges', {}); def('dipl', {}); def('own', []); def('wins', {}); def('av', avDefault(u));
+  def('badges', {}); def('dipl', {}); def('own', []); def('wins', {}); def('av', avDefault(u)); def('daily', {}); def('rev', {});
   if (!p.av.on) p.av.on = {};
   // Quien ya tenía lecciones hechas empieza con sus puntos y monedas
   if (!p.rv) { const st = Object.values(p.done || {}).reduce((a, s) => a + (+s || 0), 0); p.xp += st * 10; p.coins += st * 5; p.rv = 1; }
@@ -753,6 +756,8 @@ function checkBadges(p) {
   if (p.wins[3]) give('campeon');
   if (p.own.length) give('estilo');
   if (Object.keys(p.dipl).length) give('diploma');
+  if (TRAIN.filter(l => l.train === 'mates').every(l => p.done[l.id])) give('mates');
+  if (Object.keys(p.daily || {}).length >= 7) give('diario7');
   return got;
 }
 // Suma puntos y monedas. o: { id, s (estrellas 0-3), prev, xp, coins, course, lvl }
@@ -1347,7 +1352,7 @@ document.getElementById('profBtn').onclick = () => go('profiles');
 const instName = () => instOf(P.inst).name;
 // Para las pruebas automáticas
 window.__app = { LESSONS, seq, fretPos, setInst: k => { P.inst = k; save(); }, get PROF() { return PROF; }, chess: () => ({ chessPos, legal, isMate, inCheck, applyMove, sqIdx, sqName, mkState, genMoves, makeMove, moveStr, mateIn2Moves, gameStatus, aiMove, START_POS }),
-  get P() { return P; }, rew: () => ({ award, streakOf, settle, weekXP, todayS, dayAdd, checkBadges, BADGES, ITEMS }) };
+  get P() { return P; }, rew: () => ({ award, streakOf, settle, weekXP, todayS, dayAdd, checkBadges, BADGES, ITEMS, TRAIN }) };
 const instSeg = (pre, label, list) => { list = list || myInsts(); return list.length < 2 ? '' : `<div class="seg seg4" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="group" aria-label="${label}">${list.map(k => `<button id="${pre}_${k}" aria-pressed="${P.inst === k}">${COURSES[k]}</button>`).join('')}</div>`; };
 function lessonList() { return LESSONS[P.inst]; }
 function nextLesson() { const L = lessonList(); return L.find(l => !P.done[l.id]) || L[L.length - 1]; }
@@ -2439,6 +2444,40 @@ LESSONS.ajedrez = [
     text:'El nivel más fuerte. Si le ganas, ¡eres un campeón de la casa!' }
 ];
 
+// ===== Ajedrez: entrenamiento (mates típicos, problema del día y repaso) =====
+// Cada posición se usa tal cual y reflejada de izquierda a derecha, para que el patrón se reconozca en los dos lados
+const mirrorPos = p => p.split(' ').map(t => t[0] + CF[7 - CF.indexOf(t[1])] + t[2]).join(' ');
+const withMirror = list => [...list, ...list.map(mirrorPos)];
+const TRAIN_SECTIONS = [
+  { id:'mates', t:'Mates típicos', d:'Los dibujos de mate que más se repiten. Cuando los reconoces, los ves venir en tus partidas.', need:4 },
+  { id:'tacticas', t:'Tácticas por tema', d:'Tenedores, clavadas, ataques descubiertos, desviaciones…', need:6, soon:1 },
+  { id:'finales', t:'Finales esenciales', d:'Rey y peón, la oposición, la regla del cuadrado…', need:8, soon:1 },
+  { id:'aperturas', t:'Aperturas y trampas', d:'Española, siciliana, gambito de dama y sus trampas típicas.', need:9, soon:1 }
+];
+const TRAIN = [
+  { id:'t_pasillo', train:'mates', type:'cpuzzle', goal:'mate', t:'Mate del pasillo', k:'Torre o dama en la última fila',
+    text:'El rey está encerrado por sus propios peones. Una torre o la dama en la última fila le da mate.',
+    puzzles:withMirror(['Kg1 Re1 kg8 pf7 pg7 ph7', 'Kh1 Rd1 kb8 pa7 pb7 pc7', 'Kg1 Qd3 kh8 pf7 pg7 ph7']) },
+  { id:'t_coz', train:'mates', type:'cpuzzle', goal:'mate', t:'Mate de la coz', k:'El caballo da la patada',
+    text:'El rey está rodeado de sus propias piezas y el caballo, que salta por encima, le da mate. Se llama «coz» porque el caballo da una patada.',
+    puzzles:withMirror(['Kg1 Ng5 kh8 rg8 pg7 ph7', 'Kg1 Ne5 kh8 rg8 pg7 ph7', 'Kh1 Nd5 ka8 rb8 pa7 pb7']) },
+  { id:'t_arabe', train:'mates', type:'cpuzzle', goal:'mate', t:'Mate árabe', k:'Torre y caballo',
+    text:'La torre da mate pegada al rey en la esquina, y el caballo la protege y vigila la casilla de escape.',
+    puzzles:withMirror(['Kg1 Rb7 Nf6 kh8 ph7', 'Kg1 Re7 Nf6 kh8']) },
+  { id:'t_anastasia', train:'mates', type:'cpuzzle', goal:'mate', t:'Mate de Anastasia', k:'Caballo y torre por la columna',
+    text:'El caballo cierra las casillas de escape del rey y la torre llega a la columna del borde para dar mate.',
+    puzzles:withMirror(['Ka1 Ne7 Re1 kh8 pg7', 'Ka1 Ne7 Re1 kh7 pg7']) },
+  { id:'t_beso', train:'mates', type:'cpuzzle', goal:'mate', t:'El beso de la dama', k:'Dama protegida pegada al rey',
+    text:'La dama se pone pegada al rey contrario, protegida por otra pieza. El rey no se la puede comer.',
+    puzzles:withMirror(['Kf6 Qa7 kg8', 'Kg1 Qc3 Bb2 kg8 pf7 ph7 rd8']) },
+  { id:'t_escalera', train:'mates', type:'cpuzzle', goal:'mate', t:'La escalera', k:'Dos torres',
+    text:'Una torre corta una fila entera y la otra da mate en la fila del borde.',
+    puzzles:withMirror(['Kg1 Ra7 Rb1 kh8', 'Kd1 Rg7 Rh2 kb8']) },
+  { id:'t_alfiles', train:'mates', type:'cpuzzle', goal:'mate', t:'Mate de los dos alfiles', k:'Alfiles cruzados',
+    text:'Dos alfiles en diagonales que se cruzan atrapan al rey. Es el mate de Boden.',
+    puzzles:withMirror(['Kg1 Bf4 Bd3 kc8 rd8 pd7 pa7', 'Kg1 Bf4 Bd3 kc8 rd8 pd7 pa7 pb6']) }
+];
+
 // Dibujo de las piezas (propio, sencillo y redondeado)
 const PSVG = {
   p:'<circle cx="50" cy="33" r="13"/><path d="M38 76 L43 50 Q50 44 57 50 L62 76 Z"/>',
@@ -2561,8 +2600,9 @@ function playBoard(el, o) {
 const GS_TXT = { mate:'jaque mate', ahogado:'ahogado', material:'no queda material para dar mate', '50':'50 jugadas sin comer ni mover peones', rep:'la misma posición tres veces' };
 
 // ===== Ajedrez: lecciones =====
-const chessHead = l => `<div><div class="mut small">Ajedrez · Nivel ${levelOf(l)} · ${CLEVELS[levelOf(l) - 1]}</div><h1 tabindex="-1">${l.t}</h1></div>`;
+const chessHead = l => `<div><div class="mut small">Ajedrez · ${l.train || l.daily || l.review ? 'Entrenamiento' + (l.train ? ' · ' + TRAIN_SECTIONS.find(x => x.id === l.train).t : '') : `Nivel ${levelOf(l)} · ${CLEVELS[levelOf(l) - 1]}`}</div><h1 tabindex="-1">${l.t}</h1></div>`;
 function lessonDone(l, s, msg) {
+  if (l.train || l.daily || l.review) return trainDone(l, s, msg);
   const prev = P.done[l.id] || 0;
   if (s > prev) P.done[l.id] = s;
   save();
@@ -2639,7 +2679,7 @@ Object.assign(VIEWS, {
       const GT = { check:'da jaque', mate:'da jaque mate', mate2:'da mate en 2 jugadas', move:'encuentra la mejor jugada', castle:'enroca', promote:'corona el peón' };
       const pre = s => s ? [sqIdx(s.slice(0, 2)), sqIdx(s.slice(2, 4))] : null;
       const load = () => {
-        z = PZ(k); goal = z.goal || l.goal; phase = 0; tries = 0;
+        z = PZ(k); if (!z.key) z.key = l.id + ':' + k; goal = z.goal || l.goal; phase = 0; tries = 0;
         const st = mkState(chessPos(z.p), 'w', z.cr || '', z.ep);
         m2 = goal === 'mate2' ? mateIn2Moves(st).map(moveStr) : null;
         task.textContent = `Problema ${k + 1} de ${l.puzzles.length}: ${z.task || 'juegan blancas, ' + GT[goal]}`;
@@ -2660,6 +2700,7 @@ Object.assign(VIEWS, {
           : goal === 'move' || goal === 'castle' ? z.sol.includes(ms) : phase === 0 ? m2.includes(ms) : gs === 'mate';
         if (!ok) {
           fails++; tries++;
+          if (tries === 1) revMark(z, false, l.review);
           const tip = gs === 'ahogado' ? '¡Cuidado, eso es <b>ahogado</b>: tablas! El rey no está en jaque y no puede moverse.'
             : goal === 'mate' || (goal === 'mate2' && phase === 1) ? (inCheck(ns.b, 'b') ? 'Es jaque, pero el rey todavía puede escapar.' : 'Eso no es jaque mate.')
             : goal === 'mate2' ? 'Con esa jugada no hay mate seguro en 2. Piensa qué casillas le quedan al rey.'
@@ -2682,6 +2723,7 @@ Object.assign(VIEWS, {
             }, 700);
             return;
           }
+          revMark(z, tries === 0, l.review);
           pb.stop();
           const good = goal === 'check' ? '¡Jaque! El rey negro está atacado.' : gs === 'mate' ? '¡Jaque mate!' : '¡Muy bien!';
           say(`${good} ${z.why || ''}`, true);
@@ -2877,6 +2919,7 @@ VIEWS.chessHome = () => {
     </div>
     <div class="grid2">
       <button class="tile" data-go="path"><b>Mi camino</b><small>${done} de ${L.length} lecciones · 10 niveles</small></button>
+      <button class="tile ${dailyPuzzle() && !P.daily[todayS()] ? 'hl' : ''}" data-go="train"><b>Entrenamiento</b><small>${trainSummary()}</small></button>
       <button class="tile" data-go="cplay"><b>Jugar una partida</b><small>Contra el móvil o entre dos</small></button>
       ${rewardTiles()}
       <button class="tile" data-go="profiles"><b>Usuarios</b><small>Cambiar de usuario o de cursos</small></button>
@@ -3138,6 +3181,62 @@ Object.assign(VIEWS, {
     </div>`;
   }
 });
+
+// ===== Entrenamiento: pantallas =====
+const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10 V7.5 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+const trainOpen = sec => !sec.soon && levelLessons('ajedrez', sec.need).every(l => P.done[l.id]);
+const asPuzzle = (l, k) => { const x = l.puzzles[k], z = typeof x === 'string' ? { p:x } : { ...x }; z.goal = z.goal || l.goal; z.key = l.id + ':' + k; z.from = l.t; delete z.task; return z; };
+// Problemas que ya conoces: de las lecciones aprobadas y de los entrenamientos hechos
+function knownPuzzles() {
+  const out = [];
+  [...LESSONS.ajedrez, ...TRAIN].forEach(l => { if (l.type === 'cpuzzle' && P.done[l.id]) l.puzzles.forEach((_, k) => out.push(asPuzzle(l, k))); });
+  return out.filter(z => z.goal !== 'castle' && !z.pre);
+}
+const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function dailyPuzzle() { const pool = knownPuzzles(); return pool.length ? pool[hashStr(todayS() + PROF.cur) % pool.length] : null; }
+function puzzleByKey(key) { const [id, k] = key.split(':'), l = [...LESSONS.ajedrez, ...TRAIN].find(x => x.id === id); return l && l.puzzles && l.puzzles[+k] ? asPuzzle(l, +k) : null; }
+const revDue = () => Object.keys(P.rev).filter(k => P.rev[k].due <= todayS() && puzzleByKey(k));
+// Un fallo hace que el problema vuelva otro día; acertarlo a la primera en el repaso lo quita
+function revMark(z, ok, review) {
+  if (!z.key) return;
+  if (ok) { if (review && P.rev[z.key]) { delete P.rev[z.key]; save(); } return; }
+  P.rev[z.key] = { due:dayAdd(todayS(), review ? 3 : 1) }; save();
+}
+const dailyLesson = () => { const z = dailyPuzzle(); return z && { id:'daily', daily:1, type:'cpuzzle', goal:z.goal, t:'Problema del día', k:'', text:`Sale de «${z.from}». Mañana habrá otro.`, puzzles:[z] }; };
+const reviewLesson = () => { const due = revDue().slice(0, 6); return due.length && { id:'review', review:1, type:'cpuzzle', goal:'mate', t:'Repaso', k:'', text:'Problemas que fallaste hace unos días. Si los aciertas a la primera, ya no vuelven.', puzzles:due.map(puzzleByKey) }; };
+function trainDone(l, s, msg) {
+  let sum;
+  if (l.daily) { const first = !P.daily[todayS()]; P.daily[todayS()] = Math.max(P.daily[todayS()] || 0, s); sum = award(first ? { xp:s === 3 ? 20 : 12, coins:s === 3 ? 10 : 5 } : { xp:3 }); }
+  else if (l.review) sum = award({ xp:5 + 3 * l.puzzles.length, coins:5 });
+  else { const prev = P.done[l.id] || 0; if (s > prev) P.done[l.id] = s; save(); sum = award({ id:l.id, s, prev }); }
+  const T = TRAIN.filter(x => x.train === l.train), nx = l.train && T[T.indexOf(l) + 1];
+  celebrate(sum, { stars:s, msg:l.daily ? (msg + ' Vuelve mañana para el siguiente.') : msg, buttons:[
+    l.daily || l.review ? { t:'Cerrar', go:() => go('train') } : { t:'Repetir', go:() => go('chess', { l, from:'train' }) },
+    nx ? { t:'Siguiente', pri:1, go:() => go('chess', { l:nx, from:'train' }) } : { t:'Entrenamiento', pri:1, go:() => go('train') }] });
+}
+const trainSummary = () => { const dz = dailyPuzzle(), due = revDue().length; return !dz ? 'Problema del día y mates típicos' : `Problema del día ${P.daily[todayS()] ? 'hecho' : 'pendiente'}${due ? ' · ' + due + ' para repasar' : ''}`; };
+VIEWS.train = () => {
+  const dz = dailyPuzzle(), dd = P.daily[todayS()], due = revDue();
+  app.innerHTML = `<div class="stack">
+    <div><div class="mut small">Ajedrez</div><h1 tabindex="-1">Entrenamiento</h1></div>
+    <p class="mut" style="max-width:68ch">Aquí practicas lo que ya sabes. Cada apartado se abre al terminar un nivel de «Mi camino».</p>
+    <div class="grid2">
+      <button class="tile ${dz && !dd ? 'hl' : ''}" id="tDaily" ${dz ? '' : 'disabled'}><b>Problema del día${dd ? ' ✓' : ''}</b><small>${!dz ? 'Se abre al aprobar «El jaque» (nivel 1)' : dd ? 'Hecho hoy. Mañana hay otro.' : 'Uno nuevo cada día · hasta 20 puntos'}</small></button>
+      <button class="tile" id="tRev" ${due.length ? '' : 'disabled'}><b>Repaso${due.length ? ' (' + due.length + ')' : ''}</b><small>${due.length ? 'Problemas que fallaste' : 'Nada que repasar hoy'}</small></button>
+    </div>
+    ${TRAIN_SECTIONS.map(sec => {
+      const open = trainOpen(sec), ls = TRAIN.filter(x => x.train === sec.id), dn = ls.filter(x => P.done[x.id]).length;
+      return `<details class="lvl" ${open ? 'open' : ''}><summary><span class="num" style="width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:${open ? 'var(--tl)' : 'var(--line)'};color:${open ? 'var(--dk)' : 'var(--mut)'}">${open ? '★' : LOCK}</span>
+        <span>${sec.t}</span><small>${sec.soon ? 'Próximamente' : open ? `${dn} de ${ls.length}` : 'Nivel ' + sec.need}</small></summary>
+        <p class="small mut" style="margin:4px 0 8px">${sec.d}</p>
+        ${open ? `<div class="list">${ls.map(l => { const d = P.done[l.id]; return `<button class="item ${d ? 'done' : ''}" data-t="${l.id}"><span class="num">${l.puzzles.length}</span><span><b>${l.t}</b><small>${l.k}</small></span><span class="st">${d ? stars(d) : 'Abrir'}</span></button>`; }).join('')}</div>`
+          : `<p class="small">${sec.soon ? 'Lo prepararé más adelante. ' : ''}Se abre al terminar el nivel ${sec.need} · ${CLEVELS[sec.need - 1]}.</p>`}</details>`;
+    }).join('')}
+  </div>`;
+  app.querySelector('#tDaily').onclick = () => { const l = dailyLesson(); if (l) go('chess', { l, from:'train' }); };
+  app.querySelector('#tRev').onclick = () => { const l = reviewLesson(); if (l) go('chess', { l, from:'train' }); };
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => go('chess', { l:TRAIN.find(x => x.id === b.dataset.t), from:'train' }));
+};
 
 // ===== Actualizaciones desde GitHub =====
 const VER = (() => { const v = document.querySelector('meta[name=app-version]');
