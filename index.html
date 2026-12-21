@@ -207,19 +207,30 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 .dipbox{max-width:720px}
 /* celebración */
 body.modal{overflow:hidden}
-.cel{position:fixed;inset:0;z-index:20;background:rgba(15,8,22,.78);display:flex;align-items:center;justify-content:center;padding:16px}
-.celbox{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:28px;padding:18px 18px 20px;display:flex;flex-direction:column;align-items:stretch;gap:12px;animation:celin .45s cubic-bezier(.23,1,.32,1)}
+.cel{position:fixed;inset:0;z-index:20;background:rgba(15,8,22,.78);display:flex;align-items:center;justify-content:center;padding:12px}
+.celbox{position:relative;width:min(440px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:10px;animation:celin .45s cubic-bezier(.23,1,.32,1)}
 @keyframes celin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.celbox h2{text-align:center;font-size:30px}
-.celav{width:150px;height:196px;margin:0 auto}
-.celstars{display:flex;justify-content:center;gap:6px}
-.celstars span{width:56px;height:56px;opacity:.22;filter:grayscale(1)}
+.celtop{display:flex;align-items:center;gap:8px}
+.celav{width:96px;height:126px;flex:none}
+.celhead{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.celbox h2{text-align:center;font-size:27px;line-height:1.1}
+.celmsg{text-align:center;margin:0}
+.celstars{display:flex;justify-content:center;gap:4px}
+.celstars span{width:40px;height:40px;opacity:.22;filter:grayscale(1)}
 .celstars span svg{width:100%;height:100%}
 .celstars span.on{opacity:1;filter:none;animation:pop .5s cubic-bezier(.23,1,.32,1) both}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-.celrow{display:flex;gap:8px;justify-content:center}
-.celpill{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:var(--bg);font-weight:800;font-size:20px}
-.celpill small{font-weight:400;font-size:14px;color:var(--mut)}
+.celrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.celpill{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;background:var(--bg);font-weight:800;font-size:18px}
+.celpill small{font-weight:400;font-size:13px;color:var(--mut)}
+.celpill .coin{width:18px;height:18px}
+.celnews{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:7px 10px;font-size:14px;line-height:1.3}
+.celnews .medal,.celnews .flame,.celnews .shield{width:32px;height:32px;flex:none}
+.celmeds{display:flex;flex:none}.celmeds .medal{margin-right:-10px}.celmeds .medal:last-child{margin-right:0}
+.celbtns{justify-content:center;flex-wrap:wrap}
+.celbox h2:focus{outline:none}
+@media(orientation:landscape) and (max-height:560px){.celbox{width:min(760px,100%);display:grid;grid-template-columns:240px 1fr;align-content:start;column-gap:16px}.celbox>*{grid-column:2}.celbox>.confetti{grid-column:1/-1}.celtop{grid-column:1;grid-row:1/span 9;flex-direction:column;align-self:start}}
+@media(max-height:620px){.celav{width:72px;height:94px}.celbox h2{font-size:23px}.celstars span{width:32px;height:32px}.celbox{gap:8px;padding:12px}}
 .celgoal .meter i{transition:width 1s cubic-bezier(.77,0,.175,1);background:var(--yel)}
 .celnews{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px 12px;font-size:15px}
 .celnews .medal,.celnews .flame,.celnews .shield{width:44px;height:44px}
@@ -841,17 +852,19 @@ function celebrate(sum, o) {
   const pct = Math.min(1, sum.after / sum.goal);
   dlg.innerHTML = `<div class="celbox" role="dialog" aria-modal="true" aria-labelledby="celT">
     ${kid && s ? '<div class="confetti" aria-hidden="true">' + Array.from({ length:18 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${['#ff6a3d', '#3fd1c0', '#ffb020', '#ff4d6d', '#8a7dff'][k % 5]};animation-delay:${(k % 6) * 60}ms"></i>`).join('') + '</div>' : ''}
-    <div class="celav" id="celAv"></div>
+    <div class="celtop"><div class="celav" id="celAv"></div><div class="celhead">
     <h2 id="celT" tabindex="-1">${title}</h2>
     ${s != null ? `<div class="celstars" aria-label="${s} de 3 estrellas">${[0, 1, 2].map(k => `<span class="${k < s ? 'on' : ''}" style="animation-delay:${200 + k * 160}ms">${STAR}</span>`).join('')}</div>` : ''}
-    ${o.msg ? `<p class="small" style="text-align:center">${o.msg}</p>` : ''}
     <div class="celrow"><div class="celpill">+${sum.xp} <small>puntos</small></div>${sum.coins ? `<div class="celpill">${COIN} +${sum.coins}</div>` : ''}</div>
+    </div></div>
+    ${o.msg ? `<p class="small celmsg">${o.msg}</p>` : ''}
     <div class="celgoal"><div class="row small" style="justify-content:space-between"><span>Meta de hoy</span><span>${Math.min(sum.after, sum.goal)} / ${sum.goal}</span></div><div class="meter"><i style="width:${Math.min(1, sum.before / sum.goal) * 100}%" data-to="${pct * 100}"></i></div></div>
-    ${sum.met ? `<div class="celnews">${FLAME()}<span><b>¡Meta cumplida!</b> Racha de ${sum.streak} ${sum.streak === 1 ? 'día' : 'días'}.</span></div>` : ''}
-    ${sum.frzWon ? `<div class="celnews">${SHIELD}<span><b>¡Protector de racha!</b> Si un día no puedes, salvará tu racha.</span></div>` : ''}
-    ${sum.badges.map(b => `<div class="celnews">${badgeSVG(b, true)}<span><b>Insignia nueva: ${b.t}</b> ${b.d}</span></div>`).join('')}
-    ${sum.dipl ? `<div class="celnews">${badgeSVG(BADGES.find(b => b.id === 'diploma'), true)}<span><b>¡Nivel terminado!</b> Tienes un diploma nuevo.</span></div>` : ''}
-    <div class="row" style="justify-content:center">${sum.dipl ? '<button class="sec" id="celDip">Ver diploma</button>' : ''}${(o.buttons || []).map((b, k) => `<button class="${b.pri ? 'pri' : 'sec'}" data-cb="${k}">${b.t}</button>`).join('')}</div>
+    ${sum.met ? `<div class="celnews">${FLAME()}<span><b>¡Meta cumplida!</b> Racha de ${sum.streak} ${sum.streak === 1 ? 'día' : 'días'}</span></div>` : ''}
+    ${sum.frzWon ? `<div class="celnews">${SHIELD}<span><b>¡Protector de racha!</b> Salva un día sin practicar</span></div>` : ''}
+    ${sum.badges.length === 1 ? `<div class="celnews">${badgeSVG(sum.badges[0], true)}<span><b>Insignia nueva:</b> ${sum.badges[0].t}</span></div>` : ''}
+    ${sum.badges.length > 1 ? `<div class="celnews"><span class="celmeds">${sum.badges.slice(0, 4).map(b => badgeSVG(b, true)).join('')}</span><span><b>${sum.badges.length} insignias nuevas:</b> ${sum.badges.map(b => b.t).join(', ')}</span></div>` : ''}
+    ${sum.dipl ? `<div class="celnews">${badgeSVG(BADGES.find(b => b.id === 'diploma'), true)}<span><b>¡Nivel terminado!</b> Diploma nuevo</span></div>` : ''}
+    <div class="row celbtns">${sum.dipl ? '<button class="sec" id="celDip">Ver diploma</button>' : sum.badges.length ? '<button class="sec" id="celBdg">Ver insignias</button>' : ''}${(o.buttons || []).map((b, k) => `<button class="${b.pri ? 'pri' : 'sec'}" data-cb="${k}">${b.t}</button>`).join('')}</div>
   </div>`;
   dlg.hidden = false; document.body.classList.add('modal');
   const tn = toon(dlg.querySelector('#celAv'), P.av, { calm:!kid });
@@ -860,6 +873,7 @@ function celebrate(sum, o) {
   const close = () => { dlg.hidden = true; dlg.innerHTML = ''; document.body.classList.remove('modal'); };
   dlg.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { close(); o.buttons[+b.dataset.cb].go(); });
   const dp = dlg.querySelector('#celDip'); if (dp) dp.onclick = () => { close(); go('diploma', { key:sum.dipl }); };
+  const bd = dlg.querySelector('#celBdg'); if (bd) bd.onclick = () => { close(); go('badges'); };
   dlg.querySelector('h2').focus();
 }
 
