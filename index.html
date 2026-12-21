@@ -78,6 +78,8 @@ canvas{display:block;width:100%}
 .tempo button{background:transparent;width:44px;padding:0;font-size:22px}
 .tempo span{min-width:70px;text-align:center;font-weight:600}
 .stage{position:relative;border-radius:18px;overflow:hidden;background:var(--card)}
+/* Móvil en horizontal: al tocar solo se ve la partitura y los controles */
+@media (orientation:landscape) and (max-height:560px){body.playing .top,body.playing .hideplay{display:none!important}body.playing .wrap{padding-top:8px}body.playing.micmode .inpad{display:none}}
 .chip{position:absolute;left:50%;transform:translateX(-50%);top:6px;padding:8px 14px;border-radius:12px;font-weight:700;color:var(--dk);background:var(--paper);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:800;color:var(--dk);pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
@@ -1129,29 +1131,29 @@ const VIEWS = {
     const barOpts = sel => Array.from({ length:nBars }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${i + 1}</option>`).join('');
     const sel = 'min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 8px;font-size:16px';
     app.innerHTML = `<div class="stack" style="gap:12px">
-      <div class="pbar">
+      <div class="pbar hideplay">
         <div class="ttl"><h1 tabindex="-1" style="font-size:clamp(24px,4vw,32px)"></h1><div class="mut small" id="pSub"></div></div>
         <div class="tempo"><button id="slow" aria-label="Más lento">−</button><span id="bpm">${bpm} ppm</span><button id="fast" aria-label="Más rápido">+</button></div>
       </div>
-      <div class="seg" role="group" aria-label="Cómo vas a tocar" style="max-width:420px">
+      <div class="seg hideplay" role="group" aria-label="Cómo vas a tocar" style="max-width:420px">
         <button id="mMic" aria-pressed="${mode === 'mic'}">Micrófono</button><button id="mTap" aria-pressed="${mode === 'tap'}">Táctil</button>
       </div>
-      ${rehearse ? `<div class="card row" style="gap:10px 18px;padding:12px 16px">
+      ${rehearse ? `<div class="card row hideplay" style="gap:10px 18px;padding:12px 16px">
         <label class="row small" style="gap:6px">Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Repetir en bucle</label>
         ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Canción original (tu audio)</label>` : ''}
         <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Acompañamiento${song && song.ch ? ' (batería y acordes)' : ' (batería)'}</label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Guía (oír las notas)</label>
       </div>` : ''}
-      <div id="mErr"></div>
+      <div id="mErr" class="hideplay"></div>
       <div class="stage"><canvas id="cv" role="img" aria-label="Partitura que avanza hacia la línea de tocar"></canvas><div class="chip" id="chip" hidden></div><div class="count" id="count"></div></div>
-      <div class="row" style="justify-content:space-between">
+      <div class="row hideplay" style="justify-content:space-between">
         <div class="legend"><span><i class="dot" style="background:var(--tl)"></i>Bien</span><span><i class="dot" style="background:var(--yel)"></i>A destiempo</span><span><i class="dot" style="background:var(--red)"></i>Nota equivocada</span><span><i class="dot" style="background:#8f7ca0"></i>No te he oído</span></div>
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
       <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button><label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label></div>
-      ${inst === 'bajo' ? fretHTML() : keyboardHTML(48, 72)}
-      <p class="mut small" id="tip">${inst === 'bajo' ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
+      <div class="inpad">${inst === 'bajo' ? fretHTML() : keyboardHTML(48, 72)}</div>
+      <p class="mut small hideplay" id="tip">${inst === 'bajo' ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
     $('h1').textContent = title;
@@ -1356,6 +1358,7 @@ const VIEWS = {
       }
       cancelAnimationFrame(raf); st = null;
       if (audEl) audEl.pause();
+      document.body.classList.remove('playing', 'micmode');
     }
     let st0 = null;
     cleanup.push(stop);
@@ -1387,6 +1390,8 @@ const VIEWS = {
         schedulePass(st.t0, bus);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
+      document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic');
+      if (matchMedia('(orientation:landscape) and (max-height:560px)').matches) requestAnimationFrame(() => { $('.stage').scrollIntoView({ block:'start' }); resize(); });
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
       if (rehearse) ['#rFrom', '#rTo', '#rBand', '#rGuide', '#rAud'].forEach(s => { if ($(s)) $(s).disabled = true; });
