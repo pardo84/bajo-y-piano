@@ -66,3 +66,9 @@ node tests/chess.test.js
 La primera comprueba que la detección de notas reconoce bien tonos de bajo (Mi1 a Mi3) y de piano
 (Do3 a Do6). La segunda comprueba las reglas del ajedrez contando todas las jugadas posibles en
 posiciones de referencia, que cada problema de los 10 niveles tenga solución y que el móvil sepa dar mate.
+
+## Créditos
+
+El vaivén en zigzag de los botones de «Mi camino» está adaptado de
+[sanidhyy/duolingo-clone](https://github.com/sanidhyy/duolingo-clone) (licencia MIT,
+© 2024 Sanidhya Kumar Verma). Los dibujos, colores y el resto del camino son de esta app.

@@ -20,6 +20,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.InputStream;
+import java.util.Locale;
+import android.speech.tts.TextToSpeech;
 
 public class MainActivity extends Activity {
     // La app se sirve desde un origen https propio para que el navegador interno permita el micrófono.
@@ -30,6 +32,9 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 8;
     private ValueCallback<Uri[]> archivos;
     private Updater updater;
+    // Voz de la profe: el texto a voz del propio móvil
+    private TextToSpeech tts;
+    private volatile boolean ttsOk;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -118,13 +123,31 @@ public class MainActivity extends Activity {
 
         // Puente para que la página pueda pedir la actualización
         updater = new Updater(this, web);
+        tts = new TextToSpeech(this, st -> {
+            if (st != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(new Locale("es", "ES"));
+            if (r < 0) r = tts.setLanguage(new Locale("es"));
+            ttsOk = r >= 0;
+        });
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update(String url) { runOnUiThread(() -> updater.start(url)); }
             @JavascriptInterface public void shareImage(String b64, String text) { compartir(b64, text); }
+            @JavascriptInterface public boolean speak(String text) {
+                if (!ttsOk) return false;
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "profe");
+                return true;
+            }
+            @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         }, "AndroidApp");
 
         if (saved != null) web.restoreState(saved);
         else web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        super.onDestroy();
     }
 
     @Override
