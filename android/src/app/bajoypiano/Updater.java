@@ -44,7 +44,7 @@ class Updater {
         if (!allowed(url)) { report(-1, "Esta descarga no viene del repositorio de la app.", true); return; }
         if (!act.getPackageManager().canRequestPackageInstalls()) {
             pendingUrl = url;
-            report(-1, "Permite «Instalar aplicaciones desconocidas» para Bajo y piano y vuelve a la app.", false);
+            report(-1, "Permite «Instalar aplicaciones desconocidas» para Toca y aprende y vuelve a la app.", false);
             act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName())));
             return;
         }

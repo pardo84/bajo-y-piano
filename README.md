@@ -1,4 +1,4 @@
-# Bajo y piano
+# Toca y aprende
 
 App para aprender a tocar el bajo y el piano desde cero: lecciones de teoría, afinador de bajo,
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
@@ -32,7 +32,7 @@ pueda consultar las versiones sin contraseña.
 
 Descarga la APK de la última versión en *Releases* y ábrela en el móvil (Android 8 o superior).
 Android pedirá permitir instalar aplicaciones de esa fuente. Después, las actualizaciones llegan
-desde la propia app. La primera actualización pedirá también permitir que *Bajo y piano*
+desde la propia app. La primera actualización pedirá también permitir que *Toca y aprende*
 instale aplicaciones.
 
 ## Compilar en tu ordenador

@@ -46,16 +46,16 @@ if [ ! -f firma.jks ]; then
   keytool -genkeypair -keystore firma.jks -alias bajoypiano -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "${KS_PASS:-bajoypiano}" -keypass "${KS_PASS:-bajoypiano}" -dname "CN=Bajo y piano" >/dev/null 2>&1
 fi
-OUT="../BajoYPiano-$SERIAL.apk"
+OUT="../TocaYAprende-$SERIAL.apk"
 "$BT/apksigner" sign --ks firma.jks --ks-key-alias bajoypiano --ks-pass "pass:${KS_PASS:-bajoypiano}" --out "$OUT" build/aligned.apk
 "$BT/apksigner" verify "$OUT"
-printf 'SERIAL=%s\nVERSION_NAME=%s\nVERSION_CODE=%s\nAPK=%s\n' "$SERIAL" "$VERSION_NAME" "$VERSION_CODE" "$(cd .. && pwd)/BajoYPiano-$SERIAL.apk" > build/release.env
+printf 'SERIAL=%s\nVERSION_NAME=%s\nVERSION_CODE=%s\nAPK=%s\n' "$SERIAL" "$VERSION_NAME" "$VERSION_CODE" "$(cd .. && pwd)/TocaYAprende-$SERIAL.apk" > build/release.env
 
 # --- Registro local (en GitHub el registro es la lista de versiones publicadas) ---
 if [ "$CI" != "true" ]; then
   echo "$N" > version.txt
   LOG=../VERSIONES.md
-  [ -f "$LOG" ] || printf '# Versiones de Bajo y piano\n\n| Serie | Versión | Código | Fecha | SHA-256 (inicio) |\n|---|---|---|---|---|\n' > "$LOG"
+  [ -f "$LOG" ] || printf '# Versiones de Toca y aprende\n\n| Serie | Versión | Código | Fecha | SHA-256 (inicio) |\n|---|---|---|---|---|\n' > "$LOG"
   printf '| %s | %s | %s | %s | %s |\n' "$SERIAL" "$VERSION_NAME" "$VERSION_CODE" "$(date '+%Y-%m-%d %H:%M')" "$(sha256sum "$OUT" | cut -c1-16)" >> "$LOG"
 fi
-echo "APK lista: $(cd .. && pwd)/BajoYPiano-$SERIAL.apk  (serie $SERIAL, versión $VERSION_NAME)"
+echo "APK lista: $(cd .. && pwd)/TocaYAprende-$SERIAL.apk  (serie $SERIAL, versión $VERSION_NAME)"

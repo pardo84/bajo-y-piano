@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bajo y piano</title>
-<meta name="claude:search" content="App para aprender a tocar el bajo y el piano desde cero, con lecciones de teoría, afinador de bajo, prueba de micrófono y práctica con canciones populares. La partitura avanza hacia una línea y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o equivocada. Se toca con el instrumento real por micrófono o en el diapasón y el teclado de la pantalla. Parecida a apps de aprendizaje musical como Yousician.">
+<title>Toca y aprende</title>
+<meta name="claude:search" content="Toca y aprende: app familiar para aprender bajo, guitarra, ukelele, piano y ajedrez desde cero. Varios usuarios, cada uno con sus cursos. En música, la partitura avanza y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o mal, con el instrumento real por micrófono; incluye afinador y ensayo con canciones. En ajedrez, lecciones con el movimiento de cada pieza y problemas de jaque y mate en uno.">
 <meta name="app-version" content="1.0.2" data-serial="BP-261221-0002" data-code="2" data-repo="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
@@ -142,7 +142,7 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 <body>
 <div class="top">
   <button class="back" id="backBtn" aria-label="Volver" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <span class="brand">Bajo y piano</span>
+  <span class="brand">Toca y aprende</span>
   <button class="pchip" id="profBtn" aria-label="Cambiar de usuario"></button>
   <span class="mut small" id="micState">Micrófono apagado</span>
 </div>
@@ -754,7 +754,7 @@ const Mic = {
 window.__mic = Mic;
 const LAT = 0.05;
 const micMsg = () => Mic.err === 'denied'
-  ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Bajo y piano › Permisos) y vuelve a intentarlo.'
+  ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Toca y aprende › Permisos) y vuelve a intentarlo.'
   : 'Aquí no se puede usar el micrófono. Abre la app descargada (archivo index.html) en Chrome, Edge o Safari, o usa el modo táctil.';
 
 // ===== Pentagrama (canvas) =====
