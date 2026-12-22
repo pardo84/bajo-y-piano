@@ -5,7 +5,7 @@ name: Publicar versión
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', '.github/workflows/licencia.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,9 @@ jobs:
       - name: Probar el ajedrez
         run: node tests/chess.test.js
 
+      - name: Probar las licencias
+        run: node tests/licencia.test.mjs
+
       - name: Herramientas de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
@@ -48,6 +51,8 @@ jobs:
       - name: Compilar la APK
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # De aquí sale la clave pública de las licencias
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           # La versión 2 se compiló a mano; las de GitHub siguen desde la 3.
           OFFSET: '2'
         run: BUILD_NUMBER=$((GITHUB_RUN_NUMBER + OFFSET)) android/build.sh

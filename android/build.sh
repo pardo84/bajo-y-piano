@@ -13,18 +13,21 @@ N="${BUILD_NUMBER:-$(( $(cat version.txt 2>/dev/null || echo 1) + 1 ))}"
 SERIAL="BP-$(date +%y%m%d)-$(printf %04d "$N")"
 VERSION_CODE="$N"; VERSION_NAME="1.0.$N"
 REPO="${APP_REPO:-${GITHUB_REPOSITORY:-}}"
+# Clave pública de las licencias. Sin ella (compilación en local) la app no pide licencia
+LIC=""; if [ -n "${KEYSTORE_B64:-}" ]; then LIC="$(node ../tools/licencia.mjs clave)"; fi
+if [ "$CI" = "true" ] && [ -z "$LIC" ]; then echo "Falta la clave de las licencias (KEYSTORE_B64)." >&2; exit 1; fi
 
 # Sella versión, serie y repositorio en la página y en los recursos de Android
-python3 - "$VERSION_NAME" "$SERIAL" "$VERSION_CODE" "$REPO" <<'PY'
+python3 - "$VERSION_NAME" "$SERIAL" "$VERSION_CODE" "$REPO" "$LIC" <<'PY'
 import re, sys
-v, s, c, repo = sys.argv[1:5]
+v, s, c, repo, lic = sys.argv[1:6]
 p = '../index.html'; t = open(p, encoding='utf-8').read()
 t, k = re.subn(r'<meta name="app-version"[^>]*>',
                f'<meta name="app-version" content="{v}" data-serial="{s}" data-code="{c}" data-repo="{repo}">', t)
 assert k == 1, 'No encuentro la etiqueta app-version en index.html'
 open(p, 'w', encoding='utf-8').write(t)
 open('res/values/repo.xml', 'w', encoding='utf-8').write(
-  f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_repo" translatable="false">{repo}</string></resources>\n')
+  f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_repo" translatable="false">{repo}</string><string name="lic_key" translatable="false">{lic}</string></resources>\n')
 PY
 
 rm -rf build && mkdir -p build/classes build/dex build/gen assets

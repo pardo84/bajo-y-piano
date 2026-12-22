@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        licReloj();
         // Puente para que la página pueda pedir la actualización
         updater = new Updater(this, web);
         tts = new TextToSpeech(this, st -> {
@@ -208,6 +209,25 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { if (modo == 2) escucharVentana(); else escuchar(modo == 1); });
                 return "ok";
             }
+            // ----- Licencia -----
+            @JavascriptInterface public String licState() { return licEstado("").toString(); }
+            @JavascriptInterface public String licAdd(String texto) { return licNueva(texto); }
+            @JavascriptInterface public void licRevoked(String numeros) { licPrefs().edit().putString("anuladas", numeros == null ? "" : numeros).apply(); }
+            @JavascriptInterface public String clipText() {
+                try {
+                    android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    android.content.ClipData d = c == null ? null : c.getPrimaryClip();
+                    CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).coerceToText(MainActivity.this);
+                    return t == null ? "" : t.toString();
+                } catch (Exception e) { return ""; }
+            }
+            @JavascriptInterface public void copyText(String t) {
+                runOnUiThread(() -> { android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (c != null) c.setPrimaryClip(android.content.ClipData.newPlainText("Toca y aprende", t)); });
+            }
+            @JavascriptInterface public void shareMsg(String t) {
+                Intent it = new Intent(Intent.ACTION_SEND); it.setType("text/plain"); it.putExtra(Intent.EXTRA_TEXT, t);
+                runOnUiThread(() -> startActivity(Intent.createChooser(it, null)));
+            }
             @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
             @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
             // Vibración al conseguir premios: "espera,vibra,espera,vibra..." en milisegundos
@@ -257,6 +277,67 @@ public class MainActivity extends Activity {
 
     private void srEnviar(String json) {
         web.evaluateJavascript("window.__sr && window.__sr(" + org.json.JSONObject.quote(json) + ")", null);
+    }
+
+    // ===== Licencia: se comprueba en el móvil, sin conexión =====
+    private android.content.SharedPreferences licPrefs() { return getSharedPreferences("licencia", 0); }
+
+    @android.annotation.SuppressLint("HardwareIds")
+    private String licMovil() {
+        try { return Licencia.idMovil(android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID)); }
+        catch (Exception e) { return ""; }
+    }
+
+    // Atrasar el reloj no alarga la licencia: se recuerda la última hora vista, que se corrige con la de Internet
+    private long licAhora() {
+        android.content.SharedPreferences p = licPrefs(); long t = System.currentTimeMillis(), v = p.getLong("visto", 0), a = Math.max(t, v);
+        if (a - v > 60000) p.edit().putLong("visto", a).apply();
+        return a;
+    }
+
+    private void licReloj() {
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://github.com/robots.txt").openConnection();
+                c.setRequestMethod("HEAD"); c.setConnectTimeout(8000); c.setReadTimeout(8000); long t = c.getDate(); c.disconnect();
+                if (t > 1767225600000L) { licPrefs().edit().putLong("visto", t).apply(); runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__lic && window.__lic()", null); }); }
+            } catch (Exception e) { }
+        }).start();
+    }
+
+    private java.util.List<Licencia> licTodas(String clave, String id) {
+        java.util.List<Licencia> l = new java.util.ArrayList<>(); String no = licPrefs().getString("anuladas", "");
+        for (String c : licPrefs().getString("codigos", "").split("\n")) { Licencia x = c.isEmpty() ? null : Licencia.leer(c, clave); if (x != null && x.esDe(id) && !no.contains(x.numero)) l.add(x); }
+        return l;
+    }
+
+    private org.json.JSONObject licEstado(String r) {
+        org.json.JSONObject o = new org.json.JSONObject();
+        try {
+            String clave = getString(R.string.lic_key), id = licMovil(); if (!r.isEmpty()) o.put("r", r);
+            if (clave.isEmpty()) return o.put("off", true);
+            java.util.List<Licencia> l = licTodas(clave, id); int fin = Licencia.hasta(l);
+            java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(licAhora());
+            java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); u.clear(); u.set(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH));
+            int hoy = (int) (u.getTimeInMillis() / 86400000L - Licencia.DIA0);
+            // La prueba empieza la primera vez que se abre una versión con licencias en este móvil
+            int ini = (int) licPrefs().getLong("prueba", -1);
+            if (hoy >= Licencia.MINIMO && (ini < 0 || ini > hoy)) { ini = hoy; licPrefs().edit().putLong("prueba", ini).apply(); }
+            boolean tuvo = false; for (String k : licPrefs().getString("codigos", "").split("\n")) { Licencia x = k.isEmpty() ? null : Licencia.leer(k, clave); if (x != null && x.esDe(id)) tuvo = true; }
+            o.put("id", id).put("free", Licencia.prueba(ini, hoy)).put("had", tuvo).put("left", fin < 0 ? 0 : Math.max(0, fin - hoy)).put("until", fin < 0 ? 0 : (fin + Licencia.DIA0) * 86400000L);
+        } catch (Exception e) { }
+        return o;
+    }
+
+    private String licNueva(String texto) {
+        String clave = getString(R.string.lic_key), id = licMovil(), c = Licencia.buscar(texto); android.content.SharedPreferences p = licPrefs();
+        Licencia x = c == null ? null : Licencia.leer(c, clave);
+        if (x == null) return licEstado("mal").toString();
+        if (!x.esDe(id)) return licEstado("otro").toString();
+        if (p.getString("anuladas", "").contains(x.numero)) return licEstado("anulada").toString();
+        String ya = p.getString("codigos", ""); if (ya.contains(c)) return licEstado("repe").toString();
+        p.edit().putString("codigos", ya.isEmpty() ? c : ya + "\n" + c).commit();
+        org.json.JSONObject o = licEstado("ok"); if (o.optInt("left") <= 0) o = licEstado("vieja"); return o.toString();
     }
 
     private Intent pedirVoz() {

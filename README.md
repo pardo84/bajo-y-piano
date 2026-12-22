@@ -81,3 +81,29 @@ posiciones de referencia, que cada problema de los 10 niveles tenga solución y 
 El vaivén en zigzag de los botones de «Mi camino» está adaptado de
 [sanidhyy/duolingo-clone](https://github.com/sanidhyy/duolingo-clone) (licencia MIT,
 © 2024 Sanidhya Kumar Verma). Los dibujos, colores y el resto del camino son de esta app.
+
+## Licencias
+
+La app de Android pide licencia. En Claude o en el navegador no se pide.
+
+- **Sin licencia:** solo el nivel 1 de cada curso, durante 30 días desde que se abre por primera vez una versión con licencias en ese móvil. Después se cierran todos los cursos.
+- **Con licencia:** todo abierto durante los días contratados (30 por defecto). Cuentan desde el día en que se crea el código.
+- **Caducada:** se cierran todos los cursos hasta poner un código nuevo. El progreso no se borra.
+
+Cada código vale para un solo móvil. Si se renueva antes de que acabe, los días se suman.
+
+### Crear un código
+
+1. La familia abre la app, entra en **Usuarios > Licencia** y envía el código de su móvil (por ejemplo, `K7QM-2RTX`).
+2. En GitHub: **Actions > Crear licencia > Run workflow**. Escribe el código del móvil y los días.
+3. Abre la ejecución: el código está en el resumen. Cópialo y envíalo.
+
+No escribas nombres de personas: el repositorio es público. Que el código se vea no importa, porque solo funciona en ese móvil.
+
+### Anular un código
+
+Añade su número (sale al crearlo) en una línea de `licencias/anuladas.md`. La app lo aplica cuando tiene conexión.
+
+### Cómo funciona
+
+El código va firmado con una clave que se calcula, dentro de GitHub Actions, a partir de la clave de firma de la app. La app solo lleva la parte pública y comprueba el código sin conexión. **Si se pierde o se cambia la clave de firma, los códigos antiguos dejan de valer.** Si se restablece el móvil de fábrica, su código cambia y hay que crear otra licencia.
