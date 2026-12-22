@@ -18,6 +18,7 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Tarjeta de racha y diplomas** para compartir por WhatsApp o guardar.
 
 - **Repaso espaciado** de matemáticas, inglés y ajedrez: lo fallado vuelve a 1, 3, 7 y 16 días.
+- **Corregir los fallos**: al acabar la lección se repiten los ejercicios fallados, en rondas, hasta que todos salen bien.
 - **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
 - **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 
