@@ -1,4 +1,4 @@
-# Versiones de Toca y aprende
+# Versiones de Lolalá
 
 | Serie | Versión | Código | Fecha | SHA-256 (inicio) |
 |---|---|---|---|---|

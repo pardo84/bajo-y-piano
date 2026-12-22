@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     private android.speech.SpeechRecognizer sr;
     private String srBias = "", srParcial = "";
     private boolean srLargo, srSonido, srFin;
-    private static final int REQ_VOZ = 77;
+    private static final int REQ_VOZ = 77, REQ_AVISO = 78;
     private String srLang = "en-GB";
 
     @Override
@@ -175,14 +175,26 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void widgetData(String json) {
                 getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("data", json).apply();
                 RachaWidget.actualizarTodos(MainActivity.this);
+                RachaAviso.limpiar(MainActivity.this); RachaAviso.programar(MainActivity.this);
             }
-            @JavascriptInterface public void widgetAvatar(String id, String b64) {
-                try {
-                    byte[] png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
-                    java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "av_" + id.replaceAll("[^A-Za-z0-9_-]", "") + ".png"));
-                    o.write(png); o.close();
-                    RachaWidget.actualizarTodos(MainActivity.this);
-                } catch (Exception e) { }
+            // ----- Avisos de racha -----
+            @JavascriptInterface public String notifState() {
+                android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+                android.app.NotificationChannel c = nm.getNotificationChannel(RachaAviso.CANAL);
+                if (nm.areNotificationsEnabled()) return c != null && c.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE ? "off" : "on";
+                return Build.VERSION.SDK_INT >= 33 && getSharedPreferences("avisos", 0).getInt("pedido", 0) < 2 ? "ask" : "off";
+            }
+            @JavascriptInterface public void notifAsk() {
+                runOnUiThread(() -> {
+                    if ("ask".equals(notifState())) {
+                        android.content.SharedPreferences sp = getSharedPreferences("avisos", 0); sp.edit().putInt("pedido", sp.getInt("pedido", 0) + 1).apply();
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_AVISO);
+                    } else startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                });
+            }
+            @JavascriptInterface public void notifTest(String id) {
+                org.json.JSONArray ps = RachaAviso.datos(MainActivity.this).optJSONArray("profiles"); if (ps == null) return;
+                for (int i = 0; i < ps.length(); i++) { org.json.JSONObject p = ps.optJSONObject(i); if (p != null && p.optString("id").equals(id)) RachaAviso.mostrar(MainActivity.this, p, p.optInt("streak"), false); }
             }
             @JavascriptInterface public boolean pinWidget(String id) {
                 android.appwidget.AppWidgetManager m = getSystemService(android.appwidget.AppWidgetManager.class);
@@ -222,7 +234,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { return ""; }
             }
             @JavascriptInterface public void copyText(String t) {
-                runOnUiThread(() -> { android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (c != null) c.setPrimaryClip(android.content.ClipData.newPlainText("Toca y aprende", t)); });
+                runOnUiThread(() -> { android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (c != null) c.setPrimaryClip(android.content.ClipData.newPlainText("Lolalá", t)); });
             }
             @JavascriptInterface public void shareMsg(String t) {
                 Intent it = new Intent(Intent.ACTION_SEND); it.setType("text/plain"); it.putExtra(Intent.EXTRA_TEXT, t);
@@ -420,6 +432,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_AVISO) { web.evaluateJavascript("window.__notif && window.__notif(" + (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) + ")", null); return; }
         if (code == REQ_MIC && pendiente == null) { web.evaluateJavascript("window.__micPerm && window.__micPerm(" + (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) + ")", null); return; }
         if (code != REQ_MIC || pendiente == null) return;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED)
@@ -485,7 +498,7 @@ public class MainActivity extends Activity {
             java.io.File d = ShareProvider.dir(this);
             java.io.File[] viejos = d.listFiles();
             if (viejos != null) for (java.io.File v : viejos) v.delete();
-            String name = "toca-y-aprende-" + System.currentTimeMillis() + ".png";
+            String name = "lolala-" + System.currentTimeMillis() + ".png";
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(d, name))) { out.write(png); }
             Uri uri = Uri.parse("content://" + ShareProvider.AUTH + "/" + name);
             Intent it = new Intent(Intent.ACTION_SEND);

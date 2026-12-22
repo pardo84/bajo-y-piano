@@ -7,20 +7,17 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.widget.RemoteViews;
-import java.io.File;
 import java.time.LocalDate;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-// Widget de la pantalla de inicio: racha, los 7 últimos días, cursos y el personaje del usuario.
+// Widget de la pantalla de inicio: racha, los 5 últimos días, el curso y Lola, que cambia de gesto según vaya la racha.
 // La app le pasa los datos (AndroidApp.widgetData); el widget recalcula los días cada media hora.
 public class RachaWidget extends AppWidgetProvider {
     static final String PREFS = "widget";
-    private static final int[] L = { R.id.l0, R.id.l1, R.id.l2, R.id.l3, R.id.l4, R.id.l5, R.id.l6 };
-    private static final int[] C = { R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6 };
+    private static final int[] L = { R.id.l0, R.id.l1, R.id.l2, R.id.l3, R.id.l4 };
+    private static final int[] C = { R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4 };
     private static final String[] ES = { "L", "M", "X", "J", "V", "S", "D" };
     private static final String[] CA = { "Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg" };
 
@@ -60,32 +57,26 @@ public class RachaWidget extends AppWidgetProvider {
             if (p == null && ps != null && ps.length() > 0) p = ps.getJSONObject(0);
             if (p != null) {
                 boolean ca = "ca".equals(p.optString("lang"));
-                JSONArray met = p.optJSONArray("met");
-                java.util.HashSet<String> hechos = new java.util.HashSet<>();
-                if (met != null) for (int i = 0; i < met.length(); i++) hechos.add(met.optString(i));
+                java.util.Set<String> hechos = RachaAviso.hechos(p);
                 LocalDate hoy = LocalDate.now();
-                for (int i = 0; i < 7; i++) {
-                    LocalDate d = hoy.minusDays(6 - i);
+                for (int i = 0; i < 5; i++) {
+                    LocalDate d = hoy.minusDays(4 - i);
                     int dw = d.getDayOfWeek().getValue() - 1;
                     v.setTextViewText(L[i], (ca ? CA : ES)[dw]);
                     boolean ok = hechos.contains(d.toString());
-                    v.setInt(C[i], "setBackgroundResource", ok ? R.drawable.w_done : i == 6 ? R.drawable.w_today : R.drawable.w_miss);
+                    v.setInt(C[i], "setBackgroundResource", ok ? R.drawable.w_done : i == 4 ? R.drawable.w_today : R.drawable.w_miss);
                     v.setTextViewText(C[i], ok ? "✓" : "");
                 }
-                boolean hecho = hechos.contains(hoy.toString()), ayer = hechos.contains(hoy.minusDays(1).toString());
-                int racha = p.optInt("streak");
-                String nombre = p.optString("name");
-                v.setTextViewText(R.id.w_racha, "🔥 " + racha + (ca ? (racha == 1 ? " dia" : " dies") : (racha == 1 ? " día" : " días")));
-                String msg = hecho ? (ca ? "Avui ja has practicat, " : "¡Hoy ya has practicado, ") + nombre + "!"
-                    : ayer || racha == 0 ? (ca ? "Practica avui per mantenir la ratxa!" : "¡Practica hoy para seguir la racha!")
-                    : (ca ? "T'enyorem, " + nombre + "! Torna avui" : "¡Te echamos de menos, " + nombre + "!");
-                v.setTextViewText(R.id.w_msg, msg);
-                v.setTextViewText(R.id.w_cursos, p.optString("courses"));
-                File f = new File(ctx.getFilesDir(), "av_" + p.optString("id") + ".png");
-                if (f.exists()) {
-                    Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
-                    if (b != null) v.setImageViewBitmap(R.id.w_av, b);
-                }
+                boolean hecho = hechos.contains(hoy.toString());
+                int viva = Racha.viva(p.optInt("streak"), hechos, hoy, p.optInt("frz")), hora = java.time.LocalTime.now().getHour();
+                boolean perdida = p.optInt("streak") > 0 && viva == 0;
+                String g = Racha.gesto(hecho, viva, perdida, hora);
+                v.setTextViewText(R.id.w_racha, "🔥 " + viva + (ca ? (viva == 1 ? " dia" : " dies") : (viva == 1 ? " día" : " días")));
+                v.setTextViewText(R.id.w_msg, Racha.mensaje(ca, g, hecho, viva, perdida));
+                v.setTextViewText(R.id.w_cursos, p.optString("name") + " · " + p.optString("course", p.optString("courses")));
+                v.setImageViewResource(R.id.w_av, g.equals("bien") ? R.drawable.lola_bien : g.equals("triste") ? R.drawable.lola_triste : g.equals("enfado") ? R.drawable.lola_enfado
+                    : g.equals("dormida") ? R.drawable.lola_dormida : g.equals("hola") ? R.drawable.lola_hola : R.drawable.lola_calma);
+                v.setInt(R.id.w_root, "setBackgroundResource", hecho ? R.drawable.w_bg_bien : perdida ? R.drawable.w_bg_perdida : g.equals("enfado") ? R.drawable.w_bg_enfado : g.equals("triste") ? R.drawable.w_bg_triste : R.drawable.w_bg);
                 perfil = p.optString("id");
             }
         } catch (Exception e) { }

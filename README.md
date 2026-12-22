@@ -1,4 +1,6 @@
-# Toca y aprende
+# Lolalá
+
+Antes se llamaba «Toca y aprende».
 
 App familiar para aprender bajo, guitarra, ukelele, piano, ajedrez, matemáticas, inglés, lectura en castellano y catalán, y el examen ACTIC: lecciones de teoría, afinador,
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
@@ -54,7 +56,7 @@ pueda consultar las versiones sin contraseña.
 
 Descarga la APK de la última versión en *Releases* y ábrela en el móvil (Android 8 o superior).
 Android pedirá permitir instalar aplicaciones de esa fuente. Después, las actualizaciones llegan
-desde la propia app. La primera actualización pedirá también permitir que *Toca y aprende*
+desde la propia app. La primera actualización pedirá también permitir que *Lolalá*
 instale aplicaciones.
 
 ## Compilar en tu ordenador
@@ -107,3 +109,10 @@ Añade su número (sale al crearlo) en una línea de `licencias/anuladas.md`. La
 ### Cómo funciona
 
 El código va firmado con una clave que se calcula, dentro de GitHub Actions, a partir de la clave de firma de la app. La app solo lleva la parte pública y comprueba el código sin conexión. **Si se pierde o se cambia la clave de firma, los códigos antiguos dejan de valer.** Si se restablece el móvil de fábrica, su código cambia y hay que crear otra licencia.
+
+## Avisos de racha y widget
+
+- Si alguien tiene racha y aún no ha practicado, el móvil avisa a la hora que elija en **Racha** (19:00 de serie). Los adultos reciben otro aviso dos horas después; los niños, solo uno.
+- No avisa si no hay racha, si ya se ha practicado, si se ha acabado su horario o si la app está cerrada por licencia.
+- Todo se calcula en el propio móvil. No se envía nada a ningún servidor.
+- Lola se dibuja en `index.html` (`lolaSVG`). Las imágenes del widget (`android/res/drawable-nodpi/lola_*.png`) salen de ese mismo dibujo.
