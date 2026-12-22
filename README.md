@@ -1,6 +1,6 @@
 # Toca y aprende
 
-App familiar para aprender bajo, guitarra, ukelele, piano, ajedrez, matemáticas e inglés: lecciones de teoría, afinador,
+App familiar para aprender bajo, guitarra, ukelele, piano, ajedrez, matemáticas, inglés, lectura en castellano y catalán, y el examen ACTIC: lecciones de teoría, afinador,
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
 (bien), amarillo (a destiempo) o rojo (equivocada), escuchando el instrumento por el micrófono.
 
@@ -19,6 +19,8 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 
 - **Repaso espaciado** de matemáticas, inglés y ajedrez: lo fallado vuelve a 1, 3, 7 y 16 días.
 - **Corregir los fallos**: al acabar la lección se repiten los ejercicios fallados, en rondas, hasta que todos salen bien.
+- **Aprender a leer**, en castellano y en catalán: 8 niveles, de las vocales a los cuentos. Escucha con el micrófono, marca las palabras falladas y explica trucos.
+- **ACTIC de nivel medio**, en catalán: 19 temas, 247 preguntas propias y simulacros de 60 preguntas en 100 minutos. No es un curso oficial.
 - **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
 - **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 

@@ -273,6 +273,9 @@ public class MainActivity extends Activity {
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, srLang);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+        // Quien está aprendiendo a leer hace pausas: se le espera un poco más antes de cortar
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+        i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
         sr.startListening(i);
     }
 
