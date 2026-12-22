@@ -1,6 +1,6 @@
 # Toca y aprende
 
-App familiar para aprender bajo, guitarra, ukelele, piano y ajedrez: lecciones de teoría, afinador,
+App familiar para aprender bajo, guitarra, ukelele, piano, ajedrez, matemáticas e inglés: lecciones de teoría, afinador,
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
 (bien), amarillo (a destiempo) o rojo (equivocada), escuchando el instrumento por el micrófono.
 
@@ -16,6 +16,10 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Personaje animado** de cada usuario (respira, parpadea, salta y saluda) con peinados, colores y
   complementos que se compran con monedas o se ganan con insignias.
 - **Tarjeta de racha y diplomas** para compartir por WhatsApp o guardar.
+
+- **Repaso espaciado** de matemáticas, inglés y ajedrez: lo fallado vuelve a 1, 3, 7 y 16 días.
+- **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
+- **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 
 ## Cómo sale una versión nueva
 

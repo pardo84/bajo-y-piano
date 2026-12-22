@@ -10,7 +10,7 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-// Entrega a otras apps (WhatsApp, Fotos…) las imágenes que la app comparte. Solo sirve
+// Entrega a otras apps (WhatsApp, Fotos…) las imágenes y las copias que la app comparte. Solo sirve
 // archivos de la carpeta privada «compartir» y solo a la app que recibe el permiso.
 public class ShareProvider extends ContentProvider {
     static final String AUTH = "app.bajoypiano.compartir";
@@ -26,7 +26,7 @@ public class ShareProvider extends ContentProvider {
     }
 
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri uri) { return "image/png"; }
+    @Override public String getType(Uri uri) { return String.valueOf(uri.getLastPathSegment()).endsWith(".json") ? "application/json" : "image/png"; }
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {

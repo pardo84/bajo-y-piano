@@ -111,7 +111,8 @@ public class MainActivity extends Activity {
                 });
             }
 
-            // Selector de archivos para «Elegir audio»
+            // Selector de archivos: audio para «Elegir audio» y cualquier archivo para «Cargar copia»
+            // (muchos móviles no reconocen el tipo de los .json; la página comprueba el contenido)
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (archivos != null) archivos.onReceiveValue(null);
@@ -119,8 +120,10 @@ public class MainActivity extends Activity {
                 try {
                     Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("audio/*");
-                    startActivityForResult(Intent.createChooser(i, "Elige la canción"), REQ_FILE);
+                    String acepta = params != null && params.getAcceptTypes() != null ? String.join(",", params.getAcceptTypes()) : "";
+                    boolean copia = acepta.contains("json");
+                    i.setType(copia ? "*/*" : "audio/*");
+                    startActivityForResult(Intent.createChooser(i, copia ? "Elige la copia" : "Elige la canción"), REQ_FILE);
                 } catch (Exception e) {
                     archivos = null;
                     return false;
@@ -136,26 +139,30 @@ public class MainActivity extends Activity {
             int r = tts.setLanguage(new Locale("es", "ES"));
             if (r < 0) r = tts.setLanguage(new Locale("es"));
             ttsOk = r >= 0;
+            // Avisa a la página cuando termina cada frase, para que las voces no se pisen
+            tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                @Override public void onStart(String id) { }
+                @Override public void onDone(String id) { finVoz(id); }
+                @Override public void onError(String id) { finVoz(id); }
+            });
         });
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void update(String url) { runOnUiThread(() -> updater.start(url)); }
             @JavascriptInterface public void shareImage(String b64, String text) { compartir(b64, text); }
+            // Copia de seguridad: abre el menú de Android para guardarla o enviarla
+            @JavascriptInterface public void shareText(String name, String content) { compartirCopia(name, content); }
             @JavascriptInterface public boolean speak(String text) {
                 if (!ttsOk) return false;
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "profe");
                 return true;
             }
+            // Como speakAs, pero con un número de frase: al acabar se llama a window.__ttsEnd(número)
+            @JavascriptInterface public boolean speakId(String text, String lang, float pitch, float rate, String id) {
+                return hablar(text, lang, pitch, rate, id);
+            }
             // Habla en castellano o catalán, con tono y velocidad (voces divertidas para los peques)
             @JavascriptInterface public boolean speakAs(String text, String lang, float pitch, float rate) {
-                if (!ttsOk) return false;
-                Locale loc = "ca".equals(lang) ? new Locale("ca", "ES") : "en".equals(lang) ? Locale.UK : new Locale("es", "ES");
-                if (tts.isLanguageAvailable(loc) < 0 && "en".equals(lang)) loc = Locale.US;
-                if (tts.isLanguageAvailable(loc) < 0) loc = new Locale("es", "ES");
-                tts.setLanguage(loc);
-                tts.setPitch(Math.max(.3f, Math.min(2.2f, pitch)));
-                tts.setSpeechRate(Math.max(.5f, Math.min(1.8f, rate)));
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "profe");
-                return true;
+                return hablar(text, lang, pitch, rate, "profe");
             }
             @JavascriptInterface public boolean hasLang(String lang) {
                 return ttsOk && tts.isLanguageAvailable(new Locale(lang, "ES")) >= 0;
@@ -206,6 +213,21 @@ public class MainActivity extends Activity {
 
         if (saved != null) web.restoreState(saved);
         else web.loadUrl("https://" + HOST + "/index.html" + perfilQuery(getIntent()));
+    }
+
+    private boolean hablar(String text, String lang, float pitch, float rate, String id) {
+        if (!ttsOk) return false;
+        Locale loc = "ca".equals(lang) ? new Locale("ca", "ES") : "en".equals(lang) ? Locale.UK : new Locale("es", "ES");
+        if (tts.isLanguageAvailable(loc) < 0 && "en".equals(lang)) loc = Locale.US;
+        if (tts.isLanguageAvailable(loc) < 0) loc = new Locale("es", "ES");
+        tts.setLanguage(loc);
+        tts.setPitch(Math.max(.3f, Math.min(2.2f, pitch)));
+        tts.setSpeechRate(Math.max(.5f, Math.min(1.8f, rate)));
+        return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
+    }
+
+    private void finVoz(String id) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__ttsEnd && window.__ttsEnd(" + org.json.JSONObject.quote(id) + ")", null); });
     }
 
     // Al tocar el widget se abre la app con el usuario de ese widget
@@ -293,6 +315,27 @@ public class MainActivity extends Activity {
         web.evaluateJavascript(
             "(function(){var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()",
             r -> { if (!"1".equals(r)) finish(); });
+    }
+
+    // Guarda la copia de seguridad en un archivo temporal y abre el menú de compartir
+    private void compartirCopia(String nombre, String contenido) {
+        try {
+            java.io.File d = ShareProvider.dir(this);
+            java.io.File[] viejos = d.listFiles();
+            if (viejos != null) for (java.io.File v : viejos) v.delete();
+            String name = nombre.replaceAll("[^A-Za-z0-9._-]", "");
+            if (!name.endsWith(".json")) name += ".json";
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(d, name))) { out.write(contenido.getBytes("UTF-8")); }
+            Uri uri = Uri.parse("content://" + ShareProvider.AUTH + "/" + name);
+            Intent it = new Intent(Intent.ACTION_SEND);
+            it.setType("application/json");
+            it.putExtra(Intent.EXTRA_STREAM, uri);
+            it.setClipData(android.content.ClipData.newRawUri("", uri));
+            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(() -> startActivity(Intent.createChooser(it, "Guardar la copia")));
+        } catch (Exception e) {
+            runOnUiThread(() -> android.widget.Toast.makeText(this, "No se ha podido preparar la copia", android.widget.Toast.LENGTH_SHORT).show());
+        }
     }
 
     // Guarda la imagen (racha o diploma) y abre el menú de compartir de Android
