@@ -37,6 +37,9 @@ public class MainActivity extends Activity {
     private volatile boolean ttsOk;
     // Reconocimiento de voz (ejercicios de hablar en inglés)
     private android.speech.SpeechRecognizer sr;
+    private String srBias = "", srParcial = "";
+    private boolean srLargo, srSonido, srFin;
+    private static final int REQ_VOZ = 77;
     private String srLang = "en-GB";
 
     @Override
@@ -188,13 +191,21 @@ public class MainActivity extends Activity {
             }
             // Escucha una frase y devuelve a la página lo que ha entendido: window.__sr({ok, alts|err})
             @JavascriptInterface public String listenEn(String lang) {
-                if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return "none";
-                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC));
-                    return "noperm";
+                return listenFor(lang, "", true, 0);
+            }
+            // bias: palabra esperada (ayuda con palabras sueltas); largo: espera más en las pausas
+            // modo: 0 servicio de voz del móvil, 1 el de Google, 2 la ventana de voz de Google
+            @JavascriptInterface public String listenFor(String lang, String bias, boolean largo, int modo) {
+                if (modo < 2) {
+                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return "none";
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC));
+                        return "noperm";
+                    }
                 }
                 srLang = lang == null || lang.isEmpty() ? "en-GB" : lang;
-                runOnUiThread(() -> escuchar());
+                srBias = bias == null ? "" : bias; srLargo = largo;
+                runOnUiThread(() -> { if (modo == 2) escucharVentana(); else escuchar(modo == 1); });
                 return "ok";
             }
             @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
@@ -248,35 +259,75 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.__sr && window.__sr(" + org.json.JSONObject.quote(json) + ")", null);
     }
 
-    private void escuchar() {
-        if (sr == null) {
-            sr = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
-            sr.setRecognitionListener(new android.speech.RecognitionListener() {
-                @Override public void onResults(Bundle b) {
-                    java.util.ArrayList<String> l = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                    org.json.JSONArray a = new org.json.JSONArray();
-                    if (l != null) for (String x : l) a.put(x);
-                    srEnviar("{\"ok\":true,\"alts\":" + a.toString() + "}");
-                }
-                @Override public void onError(int e) { srEnviar("{\"ok\":false,\"err\":" + e + "}"); }
-                @Override public void onReadyForSpeech(Bundle b) { srEnviar("{\"ready\":true}"); }
-                @Override public void onBeginningOfSpeech() { }
-                @Override public void onRmsChanged(float v) { }
-                @Override public void onBufferReceived(byte[] b) { }
-                @Override public void onEndOfSpeech() { }
-                @Override public void onPartialResults(Bundle b) { }
-                @Override public void onEvent(int t, Bundle b) { }
-            });
-        }
+    private Intent pedirVoz() {
         Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, srLang);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
         i.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5);
-        // Quien está aprendiendo a leer hace pausas: se le espera un poco más antes de cortar
-        i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-        i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
-        sr.startListening(i);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !srBias.isEmpty())
+            i.putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_BIASING_STRINGS, new java.util.ArrayList<>(java.util.Collections.singletonList(srBias)));
+        return i;
+    }
+
+    private void srResultado(java.util.List<String> l) {
+        org.json.JSONArray a = new org.json.JSONArray();
+        if (l != null) for (String x : l) a.put(x);
+        srEnviar("{\"ok\":true,\"alts\":" + a.toString() + "}");
+    }
+
+    private static String primero(Bundle b) {
+        java.util.ArrayList<String> l = b == null ? null : b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+        return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0).trim();
+    }
+
+    private void escuchar(boolean google) {
+        // Uno nuevo cada vez: reutilizarlo deja algunos móviles «ocupados»
+        if (sr != null) { try { sr.destroy(); } catch (Exception e) { } sr = null; }
+        srParcial = ""; srSonido = false; srFin = false;
+        android.content.ComponentName g = null;
+        if (google) for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentServices(new Intent("android.speech.RecognitionService"), 0))
+            if (r.serviceInfo != null && r.serviceInfo.packageName.startsWith("com.google.android")) { g = new android.content.ComponentName(r.serviceInfo.packageName, r.serviceInfo.name); break; }
+        try {
+            final android.speech.SpeechRecognizer yo = g == null ? android.speech.SpeechRecognizer.createSpeechRecognizer(this) : android.speech.SpeechRecognizer.createSpeechRecognizer(this, g);
+            sr = yo;
+            yo.setRecognitionListener(new android.speech.RecognitionListener() {
+                @Override public void onResults(Bundle b) {
+                    if (srFin || sr != yo) return; srFin = true;
+                    java.util.ArrayList<String> l = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (primero(b).isEmpty() && !srParcial.isEmpty()) l = new java.util.ArrayList<>(java.util.Collections.singletonList(srParcial));
+                    srResultado(l);
+                }
+                @Override public void onError(int e) {
+                    if (srFin || sr != yo) return; srFin = true;
+                    // A veces acaba en error aunque ya había entendido algo
+                    if (!srParcial.isEmpty()) { srResultado(java.util.Collections.singletonList(srParcial)); return; }
+                    srEnviar("{\"ok\":false,\"err\":" + e + ",\"snd\":" + srSonido + "}");
+                }
+                @Override public void onReadyForSpeech(Bundle b) { if (sr == yo) srEnviar("{\"ready\":true}"); }
+                @Override public void onBeginningOfSpeech() { srSonido = true; }
+                @Override public void onRmsChanged(float v) { if (v > 6f) srSonido = true; }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onPartialResults(Bundle b) { String t = primero(b); if (!t.isEmpty()) srParcial = t; }
+                @Override public void onEvent(int t, Bundle b) { }
+            });
+            Intent i = pedirVoz();
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            // Quien está aprendiendo a leer hace pausas en las frases: se le espera un poco más antes de cortar
+            if (srLargo) {
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L);
+            }
+            yo.startListening(i);
+        } catch (Exception e) { srEnviar("{\"ok\":false,\"err\":5}"); }
+    }
+
+    // Último recurso: la ventana de voz del sistema
+    private void escucharVentana() {
+        try { startActivityForResult(pedirVoz(), REQ_VOZ); srEnviar("{\"ready\":true}"); }
+        catch (Exception e) { srEnviar("{\"ok\":false,\"err\":\"none\"}"); }
     }
 
     @Override
@@ -299,6 +350,11 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int code, int result, Intent data) {
+        if (code == REQ_VOZ) {
+            java.util.ArrayList<String> l = result == RESULT_OK && data != null ? data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS) : null;
+            if (l == null) srEnviar("{\"ok\":false,\"err\":\"cancel\"}"); else srResultado(l);
+            return;
+        }
         super.onActivityResult(code, result, data);
         if (code != REQ_FILE || archivos == null) return;
         archivos.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));

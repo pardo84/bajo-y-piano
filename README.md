@@ -21,6 +21,8 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Corregir los fallos**: al acabar la lección se repiten los ejercicios fallados, en rondas, hasta que todos salen bien.
 - **Aprender a leer**, en castellano y en catalán: 8 niveles, de las vocales a los cuentos. Escucha con el micrófono, marca las palabras falladas y explica trucos.
 - **ACTIC de nivel medio**, en catalán: 19 temas, 247 preguntas propias y simulacros de 60 preguntas en 100 minutos. No es un curso oficial.
+- **Bienvenida** la primera vez: idioma, usuario, cursos, personaje, puntos y ajustes. Se puede volver a ver desde «Usuarios».
+- **Control de tiempo** por usuario: límite diario, horario, tiempo extra y PIN de mayores.
 - **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
 - **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 
