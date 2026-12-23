@@ -33,7 +33,7 @@ jobs:
         run: node tests/chess.test.js
 
       - name: Probar las licencias
-        run: node tests/licencia.test.mjs && node tests/racha.test.mjs
+        run: node tests/licencia.test.mjs && node tests/racha.test.mjs && node tests/bajo.test.mjs
 
       - name: Herramientas de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
