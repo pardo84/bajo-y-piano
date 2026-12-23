@@ -184,6 +184,8 @@ public class MainActivity extends Activity {
             }
             // La entrada animada tiñe también las barras del móvil
             @JavascriptInterface public void barColor(String c) { runOnUiThread(() -> pintarFondo(c)); }
+            // La vista de la bola se toca en horizontal; al salir, el móvil vuelve a girar como quiera
+            @JavascriptInterface public void orient(String o) { runOnUiThread(() -> setRequestedOrientation("land".equals(o) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)); }
             // ----- Avisos de racha -----
             @JavascriptInterface public String notifState() {
                 android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);

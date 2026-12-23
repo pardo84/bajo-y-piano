@@ -6,7 +6,7 @@
 <title>Lolalá</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg1LjMgODUuMyAzNDEuNCAzNDEuNCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjIj48cmVjdCB4PSI4NS4zIiB5PSI4NS4zIiB3aWR0aD0iMzQxLjQiIGhlaWdodD0iMzQxLjQiIHJ4PSI4MiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMzZmQxYzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMC43MiAzMS42MCkgc2NhbGUoMC44OCkiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTI2IiBmaWxsPSIjZmJmNWVlIi8+PGNpcmNsZSBjeD0iMzMyIiBjeT0iMTQwIiByPSI1MCIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjEwMjQiIHN0cm9rZS13aWR0aD0iMTgiLz48cGF0aCBmaWxsPSIjMWIxMDI0IiBkPSJNMTI2LjggMzA2QTEzMCAxMzAgMCAxIDEgMzg1LjIgMzA2QzM3MiAyNjIgMzUwIDIzMiAzMTggMjA2QzI4MiAyNTAgMjE0IDI4NCAxMjYgMzA2WiIvPjxwYXRoIGQ9Ik0yMTAgMzAwSDMwMCIgc3Ryb2tlPSIjMWIxMDI0IiBzdHJva2Utd2lkdGg9IjIwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIyMDIiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PGNpcmNsZSBjeD0iMzE4IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjMxOCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PHBhdGggZD0iTTIyOCAzNzBoNTZhMjggMjcgMCAwIDEtNTYgMFoiIGZpbGw9IiMxYjEwMjQiIHN0cm9rZT0iIzFiMTAyNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4=">
 <meta name="claude:search" content="Lolalá: app familiar para aprender bajo, guitarra, ukelele, piano y ajedrez desde cero. Varios usuarios, cada uno con sus cursos. En música, la partitura avanza y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o mal, con el instrumento real por micrófono; incluye afinador y ensayo con canciones. En ajedrez, lecciones con el movimiento de cada pieza y problemas de jaque y mate en uno.">
-<meta name="app-version" content="1.0.36" data-serial="BP-261223-0036" data-code="36" data-repo="">
+<meta name="app-version" content="1.0.38" data-serial="BP-261223-0038" data-code="38" data-repo="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
@@ -370,6 +370,31 @@ details.lvl .list{margin-top:6px}
 .vsk{position:absolute;right:12px;top:12px;min-height:40px;background:#1b102466;color:#fff;border:0;border-radius:99px;padding:6px 16px;font-size:15px}
 .vid.fin{animation:vout .3s forwards;pointer-events:none}@keyframes vout{from{opacity:1}to{opacity:0}}
 body.viendo{overflow:hidden}
+/* Vista bola */
+.bola{position:fixed;inset:0;z-index:8000;background:#170a33;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.bola.rot{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+.bocv{position:absolute;inset:0;width:100%;height:100%;display:block}.boex{position:absolute;left:14px;top:12px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#ffffff24;color:#fff;display:flex;align-items:center;justify-content:center}
+.bola .chip{top:10px;z-index:2}.bola .count{color:#fff;font-size:110px;text-shadow:0 6px 0 #1b1024;padding-bottom:30%}body.enbola{overflow:hidden}
+/* Afinador */
+.tuner{display:flex;flex-direction:column;gap:8px}.tuner .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.tpan{display:flex;flex-direction:column;gap:8px}.tcard{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;align-items:center;padding:10px 14px}
+.tlo{width:92px;height:92px}.tlo .lola{clip-path:inset(-60px -40px 0 -40px)}.tinf{min-width:0}.tinf .big{font-size:40px;line-height:1.05}#tMsg{font-weight:700;font-size:17px;line-height:1.2;min-height:1.2em}#tMsg.g{color:var(--tl)}#tMsg.b{color:#ff9b7a}#tHz{min-height:1.3em;margin-top:2px}
+#tDial{grid-column:1/-1;width:100%;max-width:520px;margin:0 auto;display:block}#tDial text{fill:#cbb9d9;font-weight:600}.tz{fill:#3fd1c033;stroke:#3fd1c0;stroke-width:2}#tDial.good .tz{fill:#3fd1c0}
+#tNe{transform:translateX(180px);transition:transform .09s linear;fill:#6b5a7a;opacity:.5}#tNe.on{fill:#ff6a3d;opacity:1}#tNe.good{fill:#1b1024}#tNe.good path{fill:#3fd1c0}
+.tbtn{gap:8px}.tbtn button{min-height:44px;padding:6px 14px;font-size:15px;flex:1 1 auto}#tAu[aria-pressed=true]{background:#3fd1c026;color:var(--tl);box-shadow:inset 0 0 0 2px var(--tl)}
+.tsay{background:var(--paper);color:var(--dk);border-radius:16px;padding:10px 12px;position:relative}.tsay::before{content:'';position:absolute;left:44px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}.tsay p{margin:0 0 8px;font-weight:600;font-size:16px;line-height:1.3;min-height:3.9em}.tsay .row{gap:6px}.tsay button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;background:var(--dk);color:var(--paper)}
+#tLg{flex-basis:100%}[hidden].tbtn,[hidden].tsay{display:none}
+.thead{display:block;width:100%;height:clamp(270px,calc(100dvh - 420px),560px);touch-action:manipulation}
+.tk{cursor:pointer;outline:none}.tke{fill:#3a2a4a;stroke:#fff8ee;stroke-width:3;transition:fill .2s}.tkt{font-size:20px;font-weight:800;fill:#fff8ee;pointer-events:none}.tkn{font-size:12px;font-weight:600;fill:#cbb9d9;pointer-events:none}.tkok,.tkf{opacity:0;transition:opacity .15s}
+.tk:focus-visible .tke{stroke:#ffb020;stroke-width:5}.tk.ok .tke{fill:#1f8f84;stroke:#3fd1c0}.tk.ok .tkok{opacity:1}.tk.ok .tkn{fill:#d8fff9}
+.tk.sel .tke{fill:#ffd23a;stroke:#fff8ee}.tk.sel .tkt,.tk.sel .tkn{fill:#1b1024}.tk.sel.ok .tke{fill:#3fd1c0}
+.tkk{transform-box:fill-box;transform-origin:50% 50%}.tk.up .tkk,.tk.dn .tkk{animation:tkgira .9s ease-in-out infinite}@keyframes tkgira{50%{transform:scaleY(.7)}}
+.tk.up .tkf,.tk.dn .tkf{opacity:1}.tkf path{transform-box:fill-box;transform-origin:50% 50%}.tk.up .tkf path{animation:tksube .7s ease-out infinite}.tk.dn .tkf path{animation:tkbaja .7s ease-out infinite}
+@keyframes tksube{0%{transform:translateY(7px);opacity:.2}60%{opacity:1}100%{transform:translateY(-7px);opacity:.2}}@keyframes tkbaja{0%{transform:scaleY(-1) translateY(7px);opacity:.2}60%{opacity:1}100%{transform:scaleY(-1) translateY(-7px);opacity:.2}}
+.ts path{fill:none;stroke-linejoin:round}.tsl{stroke:#d9d5e4}.tsg{stroke:transparent;stroke-linecap:round}.ts.ok .tsl{stroke:#6fe6d8}.ts.sel .tsl{stroke:#ffe27a}.ts.sel .tsg{stroke:#ffd23a55}.ts.sel.ok .tsl{stroke:#3fd1c0}.ts.sel.ok .tsg{stroke:#3fd1c066}.tpo{fill:#5b5568}
+.ts.vib .tsl{animation:tvib .05s linear infinite alternate}@keyframes tvib{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+@media(max-width:340px){.tcard{grid-template-columns:70px 1fr}.tlo{width:70px;height:70px}.tinf .big{font-size:32px}.tbtn button{padding:4px 10px;font-size:14px}}
+@media(orientation:landscape) and (max-height:620px),(min-width:820px){.tuner{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.thead{height:clamp(270px,calc(100dvh - 90px),620px)}}
+@media(prefers-reduced-motion:reduce){.tk *,.ts *{animation:none!important}}
 /* Iconos de los cursos */
 .cico{width:44px;height:44px;display:block;flex:none}
 .cbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:0 -2px}.cbar::-webkit-scrollbar{display:none}
@@ -425,7 +450,7 @@ body.viendo{overflow:hidden}
   .hero>div:first-child svg{max-height:58px;width:auto;max-width:100%;margin:0 auto}.hero .bar{height:6px}.hero .lt{min-height:42px}
   .grid2 .tile{min-height:50px;justify-content:center}.grid2 .tile b,.grid2 .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.grid2 .tile b{font-size:14.5px}
   #ver{font-size:11.5px;text-align:center}
-  .tdial{max-height:150px}.big{font-size:48px}
+  .big{font-size:48px}.tinf .big{font-size:38px}
   .pstack>div:empty{display:none}
   .coach.full .cobub{max-height:none}
   .badges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bdg{padding:6px 2px;border-radius:12px;gap:2px}.bdg .medal{width:40px;height:40px}.bdg b{font-size:11.5px;line-height:1.15;font-weight:700}.bdg small{display:none}
@@ -2661,70 +2686,6 @@ const VIEWS = {
     $('#mTap').onclick = () => { P.mode = 'tap'; save(); openLesson(nextLesson(), 'home'); };
   },
 
-  tuner({ l }) {
-    // Si estás en el piano, el afinador es el del bajo
-    const ti = isFret(P.inst) ? P.inst : 'bajo', TS = strsOf(ti), tk = ti === 'bajo' ? 'tuned' : 'tuned_' + ti;
-    let sel = -1; const ok = new Set(P[tk] || []);
-    app.innerHTML = `<div class="stack">
-      <h1 tabindex="-1">Afinador · ${INSTS[ti].name}</h1>
-      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:6px">
-        <svg viewBox="0 0 300 170" class="tdial" style="width:min(100%,340px)" role="img" aria-label="Aguja del afinador">
-          <path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#3a2a4a" stroke-width="22" stroke-linecap="round"/>
-          <path d="M138 30.6 A120 120 0 0 1 162 30.6" fill="none" stroke="#3fd1c0" stroke-width="22"/>
-          <text x="40" y="168" font-size="13" fill="#cbb9d9">Grave</text><text x="260" y="168" text-anchor="end" font-size="13" fill="#cbb9d9">Agudo</text>
-          <g id="needle" style="transform-origin:150px 150px;transition:transform .08s"><line x1="150" y1="150" x2="150" y2="44" stroke="#cbb9d9" stroke-width="5" stroke-linecap="round"/></g>
-          <circle cx="150" cy="150" r="10" fill="#cbb9d9" id="hub"/>
-        </svg>
-        <div class="big" id="tNote">–</div>
-        <div class="mut" id="tHz">Activa el micrófono y toca una cuerda al aire</div>
-        <div id="tMsg" class="note" style="margin-top:6px">Esperando sonido…</div>
-      </div>
-      <div><div class="mut small" style="margin-bottom:8px">Cuerda (automático si no eliges ninguna)</div>
-        <div class="opts" id="tStr">${TS.map((s, i) => `<button data-i="${i}" aria-pressed="false"><span style="font-size:19px">${s.n}</span><br><small>${s.en} · ${s.num}ª</small></button>`).join('')}</div></div>
-      <div id="mErr"></div>
-      <div class="row"><button class="pri" id="tGo">Activar micrófono</button><button class="sec" id="tRef">Escuchar la nota de referencia</button>${l ? '<button id="tDone">Terminar</button>' : ''}</div>
-      <p class="mut small">Gira la clavija poco a poco. Si la aguja se va a la izquierda, la cuerda está grave: ténsala. Si va a la derecha, aflójala.</p>
-    </div>`;
-    const $ = s => app.querySelector(s);
-    const paint = () => $('#tStr').querySelectorAll('button').forEach((b, i) => {
-      b.style.background = i === sel ? 'var(--paper)' : ok.has(i) ? 'var(--tl)' : '';
-      b.style.color = 'var(--dk)'; b.setAttribute('aria-pressed', i === sel);
-    });
-    paint();
-    $('#tStr').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; sel = sel === i ? -1 : i; paint(); };
-    $('#tRef').onclick = () => tone(TS[sel < 0 ? 0 : sel].m, null, 2, ti, .5);
-    let inTune = 0, cur = -1;
-    const sub = ev => {
-      if (ev.kind !== 'frame') return;
-      if (ev.midi == null || ev.c < .85 || ev.rms < Math.max(ev.thr, .01)) return;
-      let i = sel;
-      if (i < 0) { let bd = 1e9; TS.forEach((s, k) => { let d = ((ev.midi - s.m) % 12 + 12) % 12; if (d > 6) d -= 12; const sc = Math.abs(d) * 100 + Math.abs(ev.midi - s.m) / 100; if (sc < bd) { bd = sc; i = k; } }); }
-      const s = TS[i];
-      // Solo se corrige la octava si la nota es la misma: a una distancia mayor, el sentido del giro cuenta
-      let c = (ev.midi - s.m) * 100; const oc = Math.round(c / 1200);
-      if (oc && Math.abs(c - oc * 1200) <= 150) c -= oc * 1200;
-      const lost = sel < 0 && Math.abs(c) > 250;
-      const deg = Math.max(-60, Math.min(60, c * 1.2));
-      const col = Math.abs(c) <= 5 ? '#3fd1c0' : '#ff6a3d';
-      $('#needle').style.transform = `rotate(${deg}deg)`;
-      $('#needle line').setAttribute('stroke', col); $('#hub').setAttribute('fill', col);
-      $('#tNote').textContent = strName(s, ti);
-      $('#tHz').textContent = `${ev.f.toFixed(1)} Hz · ${c > 0 ? '+' : ''}${c.toFixed(0)} cents`;
-      const msg = $('#tMsg');
-      if (Math.abs(c) <= 5) { msg.textContent = '¡Afinada!'; msg.style.background = 'var(--tl)'; msg.style.color = 'var(--dk)'; }
-      else { msg.textContent = lost ? 'Está muy desafinada: elige abajo qué cuerda es' : c < -300 ? 'Muy grave: tensa poco a poco' : c > 300 ? 'Muy aguda: afloja la clavija' : c < 0 ? 'Grave: tensa la clavija' : 'Aguda: afloja la clavija'; msg.style.background = 'var(--acc)'; msg.style.color = 'var(--dk)'; }
-      if (Math.abs(c) <= 5 && i === cur) { if (++inTune > 30 && !ok.has(i)) { ok.add(i); P[tk] = [...ok]; save(); paint(); if (ok.size === TS.length && l) { const prev = P.done[l.id] || 0; P.done[l.id] = 3; save(); msg.textContent = `¡Las ${TS.length} cuerdas afinadas!`; if (!prev) celebrate(award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }), { stars:3, msg:'¡Instrumento afinado!', buttons:[{ t:'Seguir', pri:1, go(){} }] }); } } }
-      else { inTune = 0; cur = i; }
-    };
-    Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
-    const startMic = async () => {
-      if (await Mic.start()) $('#tGo').hidden = true;
-      else $('#mErr').innerHTML = `<div class="note err">${micMsg()}${l ? ' Si ya lo tienes afinado, pulsa Terminar.' : ''}</div>`;
-    };
-    $('#tGo').onclick = startMic; if (Mic.on) startMic();
-    if (l) $('#tDone').onclick = () => { const prev = P.done[l.id] || 0; P.done[l.id] = prev || 3; save(); if (!prev) award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }); const L = lessonList(); openLesson(L[L.indexOf(l) + 1], 'path'); };
-  },
-
   songs() {
     const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     app.innerHTML = `<div class="stack">
@@ -2944,6 +2905,7 @@ const VIEWS = {
       <div class="seg hideplay" role="group" aria-label="Cómo vas a tocar" style="max-width:420px">
         <button id="mMic" aria-pressed="${mode === 'mic'}">Micrófono</button><button id="mTap" aria-pressed="${mode === 'tap'}">Táctil</button>
       </div>
+      ${isFret(inst) ? `<div class="seg hideplay" role="group" aria-label="Cómo lo ves" style="max-width:420px"><button id="vBo" aria-pressed="${P.vista !== 'part'}">Bola</button><button id="vPa" aria-pressed="${P.vista === 'part'}">Partitura</button></div>` : ''}
       <div class="card row hideplay popts" style="gap:10px 18px;padding:12px 16px">
         ${rehearse ? `<label class="row small" style="gap:6px">Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Repetir en bucle</span><span class="showsm">Bucle</span></label>` : ''}
@@ -2961,7 +2923,7 @@ const VIEWS = {
       </div>
       <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button></div>
       <div class="inpad">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(48, 72)}</div>
-      <p class="mut small hideplay" id="tip">${isFret(inst) ? 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
+      <p class="mut small hideplay" id="tip">${isFret(inst) ? P.vista !== 'part' ? 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).' : 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
     $('h1').textContent = title;
@@ -2979,10 +2941,14 @@ const VIEWS = {
     }
     section();
     let st = null, demo = null, chipT = 0;
+    const bola = isFret(inst) ? bolaView({ inst, notes:() => notes, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:n => { const x = notes.find(y => !y.res && pos(y.m) && pos(y.m).s.num === n && Math.abs((ac.currentTime - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1); tapNote(x ? x.m : strsOf(inst).find(q => q.num === n).m); } }) : null;
+    const conBola = () => bola && P.vista !== 'part', abre = () => { if (conBola()) { bola.enter([chip, countEl]); draw(); } };
+    if (bola) { bolaCaras(); cleanup.push(() => bola.leave(true)); const vis = v => { P.vista = v; save(); $('#vBo').setAttribute('aria-pressed', v !== 'part'); $('#vPa').setAttribute('aria-pressed', v === 'part'); }; $('#vBo').onclick = () => vis('bola'); $('#vPa').onclick = () => vis('part'); }
     const PPB = () => Math.max(70, Math.min(110, G.w / 7));
     const COL = { ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', bad:'#ff4d6d', miss:'#8f7ca0', demo:'#8a7dff' };
 
     function draw() {
+      if (bola && bola.on) { const T = st || demo; bola.draw(T ? (ac.currentTime - T.t0) * bpm / 60 : -2); return; }
       const { g, w } = G, ph = Math.max(110, w * .28), ppb = PPB();
       const T = st || demo, beat = T ? (ac.currentTime - T.t0) * bpm / 60 : -2;
       staffBase(g, w, inst);
@@ -3185,7 +3151,7 @@ const VIEWS = {
       demo = { t0: c.currentTime + 2 * sec, bus, raf:0 };
       notes.forEach(n => tone(n.m, demo.t0 + n.b * sec, n.d * sec * .95, inst, .35, bus));
       if (R.band) { const g = R.guide; R.guide = false; const mt = P.metro; P.metro = false; schedulePass(demo.t0, bus); R.guide = g; P.metro = mt; }
-      $('#listen').textContent = 'Parar';
+      $('#listen').textContent = 'Parar'; abre();
       showChip('Escucha y mira dónde se toca', 'demo', 2000);
       const tick = () => {
         if (!demo) return;
@@ -3199,7 +3165,7 @@ const VIEWS = {
     function stopDemo() {
       if (!demo) return;
       try { const b = demo.bus; b.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => b.disconnect(), 100); } catch (e) {}
-      cancelAnimationFrame(demo.raf); demo = null;
+      cancelAnimationFrame(demo.raf); demo = null; if (bola) bola.leave();
       if (!app.contains(cv)) return;
       notes.forEach(n => n.res = null); $('#listen').textContent = 'Escuchar primero'; markNext(); draw();
     }
@@ -3212,7 +3178,7 @@ const VIEWS = {
         st.running = false;
         try { st.bus.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => st0.disconnect(), 100); } catch (e) {}
       }
-      cancelAnimationFrame(raf); st = null;
+      cancelAnimationFrame(raf); if (st && bola) bola.leave(); st = null;
       if (audEl) audEl.pause();
       document.body.classList.remove('playing', 'micmode');
     }
@@ -3249,7 +3215,7 @@ const VIEWS = {
         schedulePass(st.t0, bus);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
-      document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic');
+      document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); abre();
       if (matchMedia('(orientation:landscape) and (max-height:560px)').matches) requestAnimationFrame(() => { $('.stage').scrollIntoView({ block:'start' }); resize(); });
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
@@ -6440,6 +6406,241 @@ function aviAsk() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) widgetSync(); });
 // Cómo está Lola según la racha
 const lolaMood = p => { const h = new Date().getHours(), n = streakOf(p); return lit(p, todayS()) ? 'bien' : !n ? 'hola' : h >= 21 ? 'enfado' : h >= 17 ? 'triste' : 'explica'; };
+// ===== Afinador: la pala del instrumento, con sus clavijas y sus cuerdas =====
+Object.assign(I18N.ca, { 'Automático':'Automàtic', 'Afinar con Lola':'Afinar amb la Lola', 'Repetir':'Repetir', 'Saltar':'Saltar', 'Parar':'Parar', 'Oír':'Sentir', 'Oír la nota':'Sentir la nota', 'Toca una cuerda al aire':'Toca una corda a l\'aire', 'Toca una clavija para elegir esa cuerda':'Toca una clavilla per triar aquella corda', 'Activa el micrófono para empezar':'Activa el micròfon per començar',
+  'Toca la cuerda {}':'Toca la corda {}', 'Tensa la clavija':'Tensa la clavilla', 'Afloja la clavija':'Afluixa la clavilla', 'Tensa poco a poco':'Tensa a poc a poc', 'Afloja poco a poco':'Afluixa a poc a poc', 'Un pelín más':'Una miqueta més', 'Un pelín menos':'Una miqueta menys',
+  'Muy desafinada: elige su clavija':'Molt desafinada: tria la seva clavilla', '¡Afinada! A por otra':'Afinada! Una altra', '¡Todas afinadas!':'Totes afinades!', 'Pala del instrumento con las clavijas':'Pala de l\'instrument amb les clavilles' }); I18_PAT = I18_RX = null;
+// p: poste de cada cuerda [x, y, lado]; nx: dónde pasa por la cejuela; g: grosor
+const PALA = {
+  bajo:{ d:'M144 320C142 302 120 302 111 280L141 76C145 40 176 20 207 34C238 50 238 86 217 102C206 112 214 152 226 202C236 246 218 294 218 320Z', c:['#ffd9a0', '#e0a050', '#a8682a'], neck:'#4a2814', nx:[154, 171, 189, 206], g:[6, 5, 4, 3.2], p:[[150, 270, 0], [159, 210, 0], [169, 150, 0], [180, 90, 0]], ex:y => 111 + (280 - y) * 30 / 204, lg:[190, 54], vb:'-42 8 336 424' },
+  guitarra:{ d:'M141 320C140 302 122 294 117 274L104 92C102 70 120 60 138 63C150 44 166 46 180 58C194 46 210 44 222 63C240 60 258 70 256 92L243 274C238 294 220 302 219 320Z', c:['#c9783e', '#96501f', '#5e2c0e'], neck:'#2d1a10', nx:[147, 160, 173.5, 186.5, 200, 213], g:[5, 4.2, 3.4, 2.8, 2.3, 1.9], p:[[145, 262, 0], [150, 192, 0], [157, 122, 0], [203, 122, 1], [210, 192, 1], [215, 262, 1]], ex:y => 117 - (274 - y) * 13 / 182, lg:[180, 92], vb:'0 34 360 398' },
+  ukelele:{ d:'M141 320C138 300 120 292 115 270L110 136C110 112 132 106 150 116C165 98 195 98 210 116C228 106 250 112 250 136L245 270C240 292 222 300 219 320Z', c:['#ffb45e', '#dd8330', '#9c5214'], neck:'#5a3216', nx:[151, 170, 190, 209], g:[3, 3.6, 3, 2.6], p:[[146, 246, 0], [156, 170, 0], [204, 170, 1], [214, 246, 1]], ex:y => 115 - (270 - y) * 5 / 134, lg:[180, 142], vb:'0 86 360 346' }
+};
+function palaSVG(ti, TS) {
+  const A = PALA[ti], key = (s, i) => {
+    const [px, y, r] = A.p[i], e = r ? 360 - A.ex(y) : A.ex(y), s1 = r ? 1 : -1, kx = e + s1 * 50;
+    return `<g class="tk" data-i="${i}" role="button" tabindex="0" aria-pressed="false" aria-label="${strName(s, ti)}, ${s.num}ª"><rect x="${r ? e - 4 : e - 104}" y="${y - 33}" width="108" height="66" fill="transparent"/>
+      <path d="M${e - s1 * 4} ${y}H${e + s1 * 24}" stroke="#8b8798" stroke-width="11" stroke-linecap="round"/><path d="M${e - s1 * 4} ${y - 2.500}H${e + s1 * 22}" stroke="#e9e6f2" stroke-width="3"/>
+      <g class="tkk"><path class="tke" d="M${kx - s1 * 27} ${y - 11}C${kx - s1 * 20} ${y - 30} ${kx + s1 * 26} ${y - 34} ${kx + s1 * 33} ${y - 12}Q${kx + s1 * 37} ${y} ${kx + s1 * 33} ${y + 12}C${kx + s1 * 26} ${y + 34} ${kx - s1 * 20} ${y + 30} ${kx - s1 * 27} ${y + 11}Z"/><path d="M${kx - 16} ${y - 18}Q${kx} ${y - 24} ${kx + 18} ${y - 19}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>
+      <text class="tkt" x="${kx + s1 * 3}" y="${y + 3}" text-anchor="middle">${tr(s.n)}</text><text class="tkn" x="${kx + s1 * 3}" y="${y + 18}" text-anchor="middle">${s.num}ª</text>
+      <g class="tkok" transform="translate(${kx + s1 * 32} ${y - 24})"><circle r="12" fill="#1b1024"/><path d="M-5 0L-1.500 4L6 -5" fill="none" stroke="#3fd1c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="tkf" transform="translate(${r ? Math.min(kx + 45, 345) : Math.max(kx - 45, 15)} ${y})"><path d="M-9 6L0 -4L9 6M-9 17L0 7L9 17M-9 -5L0 -15L9 -5" fill="none" stroke="#ff8f5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+  };
+  const cu = (s, i) => { const [px, y] = A.p[i], x = A.nx[i], w = A.g[i]; return `<g class="ts" data-s="${i}"><path class="tsg" d="M${x} 440V320L${px} ${y}" stroke-width="${w + 9}"/><path d="M${x + 1.5} 440V322L${px + 1.5} ${y + 2}" stroke="#0006" stroke-width="${w}" fill="none"/><path class="tsl" d="M${x} 440V320L${px} ${y}" stroke-width="${w}"/></g>`; };
+  const po = i => { const [x, y] = A.p[i]; return `<circle cx="${x + 1}" cy="${y + 2}" r="12" fill="#0005"/><circle cx="${x}" cy="${y}" r="11.500" fill="url(#tMet)"/><circle class="tpo" data-p="${i}" cx="${x}" cy="${y}" r="5.500"/>`; };
+  return `<svg id="tHead" class="thead" viewBox="${A.vb}" role="group" aria-label="${tr('Pala del instrumento con las clavijas')}" translate="no"><defs>
+    <linearGradient id="tMad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${A.c[0]}"/><stop offset=".6" stop-color="${A.c[1]}"/><stop offset="1" stop-color="${A.c[2]}"/></linearGradient>
+    <radialGradient id="tMet" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9b5c6"/><stop offset="1" stop-color="#6f6a80"/></radialGradient>
+    <linearGradient id="tFin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1024" stop-opacity="0"/><stop offset="1" stop-color="#1b1024"/></linearGradient><clipPath id="tPal"><path d="${A.d}"/></clipPath></defs>
+    <path d="M141 320H219L223 440H137Z" fill="${A.neck}"/><path d="M139 372H221M138 418H222" stroke="#c9c4d6" stroke-width="4"/>${ti === 'bajo' || ti === 'guitarra' ? '<circle cx="180" cy="396" r="6" fill="#e9e6f2" opacity=".8"/>' : ''}
+    <path d="${A.d}" fill="#0006" transform="translate(5 7)"/><path d="${A.d}" fill="url(#tMad)"/><g clip-path="url(#tPal)" fill="none" stroke="${A.c[2]}" stroke-width="2.500" opacity=".28"><path d="M120 320C150 220 110 140 150 0M150 330C176 230 140 130 186 10M178 330C206 220 168 150 214 20M204 330C230 230 196 140 246 40M232 330C250 250 226 170 268 80"/></g><path d="${A.d}" fill="none" stroke="#fff" stroke-width="2.500" opacity=".35"/>
+    <text x="${A.lg[0]}" y="${A.lg[1]}" text-anchor="middle" font-size="15" font-weight="800" fill="${A.c[2]}" opacity=".85">Lolalá</text>
+    <rect x="139" y="313" width="82" height="11" rx="3" fill="#fff8ee"/>
+    ${TS.map(cu).join('')}${TS.map((s, i) => po(i)).join('')}${TS.map(key).join('')}<rect x="120" y="376" width="120" height="66" fill="url(#tFin)"/></svg>`;
+}
+// ===== Afinar con Lola: pide las cuerdas una a una, escucha y dice de viva voz qué hacer =====
+const G_ORD = { es:['', 'Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta'], ca:['', 'Primera', 'Segona', 'Tercera', 'Quarta', 'Cinquena', 'Sisena'] };
+function guiaTxt(ti, TS) {
+  const ca = LANG === 'ca', T = (a, b) => ca ? b : a, nom = i => tr(strName(TS[i], ti)), ins = { bajo:T('el bajo', 'el baix'), guitarra:T('la guitarra', 'la guitarra'), ukelele:T('el ukelele', 'l\'ukulele') }[ti], fem = ti === 'guitarra';
+  const pista = i => ti === 'ukelele' ? [T('Es la que queda más arriba cuando lo sujetas.', 'És la que queda més amunt quan l\'aguantes.'), T('Es la más grave.', 'És la més greu.'), '', T('Es la que queda más abajo.', 'És la que queda més avall.')][i] : i === 0 ? T('Es la más gruesa.', 'És la més gruixuda.') : i === TS.length - 1 ? T('Es la más fina.', 'És la més prima.') : '';
+  return {
+    hola:T(`¡Vamos a afinar ${ins}! Yo te digo qué hacer y tú giras la clavija que brilla.`, `Anem a afinar ${ins}! Jo et dic què has de fer i tu gires la clavilla que brilla.`),
+    cuerda:i => T(`${G_ORD.es[TS[i].num]} cuerda: ${nom(i)}. ${pista(i)} Tiene que sonar así.`, `${G_ORD.ca[TS[i].num]} corda: ${nom(i)}. ${pista(i)} Ha de sonar així.`).replace(/\s+/g, ' '),
+    toca:i => T(`Ahora tú. Toca la cuerda ${nom(i)} y déjala sonar.`, `Ara tu. Toca la corda ${nom(i)} i deixa-la sonar.`),
+    calla:i => T(`No oigo la cuerda ${nom(i)}. Tócala sola, un poco más fuerte y cerca del móvil.`, `No sento la corda ${nom(i)}. Toca-la sola, una mica més fort i a prop del mòbil.`),
+    grave:[T('Suena muy grave. Tensa la clavija poco a poco, sin prisa, y vuelve a tocar.', 'Sona molt greu. Tensa la clavilla a poc a poc, sense pressa, i torna a tocar.'), T('Está grave. Tensa un poco la clavija y vuelve a tocar.', 'Està greu. Tensa una mica la clavilla i torna a tocar.'), T('¡Casi! Tensa solo un pelín.', 'Gairebé! Tensa només una miqueta.')],
+    aguda:[T('Suena muy aguda. Afloja la clavija poco a poco y vuelve a tocar.', 'Sona molt aguda. Afluixa la clavilla a poc a poc i torna a tocar.'), T('Está aguda. Afloja un poco la clavija y vuelve a tocar.', 'Està aguda. Afluixa una mica la clavilla i torna a tocar.'), T('¡Casi! Afloja solo un pelín.', 'Gairebé! Afluixa només una miqueta.')],
+    sigue:[T('Vas bien. Sigue un poco más hacia el mismo lado.', 'Vas bé. Continua una mica més cap al mateix costat.')],
+    reves:T('Al revés, se está alejando. Gira la clavija hacia el otro lado.', 'Al revés, s\'està allunyant. Gira la clavilla cap a l\'altre costat.'),
+    bien:[T('¡Perfecta!', 'Perfecta!'), T('¡Afinada!', 'Afinada!'), T('¡Clavada!', 'Clavada!'), T('¡Muy bien!', 'Molt bé!')],
+    fin:T(`¡Ya tienes ${ins} afinad${fem ? 'a' : 'o'}! Si quieres, repasa una vez más: al tensar una cuerda, las otras se mueven un poquito.`, `Ja tens ${ins} afina${fem ? 'da' : 't'}! Si vols, repassa un cop més: en tensar una corda, les altres es mouen una miqueta.`)
+  };
+}
+// A: { TS, ti, pick(i), oir(i), show(texto), ok:Set, end() }
+function guia(A) {
+  const X = guiaTxt(A.ti, A.TS), G = { on:true, i:-1, listen:false, then:null, quiet:0, said:0, cat:null, ref:null, n:0 };
+  const busy = () => !!(VC || VQ.length);
+  const say = (t, then) => { G.listen = false; G.then = then || (() => { G.listen = true; G.quiet = performance.now(); }); G.said = performance.now(); G.last = t; A.show(t); speak(t, true, true); };
+  const ask = i => { G.i = i; G.cat = G.ref = null; G.n = 0; A.pick(i); say(X.cuerda(i), () => { A.oir(i); G.then = null; G.wait = setTimeout(() => { if (G.on) say(X.toca(i)); }, 2300); }); };
+  const next = pre => {
+    let i = -1; for (let k = 1; k <= A.TS.length; k++) { const j = (G.i + k) % A.TS.length; if (!A.ok.has(j)) { i = j; break; } }
+    if (i < 0) { G.i = -1; say(`${pre || ''} ${X.fin}`.trim(), () => stop()); return; }
+    if (pre) { const t = pre; say(t, () => ask(i)); } else ask(i);
+  };
+  const stop = quiet => { if (!G.on) return; G.on = false; clearInterval(tm); clearTimeout(G.wait); if (quiet) hush(); A.end(); };
+  const tm = setInterval(() => {
+    if (!G.on) return; const now = performance.now();
+    if (G.then && !busy() && now - G.said > 250) { const f = G.then; G.then = null; f(); return; }
+    if (G.listen && now - G.quiet > 9000) say(X.calla(G.i));
+  }, 120);
+  Object.assign(G, { stop, busy, again() { clearTimeout(G.wait); if (G.i >= 0) ask(G.i); }, skip() { clearTimeout(G.wait); hush(); let j = (G.i + 1) % A.TS.length, n = 0; while (A.ok.has(j) && n++ < A.TS.length) j = (j + 1) % A.TS.length; ask(j); },
+    // Llega lo que suena: c = desvío en cents. Habla solo si ha sonado un rato y no acaba de hablar
+    hear(c) {
+      const now = performance.now(); G.quiet = now; if (++G.n < 14) return;
+      const a = Math.abs(c), cat = a <= 5 ? 0 : (c < 0 ? 1 : -1) * (a > 150 ? 3 : a > 14 ? 2 : 1); if (!cat) return;
+      if (now - G.said < (cat === G.cat ? 6500 : 3200)) return;
+      const L = cat > 0 ? X.grave : X.aguda, r = G.ref; G.n = 0; G.ref = c;
+      if (r != null && Math.sign(r) === Math.sign(c) && a - Math.abs(r) > 25) { G.cat = cat; return say(X.reves); }
+      const better = r != null && cat === G.cat && Math.abs(r) - a > 12; G.cat = cat; say(better && a > 14 ? X.sigue[0] : L[3 - Math.abs(cat)]);
+    },
+    tuned(i) { if (G.on && i === G.i) { clearTimeout(G.wait); next(pick(X.bien)); } } });
+  say(X.hola, () => next()); return G;
+}
+VIEWS.tuner = ({ l }) => {
+  // Si estás en el piano, el afinador es el del bajo
+  const ti = isFret(P.inst) ? P.inst : 'bajo', TS = strsOf(ti), tk = ti === 'bajo' ? 'tuned' : 'tuned_' + ti;
+  let sel = -1, cur = -1, inTune = 0, sm = null, heard = 0, mute = 0, mood = '', mAt = 0, G = null; const ok = new Set();
+  const X = c => Math.max(-50, Math.min(50, c)) * 3;
+  app.innerHTML = `<div class="tuner"><h1 tabindex="-1" class="sr">Afinador · ${INSTS[ti].name}</h1>
+    <div class="tpan"><div class="card tcard"><div class="tlo" id="tLo"></div><div class="tinf"><div class="big" id="tNote">–</div><div id="tMsg" aria-live="polite"></div><div class="mut small" id="tHz"></div></div>
+      <svg id="tDial" viewBox="0 0 360 84" role="img" aria-label="Aguja del afinador"><rect x="165" y="8" width="30" height="50" rx="8" class="tz"/>${Array.from({ length:11 }, (_, k) => { const c = (k - 5) * 10; return `<path d="M${180 + X(c)} ${c % 50 ? 22 : 12}V${c % 50 ? 44 : 54}" stroke="${c ? '#8f7ca0' : '#fff8ee'}" stroke-width="${c % 50 ? 3 : 4}" stroke-linecap="round"/>`; }).join('')}
+        <text x="22" y="78" font-size="14">Grave</text><text x="338" y="78" text-anchor="end" font-size="14">Aguda</text><g id="tNe"><path d="M0 60L-10 74H10Z"/><rect x="-3.500" y="4" width="7" height="58" rx="3.500"/></g></svg></div>
+      <div class="tsay" id="tSay" hidden><p id="tTx" translate="no" aria-live="polite"></p><div class="row"><button id="gR">Repetir</button><button id="gO">Oír</button><button id="gS">Saltar</button><button id="gP">Parar</button></div></div>
+      <div class="row tbtn" id="tBt"><button class="pri" id="tLg">Afinar con Lola</button><button class="sec" id="tGo">Activar micrófono</button><button id="tAu" aria-pressed="true">Automático</button><button class="sec" id="tRef">Oír la nota</button>${l ? '<button id="tDone">Terminar</button>' : ''}</div><div id="mErr"></div></div>
+    <div class="tbig">${palaSVG(ti, TS)}</div></div>`;
+  const $ = s => app.querySelector(s), K = [...app.querySelectorAll('.tk')], S = [...app.querySelectorAll('.ts')], msg = $('#tMsg'), ne = $('#tNe'), lo = lola($('#tLo'), { bust:1, mute:1, calm:1, mood:Mic.on ? 'calma' : 'hola' });
+  const feel = (m, ms) => { const n = performance.now(); if (m === mood || n - mAt < 900) return; mood = m; mAt = n; ms ? lo.act(m, ms) : lo.mood(m); };
+  const setMsg = (t, c) => { if (msg.dataset.t !== t) { msg.dataset.t = t; msg.textContent = t; } msg.className = c || ''; };
+  // act: cuerda que suena o elegida; dir: 1 hay que tensar, -1 aflojar, 0 afinada
+  const paint = (act, dir, on) => { K.forEach((g, i) => { g.classList.toggle('sel', i === act); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('up', i === act && dir > 0); g.classList.toggle('dn', i === act && dir < 0); g.setAttribute('aria-pressed', i === sel); }); S.forEach((g, i) => { g.classList.toggle('sel', i === act); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('vib', i === act && !!on); }); $('#tAu').setAttribute('aria-pressed', sel < 0); };
+  const rest = () => { ne.classList.remove('on', 'good'); $('#tDial').classList.remove('good'); $('#tHz').textContent = Mic.on && !G ? 'Toca una clavija para elegir esa cuerda' : ''; $('#tNote').textContent = sel < 0 ? '–' : tr(strName(TS[sel], ti)); setMsg(!Mic.on ? 'Activa el micrófono para empezar' : ok.size === TS.length ? '¡Todas afinadas!' : sel < 0 ? 'Toca una cuerda al aire' : `Toca la cuerda ${tr(strName(TS[sel], ti))}`); paint(sel, 0, false); };
+  const pickS = i => { if (G) return; sel = sel === i ? -1 : i; sm = null; inTune = 0; cur = -1; heard = 0; rest(); };
+  K.forEach(g => { g.onclick = () => pickS(+g.dataset.i); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickS(+g.dataset.i); } }; });
+  $('#tAu').onclick = () => { if (sel >= 0) pickS(sel); };
+  $('#tRef').onclick = () => { const i = sel < 0 ? Math.max(0, cur) : sel; mute = performance.now() + 2200; heard = 0; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); setTimeout(() => { if (msg.isConnected && !heard) rest(); }, 2100); };
+  // Guía hablada
+  const guide = async () => {
+    if (!Mic.on) await startMic(); if (!Mic.on || !msg.isConnected || G) return;
+    if (ok.size === TS.length) ok.clear();
+    $('#tBt').hidden = true; $('#tSay').hidden = false; $('.tuner').classList.add('guia'); sm = null; cur = -1;
+    G = guia({ TS, ti, ok, pick:i => { sel = i; sm = null; inTune = 0; cur = -1; heard = 0; rest(); }, oir:i => { mute = performance.now() + 2200; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); }, show:t => { $('#tTx').textContent = t; mood = ''; mAt = 0; },
+      end() { G = null; if (!msg.isConnected) return; $('#tBt').hidden = false; $('#tSay').hidden = true; $('.tuner').classList.remove('guia'); sel = -1; rest(); } });
+  };
+  $('#tLg').onclick = guide; $('#gR').onclick = () => G && G.again(); $('#gS').onclick = () => G && G.skip(); $('#gP').onclick = () => G && G.stop(true); $('#gO').onclick = () => { if (G && !G.busy()) { G.quiet = performance.now(); $('#tRef').onclick(); } };
+  cleanup.push(() => { if (G) G.stop(true); });
+  const sub = ev => {
+    if (ev.kind !== 'frame') return; const now = performance.now();
+    if (now < mute || (G && G.busy())) return;   // ni la nota de referencia ni la voz de Lola cuentan como cuerda
+    if (ev.midi == null || ev.c < .85 || ev.rms < Math.max(ev.thr, .01)) { if (heard && now - heard > 1600) { heard = 0; sm = null; cur = -1; rest(); feel(ok.size === TS.length ? 'bien' : 'calma'); } return; }
+    let i = sel;
+    if (i < 0) { let bd = 1e9; TS.forEach((s, k) => { let d = ((ev.midi - s.m) % 12 + 12) % 12; if (d > 6) d -= 12; const sc = Math.abs(d) * 100 + Math.abs(ev.midi - s.m) / 100; if (sc < bd) { bd = sc; i = k; } }); }
+    // Solo se corrige la octava si la nota es la misma: a una distancia mayor, el sentido del giro cuenta
+    let c = (ev.midi - TS[i].m) * 100; const oc = Math.round(c / 1200);
+    if (oc && Math.abs(c - oc * 1200) <= 150) c -= oc * 1200;
+    heard = now; if (i !== cur) { sm = null; inTune = 0; cur = i; }
+    sm = sm == null || Math.abs(c - sm) > 60 ? c : sm + (c - sm) * .25; c = sm;
+    const a = Math.abs(c), good = a <= 5, lost = sel < 0 && a > 250;
+    ne.style.transform = `translateX(${(180 + X(c)).toFixed(1)}px)`; ne.classList.add('on'); ne.classList.toggle('good', good); $('#tDial').classList.toggle('good', good);
+    $('#tNote').textContent = tr(strName(TS[i], ti)); $('#tHz').textContent = `${ev.f.toFixed(1)} Hz · ${c > 0 ? '+' : ''}${c.toFixed(0)} cents`;
+    if (good && ++inTune > (G ? 18 : 30) && !ok.has(i)) {
+      ok.add(i); P[tk] = [...new Set([...(P[tk] || []), i])]; save(); buzz('good'); mood = ''; mAt = 0; feel(ok.size === TS.length ? 'fiesta' : 'bien', 2200);
+      if (ok.size === TS.length && l) { const prev = P.done[l.id] || 0; P.done[l.id] = 3; save(); if (!prev) celebrate(award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }), { stars:3, msg:'¡Instrumento afinado!', buttons:[{ t:'Seguir', pri:1, go(){} }] }); }
+      if (G && !(l && ok.size === TS.length)) G.tuned(i); else if (G) G.stop(true);
+    } else if (!good) inTune = 0;
+    if (G && G.listen) { if (ok.has(i) && good) G.tuned(i); else G.hear(c); }
+    paint(i, good || lost ? 0 : c < 0 ? 1 : -1, true);
+    if (good) setMsg(ok.size === TS.length ? '¡Todas afinadas!' : ok.has(i) ? '¡Afinada! A por otra' : '¡Afinada!', 'g');
+    else { setMsg(lost ? 'Muy desafinada: elige su clavija' : c < 0 ? (a < 12 ? 'Un pelín más' : a > 300 ? 'Tensa poco a poco' : 'Tensa la clavija') : a < 12 ? 'Un pelín menos' : a > 300 ? 'Afloja poco a poco' : 'Afloja la clavija', 'b'); feel(a > 60 ? 'uy' : 'explica'); }
+  };
+  Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
+  const startMic = async () => {
+    if (await Mic.start()) { if (!msg.isConnected) return; $('#tGo').hidden = true; $('#mErr').innerHTML = ''; mood = ''; mAt = 0; feel('calma'); rest(); }
+    else if (msg.isConnected) $('#mErr').innerHTML = `<div class="note err">${micMsg()}${l ? ' Si ya lo tienes afinado, pulsa Terminar.' : ''}</div>`;
+  };
+  rest(); $('#tGo').onclick = startMic; if (Mic.on) startMic();
+  if (l) $('#tDone').onclick = () => { const prev = P.done[l.id] || 0; P.done[l.id] = prev || 3; save(); if (!prev) award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }); const L = lessonList(); openLesson(L[L.indexOf(l) + 1], 'path'); };
+};
+// ===== Vista «Bola»: la cabeza de Lola bota de nota en nota sobre las cuerdas, en horizontal y a pantalla completa =====
+Object.assign(I18N.ca, { 'Vista':'Vista', 'Bola':'Bola', 'Partitura':'Partitura', 'Cómo lo ves':'Com ho veus', 'Salir':'Sortir', 'al aire':'a l\'aire', 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).':'Amb la bola, posa el mòbil en horitzontal: la Lola bota sobre la corda que toca i el número és el trast (0 = a l\'aire).' }); I18_PAT = I18_RX = null;
+const BCOL = ['', '#ff7fa8', '#ffd23a', '#ff9d52', '#8fb8ff', '#f4e3c8', '#c39bff'];
+const BOLAS = {}; let bolaCar = null;
+const bolaCaras = () => bolaCar || (bolaCar = Promise.all([['n', 'calma'], ['ok', 'bien'], ['bad', 'uy'], ['big', 'fiesta']].map(async ([k, m]) => { BOLAS[k] = await svgImg(lolaSVG(m, { head:1 }).replace('<svg ', '<svg width="240" height="240" ')); })));
+// o: { inst, notes(), total(), bpb, chords, off(), onExit(), onTap(cuerda) }
+function bolaView(o) {
+  const NS = strsOf(o.inst).length, dl = Array.from({ length:44 }, (_, k) => [((k * 7919 + 13) % 997) / 997, ((k * 6271 + 37) % 991) / 991, 1 + k % 3]);
+  let el = null, cv = null, g = null, W = 0, H = 0, bg = null, out = 0, face = 'n', faceT = 0, fx = [], combo = 0, best = 0, seen = new Map(), back = [], vib = {};
+  const pos = m => fretPos(m, o.inst);
+  const land = () => { try { if (window.AndroidApp && AndroidApp.orient) { AndroidApp.orient('land'); return true; } } catch (e) {} return false; };
+  const size = () => {
+    if (!el) return; el.classList.toggle('rot', innerHeight > innerWidth * 1.05 && (!V.nat || V.slow)); W = el.clientWidth; H = el.clientHeight;
+    const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * d); cv.height = Math.round(H * d); g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); bg = null;
+  };
+  // Geometría: las cuerdas se separan hacia abajo, como un mástil visto en perspectiva
+  const hor = () => Math.round(H * (NS > 4 ? .31 : .38)), bot = () => H - 46;
+  const ys = n => { const a = hor() + (bot() - hor()) * .1, b = bot() - (bot() - hor()) * .11, u = (n - 1) / (NS - 1); return a + (b - a) * (u * .82 + u * u * .18); };
+  const kx = y => .8 + .34 * (y - hor()) / Math.max(1, bot() - hor());
+  const phx = () => Math.round(W * .27);
+  const ppb = () => { let m = 9; const N = o.notes(); for (let i = 1; i < N.length; i++) { const d = N[i].b - N[i - 1].b; if (d > .01) m = Math.min(m, d); } return Math.max(W / 6.2, Math.min(W / 3.2, 50 / m)); };
+  const V = {
+    nat:false, slow:false, get on() { return !!el; },
+    enter(nodes) {
+      clearTimeout(out); if (el) { V.reset(); return; }
+      bolaCaras(); el = document.createElement('div'); el.className = 'bola'; el.innerHTML = `<canvas class="bocv" role="img" aria-label="${tr('Bola')}"></canvas><button class="boex" aria-label="${tr('Salir')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>`;
+      document.body.appendChild(el); document.body.classList.add('enbola'); cv = el.querySelector('canvas');
+      back = nodes.map(n => [n, n.parentNode, n.nextSibling]); nodes.forEach(n => el.appendChild(n));
+      V.nat = land(); V.slow = false; if (V.nat) setTimeout(() => { if (el && innerHeight > innerWidth) { V.slow = true; size(); } }, 1200);
+      size(); addEventListener('resize', size); barColor('#170a33'); V.reset();
+      el.querySelector('.boex').onclick = () => o.onExit();
+      cv.onpointerdown = e => { if (!o.onTap) return; e.preventDefault(); let b = 1, d = 1e9; for (let n = 1; n <= NS; n++) { const q = Math.abs(ys(n) - e.offsetY); if (q < d) { d = q; b = n; } } if (e.offsetY > hor() - 20) { vib[b] = performance.now(); o.onTap(b); } };
+      el.querySelector('.boex').focus({ preventScroll:true });
+    },
+    reset() { seen = new Map(); combo = 0; best = 0; fx = []; face = 'n'; },
+    // La salida espera un poco: al subir de velocidad en bucle se vuelve a entrar enseguida
+    leave(now) { clearTimeout(out); if (!el) return; const f = () => { if (!el) return; back.forEach(([n, p, s]) => { try { p.insertBefore(n, s && s.parentNode === p ? s : null); } catch (e) {} }); el.remove(); el = null; removeEventListener('resize', size); document.body.classList.remove('enbola'); barColor('#1b1024'); try { if (V.nat) AndroidApp.orient('auto'); } catch (e) {} }; if (now) f(); else out = setTimeout(f, 260); },
+    draw(beat) {
+      if (!el || !g) return; const now = performance.now(), N = o.notes(), tot = o.total(), hy = hor(), by = bot(), px = phx(), P1 = ppb(), X = (b, y) => px + (b - beat) * P1 * kx(y);
+      // Fondo
+      if (!bg) { bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const q = bg.getContext('2d'), d = cv.width / W; q.scale(d, d);
+        let a = q.createLinearGradient(0, 0, 0, hy); a.addColorStop(0, '#170a33'); a.addColorStop(.6, '#46218c'); a.addColorStop(1, '#c2498f'); q.fillStyle = a; q.fillRect(0, 0, W, hy + 2);
+        dl.forEach(([x, y, r]) => { q.fillStyle = `rgba(255,255,255,${.25 + r * .2})`; q.beginPath(); q.arc(x * W, y * hy * .8, r * .7, 0, 7); q.fill(); });
+        a = q.createRadialGradient(px, hy, 4, px, hy, H * .5); a.addColorStop(0, '#ffd58acc'); a.addColorStop(1, '#ffd58a00'); q.fillStyle = a; q.fillRect(0, 0, W, hy);
+        a = q.createLinearGradient(0, hy, 0, by); a.addColorStop(0, '#2a1548'); a.addColorStop(1, '#4b2a7a'); q.fillStyle = a; q.fillRect(0, hy, W, by - hy); q.fillStyle = '#170a33'; q.fillRect(0, by, W, H - by); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); const dp = cv.width / W; g.setTransform(dp, 0, 0, dp, 0, 0);
+      // Montes que pasan despacio
+      [['#6b2f8f', .16, 26, 210], ['#431f74', .32, 15, 150]].forEach(([c, v, h, l]) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, hy); for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, hy - h * (.55 + .45 * Math.sin((x + beat * P1 * v) / l * 6.283)) - h * .25 * Math.sin((x + beat * P1 * v) / l * 14)); g.lineTo(W, hy); g.fill(); });
+      // Tiempos y compases
+      for (let b = Math.floor(beat - px / P1 * 1.4); b <= beat + (W - px) / P1 * 1.4 + 1; b++) { if (b < 0 || b > tot) continue; const m = b % o.bpb === 0; g.strokeStyle = m ? '#ffffff66' : '#ffffff1c'; g.lineWidth = m ? 3 : 1.5; g.beginPath(); g.moveTo(X(b, hy), hy); g.lineTo(X(b, by), by); g.stroke(); if (m && b < tot) { g.fillStyle = '#ffffff88'; g.font = '700 12px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(String((b + o.off()) / o.bpb + 1), X(b, by) + 6, by - 5); } }
+      // Acordes que acompañan
+      if (o.chords) { let b = -o.off(); o.chords.forEach(([n, len]) => { const x = px + (b - beat) * P1 * .8; if (b >= 0 && b < tot && x > -60 && x < W + 60) { const t = chordLabel(n), act = beat >= b && beat < b + len; g.font = '800 17px Outfit, sans-serif'; const w = g.measureText(t).width + 22; g.fillStyle = act ? '#ffd23a' : '#ffffff26'; rrect(g, x, 50, w, 28, 14); g.fill(); g.fillStyle = act ? '#1b1024' : '#fff'; g.textAlign = 'left'; g.fillText(t, x + 11, 70); } b += len; }); }
+      // Línea de tocar
+      let a = g.createLinearGradient(0, hy, 0, by); a.addColorStop(0, '#ff6a3d00'); a.addColorStop(.25, '#ff6a3d'); a.addColorStop(1, '#ff6a3d'); g.fillStyle = a; g.fillRect(px - 2.5, hy, 5, by - hy);
+      // Cuerdas
+      for (let n = 1; n <= NS; n++) { const y = ys(n), th = 2 + (n - 1) * (NS > 4 ? .75 : 1.3), v = vib[n] ? Math.max(0, 1 - (now - vib[n]) / 500) : 0, dy = v ? Math.sin(now / 9) * 3 * v : 0; g.fillStyle = '#00000055'; g.fillRect(0, y + th / 2 + 1, W, 3); g.fillStyle = BCOL[n]; g.globalAlpha = .55 + .45 * v; g.fillRect(0, y - th / 2 + dy, W, th); g.globalAlpha = 1; g.fillStyle = '#ffffff66'; g.fillRect(0, y - th / 2 + dy, W, Math.max(1, th * .3)); }
+      // Notas
+      const hh = Math.min(46, (ys(2) - ys(1)) * .92 + 4); let next = null;
+      N.forEach(n => { if (!next && n.b >= beat - .02) next = n; });
+      for (let i = N.length - 1; i >= 0; i--) { const n = N[i], p = pos(n.m); if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
+        const col = n.res ? ({ ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', bad:'#ff4d6d', miss:'#7a6a8c', demo:'#a89bff' })[n.res] : BCOL[p.s.num], h2 = hh / 2; g.globalAlpha = n.res === 'miss' ? .6 : 1;
+        g.fillStyle = '#00000050'; rrect(g, x - h2, y - h2 + 5, w, hh, h2); g.fill(); g.fillStyle = col; rrect(g, x - h2, y - h2, w, hh, h2); g.fill(); g.fillStyle = '#ffffff38'; rrect(g, x - h2 + 5, y - h2 + 4, Math.max(8, w - 10), hh * .28, hh * .14); g.fill();
+        if (n === next) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x - h2, y - h2, w, hh, h2); g.stroke(); }
+        g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, h2 - 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 ${Math.round(hh * .66)}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + hh * .235);
+        if (w > hh * 2.1) { g.fillStyle = '#1b1024'; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; g.fillText(nm(n.m), x + h2 + 4, y + hh * .15); } g.globalAlpha = 1;
+        // Resultado nuevo: anillo, cara y racha
+        if (n.res && seen.get(n) !== n.res) { seen.set(n, n.res); if (n.res !== 'miss') vib[p.s.num] = now; fx.push({ t:now, y, c:col, ok:n.res === 'ok' || n.res === 'demo' }); if (n.res === 'ok') combo++; else if (n.res === 'bad' || n.res === 'miss') combo = 0; best = Math.max(best, combo); face = n.res === 'ok' ? combo >= 8 ? 'big' : 'ok' : n.res === 'bad' || n.res === 'miss' ? 'bad' : 'n'; faceT = now; } else if (!n.res && seen.has(n)) seen.delete(n); }
+      // Nombres de las cuerdas
+      a = g.createLinearGradient(0, 0, 54, 0); a.addColorStop(0, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, 54, by - hy);
+      strsOf(o.inst).forEach(s => { g.fillStyle = BCOL[s.num]; g.font = '800 15px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(nm(s.m), 10, ys(s.num) + 5); });
+      // La bola: cae justo en cada nota
+      const pts = []; let L = null; N.forEach(n => { const p = pos(n.m); if (p && !(L && n.b - L.b < .01)) { L = { b:n.b, y:ys(p.s.num) }; pts.push(L); } });
+      if (pts.length) {
+        const f = pts[0], z = pts[pts.length - 1]; for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); pts.push({ b:Math.max(tot, z.b + 1), y:z.y }, { b:Math.max(tot, z.b + 1) + 1, y:z.y });
+        const R = Math.max(19, Math.min(29, H * (NS > 4 ? .062 : .075))), at = b => { let i = 0; while (i < pts.length - 2 && pts[i + 1].b <= b) i++; const p = pts[i], q = pts[i + 1], d = q.b - p.b, u = Math.max(0, Math.min(1, (b - p.b) / d)), y = p.y + (q.y - p.y) * u, h = Math.min(Math.min(p.y, q.y) - hh * .42 - R * 2.1 - 4, 34 + Math.min(d, 2) * H * .17); return { y:y - Math.max(10, h) * 4 * u * (1 - u), g:y, u, d }; };
+        for (let k = -14; k <= 46; k++) { const b = Math.round(beat * 14) / 14 + k / 14; if (b < pts[0].b) continue; const q = at(b), x = px + (b - beat) * P1 * kx(q.g); if (x < 0 || x > W) continue; g.fillStyle = k < 0 ? '#ffd23a' : '#fff'; g.globalAlpha = k < 0 ? .5 + k / 30 : Math.max(0, .75 - k / 62); g.beginPath(); g.arc(x, q.y - hh * .42 - R * .5, k < 0 ? 3.2 + k * .12 : 2.3, 0, 7); g.fill(); } g.globalAlpha = 1;
+        const q = at(beat), low = Math.min(q.u, 1 - q.u) * q.d, sq = low < .09 ? 1 - .28 * (1 - low / .09) : 1 + .06 * Math.sin(q.u * 3.14);
+        g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(px, q.g + 2, R * (.95 - Math.min(.5, (q.g - q.y) / H)), 6, 0, 0, 7); g.fill();
+        fx = fx.filter(e => now - e.t < 520); fx.forEach(e => { const u = (now - e.t) / 520; g.strokeStyle = e.c; g.globalAlpha = 1 - u; g.lineWidth = 6 * (1 - u) + 1; g.beginPath(); g.ellipse(px, e.y, 24 + u * 60, 10 + u * 24, 0, 0, 7); g.stroke(); if (e.ok) for (let k = 0; k < 8; k++) { const an = k * .785 + .3; g.fillStyle = k % 2 ? '#ffd23a' : e.c; g.beginPath(); g.arc(px + Math.cos(an) * u * 74, e.y - 10 + Math.sin(an) * u * 50 + u * u * 26, 4.5 * (1 - u) + 1, 0, 7); g.fill(); } g.globalAlpha = 1; });
+        if (now - faceT > 700) face = combo >= 8 ? 'ok' : 'n'; const im = BOLAS[face] || BOLAS.n; g.save(); g.translate(px, q.y - hh * .42 - R * .82); g.rotate(Math.sin(beat * 3.14) * .14); g.scale(1 / Math.sqrt(sq), sq);
+        g.fillStyle = '#ffd23a44'; g.beginPath(); g.arc(0, 0, R * 1.35, 0, 7); g.fill(); if (im) g.drawImage(im, -R * 1.3, -R * 1.42, R * 2.6, R * 2.6); else { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, R * .8, 0, 7); g.fill(); } g.restore();
+      }
+      // Marcador
+      const ok = N.filter(n => n.res === 'ok').length, done = N.filter(n => n.res && n.res !== 'demo').length; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 30px Outfit, sans-serif'; { g.font = '700 17px Outfit, sans-serif'; const wz = g.measureText('/' + N.length).width; g.font = '800 30px Outfit, sans-serif'; g.fillText(String(ok), W - 21 - wz, 38); } g.font = '700 17px Outfit, sans-serif'; g.fillStyle = '#ffffffaa'; g.fillText('/' + N.length, W - 18, 38);
+      if (combo >= 3) { g.textAlign = 'left'; g.fillStyle = '#ffd23a'; g.font = `800 ${28 + Math.min(12, combo)}px Outfit, sans-serif`; g.fillText('×' + combo, 74, 42); }
+      // Avance de la pieza, con las notas en pequeño
+      const bx = 20, bw = W - 40, bz = by + 10, bh = 26; g.fillStyle = '#ffffff17'; rrect(g, bx, bz, bw, bh, 13); g.fill(); g.save(); rrect(g, bx, bz, bw, bh, 13); g.clip(); g.fillStyle = '#ffffff2e'; g.fillRect(bx, bz, bw * Math.max(0, Math.min(1, beat / tot)), bh); N.forEach(n => { const p = pos(n.m); if (!p) return; g.fillStyle = n.res ? ({ ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', bad:'#ff4d6d', miss:'#7a6a8c', demo:'#a89bff' })[n.res] : BCOL[p.s.num]; g.fillRect(bx + 8 + n.b / tot * (bw - 16), bz + 4 + (p.s.num - 1) * (bh - 11) / (NS - 1), Math.max(3, n.d / tot * (bw - 16) - 1.5), 3.4); }); g.restore(); g.fillStyle = '#ff6a3d'; g.fillRect(bx + 8 + Math.max(0, Math.min(1, beat / tot)) * (bw - 16) - 1.5, bz - 3, 4, bh + 6);
+    }
+  };
+  return V;
+}
 VIEWS.chessHome = () => {
   const nx = nextLesson(), L = lessonList(), done = L.filter(l => P.done[l.id]).length, lv = levelOf(nx), LL = levelLessons('ajedrez', lv);
   const at = (p, c, r) => pieceSVG(p).replace('<svg ', `<svg x="${8 + c * 25.3}" y="${8 + r * 28}" width="25.3" height="28" `);
