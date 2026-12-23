@@ -40,6 +40,9 @@ public class MainActivity extends Activity {
     private String srBias = "", srParcial = "";
     private boolean srLargo, srSonido, srFin;
     private android.widget.FrameLayout marco;
+    private int colorBarras = 0xFF3FD1C0;
+    private boolean fondoListo = false;
+    private android.animation.ValueAnimator tinte;
     private static final int REQ_VOZ = 77, REQ_AVISO = 78;
     private String srLang = "en-GB";
 
@@ -358,7 +361,17 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void pintarFondo(String c) {
-        try { int k = Color.parseColor(c); if (marco != null) marco.setBackgroundColor(k); if (web != null) web.setBackgroundColor(k); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); } catch (Exception e) { }
+        try {
+            int k = Color.parseColor(c), de = colorBarras; if (k == de || marco == null) return;
+            colorBarras = k;
+            // El fondo del navegador se cambia una sola vez, tapado por la entrada: hacerlo al cerrarla daba un destello
+            if (!fondoListo) { fondoListo = true; web.setBackgroundColor(Color.parseColor("#1B1024")); }
+            // Las barras cambian poco a poco, no de golpe
+            if (tinte != null) tinte.cancel();
+            tinte = android.animation.ValueAnimator.ofArgb(de, k); tinte.setDuration(420);
+            tinte.addUpdateListener(a -> { int x = (Integer) a.getAnimatedValue(); marco.setBackgroundColor(x); if (Build.VERSION.SDK_INT < 35) { getWindow().setStatusBarColor(x); getWindow().setNavigationBarColor(x); } });
+            tinte.start();
+        } catch (Exception e) { }
     }
 
     private Intent pedirVoz() {
