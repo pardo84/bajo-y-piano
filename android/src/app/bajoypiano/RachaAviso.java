@@ -9,7 +9,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.BitmapFactory;
+import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -62,9 +62,18 @@ public class RachaAviso extends BroadcastReceiver {
         String[] t = Racha.texto(ca, ultimo, p.optString("name"), Math.max(1, viva), p.optInt("frz"));
         Intent it = new Intent(ctx, MainActivity.class).putExtra("perfil", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         nm.notify("racha_" + id, 1, new Notification.Builder(ctx, CANAL).setSmallIcon(R.drawable.ic_aviso).setColor(0xFFFF6A3D)
-            .setLargeIcon(BitmapFactory.decodeResource(ctx.getResources(), ultimo ? R.drawable.lola_cara_enfado : R.drawable.lola_cara_triste))
-            .setContentTitle(t[0]).setContentText(t[1]).setStyle(new Notification.BigTextStyle().bigText(t[1])).setAutoCancel(true)
+            .setContentTitle(t[0]).setContentText(t[1]).setAutoCancel(true)
+            .setCustomContentView(tarjeta(ctx, R.layout.aviso_racha_mini, t, ultimo)).setCustomBigContentView(tarjeta(ctx, R.layout.aviso_racha, t, ultimo)).setStyle(new Notification.DecoratedCustomViewStyle())
             .setContentIntent(PendingIntent.getActivity(ctx, 5000 + (id.hashCode() & 0xfff), it, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+    }
+
+    /** Tarjeta propia con Lola en grande: el icono normal de Android es siempre pequeño. Lleva su fondo para que el texto se lea en claro y en oscuro. */
+    private static RemoteViews tarjeta(Context ctx, int layout, String[] t, boolean ultimo) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
+        v.setTextViewText(R.id.a_titulo, t[0]); v.setTextViewText(R.id.a_texto, t[1]);
+        v.setInt(R.id.a_root, "setBackgroundResource", ultimo ? R.drawable.a_bg_enfado : R.drawable.a_bg_triste);
+        v.setImageViewResource(R.id.a_lola, ultimo ? R.drawable.lola_cara_enfado : R.drawable.lola_cara_triste);
+        return v;
     }
 
     /** Al practicar, el aviso que hubiera se quita solo. */

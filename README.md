@@ -6,6 +6,8 @@ App familiar para aprender bajo, guitarra, ukelele, piano, ajedrez, matemáticas
 prueba de micrófono y práctica con canciones. La partitura avanza y cada nota se marca en verde
 (bien), amarillo (a destiempo) o rojo (equivocada), escuchando el instrumento por el micrófono.
 
+- **Clásicos de siempre**: último nivel de bajo, guitarra, ukelele y piano, con doce melodías tradicionales o de
+  autores en dominio público (Grieg, Tárrega, Beethoven, Pachelbel, Joplin, Foster, Pierpont), en arreglos propios.
 - **Ajedrez en 10 niveles**: primeros pasos, reglas especiales (enroque, captura al paso, coronar,
   ahogado), piezas gratis, mate en 1, ataque doble, clavadas y enfiladas, mate en 2, finales contra
   el móvil, aperturas y partidas completas. Además, partida libre contra el móvil (fácil, medio,

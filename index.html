@@ -6,7 +6,7 @@
 <title>Lolalá</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg1LjMgODUuMyAzNDEuNCAzNDEuNCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjIj48cmVjdCB4PSI4NS4zIiB5PSI4NS4zIiB3aWR0aD0iMzQxLjQiIGhlaWdodD0iMzQxLjQiIHJ4PSI4MiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMzZmQxYzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMC43MiAzMS42MCkgc2NhbGUoMC44OCkiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTI2IiBmaWxsPSIjZmJmNWVlIi8+PGNpcmNsZSBjeD0iMzMyIiBjeT0iMTQwIiByPSI1MCIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjEwMjQiIHN0cm9rZS13aWR0aD0iMTgiLz48cGF0aCBmaWxsPSIjMWIxMDI0IiBkPSJNMTI2LjggMzA2QTEzMCAxMzAgMCAxIDEgMzg1LjIgMzA2QzM3MiAyNjIgMzUwIDIzMiAzMTggMjA2QzI4MiAyNTAgMjE0IDI4NCAxMjYgMzA2WiIvPjxwYXRoIGQ9Ik0yMTAgMzAwSDMwMCIgc3Ryb2tlPSIjMWIxMDI0IiBzdHJva2Utd2lkdGg9IjIwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIyMDIiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PGNpcmNsZSBjeD0iMzE4IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjMxOCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PHBhdGggZD0iTTIyOCAzNzBoNTZhMjggMjcgMCAwIDEtNTYgMFoiIGZpbGw9IiMxYjEwMjQiIHN0cm9rZT0iIzFiMTAyNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4=">
 <meta name="claude:search" content="Lolalá: app familiar para aprender bajo, guitarra, ukelele, piano y ajedrez desde cero. Varios usuarios, cada uno con sus cursos. En música, la partitura avanza y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o mal, con el instrumento real por micrófono; incluye afinador y ensayo con canciones. En ajedrez, lecciones con el movimiento de cada pieza y problemas de jaque y mate en uno.">
-<meta name="app-version" content="1.0.39" data-serial="BP-261223-0039" data-code="39" data-repo="">
+<meta name="app-version" content="1.0.40" data-serial="BP-261223-0040" data-code="40" data-repo="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
@@ -1238,7 +1238,8 @@ function settle(p) {
 const weekXP = (p, ws) => { ws = ws || weekStart(todayS()); let s = 0; for (let k = 0; k < 7; k++) { const d = p.days[dayAdd(ws, k)]; if (d) s += d.xp || 0; } return s; };
 const totalStars = p => Object.keys(p.done || {}).filter(k => !k.startsWith('m_')).reduce((a, k) => a + (+p.done[k] || 0), 0);
 const levelOf = l => l.lvl || 1;
-const levelTitle = (course, lvl) => course === 'ajedrez' ? CLEVELS[lvl - 1] : course === 'mates' ? MLEVELS[lvl - 1] : course === 'ingles' ? ELEVELS[lvl - 1] : isRd(course) ? RD[course].lv[lvl - 1] : lvl === 2 ? 'Con la mano izquierda' : 'Primeros pasos';
+const CLAS_LVL = {};
+const levelTitle = (course, lvl) => course === 'ajedrez' ? CLEVELS[lvl - 1] : course === 'mates' ? MLEVELS[lvl - 1] : course === 'ingles' ? ELEVELS[lvl - 1] : isRd(course) ? RD[course].lv[lvl - 1] : lvl === CLAS_LVL[course] ? 'Clásicos de siempre' : lvl === 2 ? 'Con la mano izquierda' : 'Primeros pasos';
 const levelLessons = (course, lvl) => LESSONS[course].filter(l => levelOf(l) === lvl);
 function checkBadges(p) {
   const got = [], has = id => !!p.badges[id], give = id => { if (!has(id)) { p.badges[id] = todayS(); got.push(BADGES.find(b => b.id === id)); } };
@@ -2934,7 +2935,7 @@ const VIEWS = {
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
       <div class="row"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button></div>
-      <div class="inpad">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(48, 72)}</div>
+      <div class="inpad">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(48, all.some(n => n.m > 72) ? 77 : 72)}</div>
       <p class="mut small hideplay" id="tip">${isFret(inst) ? P.vista !== 'part' ? 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).' : 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
@@ -6421,6 +6422,44 @@ function aviAsk() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) widgetSync(); });
 // Cómo está Lola según la racha
 const lolaMood = p => { const h = new Date().getHours(), n = streakOf(p); return lit(p, todayS()) ? 'bien' : !n ? 'hola' : h >= 21 ? 'enfado' : h >= 17 ? 'triste' : 'explica'; };
+// ===== Clásicos de siempre: melodías tradicionales o de autores en dominio público. Arreglos propios y sencillos =====
+{
+  const c = (s, n) => s.split(' ').map(x => { const [a, d] = x.split('*'); return [a, +(d || n)]; });
+  const doce = 'E4*.5 D#4*.5 E4*.5 B3*.5 D4*.5 C4*.5', eA = 'A3 r*.5 C3*.5 E3*.5 A3*.5 B3 r*.5 E3*.5 G#3*.5 B3*.5', eB = 'A3 r*.5 C3*.5 E3*.5 A3*.5 B3 r*.5 E3*.5 C4*.5 B3*.5';
+  const gs1 = 'C4*2 D4 E4*1.5 F4*.5 E4 D4*2 B3 G3*1.5 A3*.5 B3 ', gs2 = 'C4*2 A3 A3*1.5 G#3*.5 A3 B3*2 G#3 ', gs3 = 'C4*1.5 B3*.5 A3 G#3*1.5 F#3*.5 G#3 A3*3 ';
+  const os = 'E4 G4 G4*1.5 A4*.5 G4 E4 C4*1.5 D4*.5 ', jb = 'E4 E4 E4*2 E4 E4 E4*2 E4 G4 C4*1.5 D4*.5 E4*4 ', ds = 'A2 A2*.5 A2*.5 A2 A2*.5 A2*.5 A2 D2 F2 A2 ', dg = 'G2 G2*.5 G2*.5 G2 G2*.5 G2*.5 G2 C2 E2 G2 ', df = 'A2 B2 C3 A2 G2 E2 D2*2 ';
+  const mk = 'A1*.5 B1*.5 C2*.5 D2*.5 E2*.5 C2*.5 E2 D#2*.5 B1*.5 D#2 D2*.5 A#1*.5 D2 A1*.5 B1*.5 C2*.5 D2*.5 E2*.5 C2*.5 E2*.5 A2*.5 G2*.5 E2*.5 C2*.5 E2*.5 G2*2 ', mk5 = 'E2*.5 F#2*.5 G#2*.5 A2*.5 B2*.5 G#2*.5 B2 C3*.5 G#2*.5 C3 ', mkA = mk5 + 'B2*.5 G#2*.5 B2 ' + mk5 + 'B2*2 ';
+  const te = 'E4*.5 C5 E4*.5 C5 E4*.5 C5*3 ', t2 = 'C5*.5 D5*.5 D#5*.5 E5*.5 C5*.5 D5*.5 E5 B4*.5 D5 C5*3 ';
+  Object.assign(SONGS, {
+    saints_b: { inst:'bajo', t:'When the Saints Go Marching In', info:'Tradicional de Nueva Orleans · melodía en Do', lvl:'Fácil', bpm:92, drums:'base', tags:'clasico jazz tradicional gospel', ch:c('C*24 C G7 C*8 C7 F C*8 G7 C', 4),
+      n:seq('r C2 E2 F2 G2*4 r C2 E2 F2 G2*4 r C2 E2 F2 G2*2 E2*2 C2*2 E2*2 D2*4 r E2 E2 D2 C2*3 C2 E2 G2 G2 G2 F2*4 r C2 E2 F2 G2*2 E2*2 C2*2 D2*2 C2*4') },
+    sailor_b: { inst:'bajo', t:'Drunken Sailor', info:'Canción marinera tradicional · en Re menor', lvl:'Medio', bpm:126, drums:'rock', style:'Rock', tags:'clasico rock marinero tradicional', ch:[0, 1].flatMap(() => c('Dm*8 C*8 Dm*8 Am Dm', 4)),
+      n:seq(ds + dg + ds + df + 'A2*2 A2 A2 A2 D2 F2 A2 G2*2 G2 G2 G2 C2 E2 G2 A2*2 A2 A2 A2 D2 F2 A2 ' + df) },
+    montana_b: { inst:'bajo', t:'En la gruta del rey de la montaña', info:'Edvard Grieg · riff en La menor', lvl:'Difícil', bpm:84, drums:'rock', style:'Rock', tags:'clasico rock grieg peer gynt', n:seq(mk + mk + mkA + mkA + mk + 'A1 r A2 r') },
+    sol_g: { inst:'guitarra', t:'House of the Rising Sun', info:'Balada tradicional · melodía en La menor', lvl:'Fácil', bpm:92, bar:3, drums:'vals', style:'Rock', tags:'clasico rock blues tradicional folk', ch:c('Am Am C D F Am C E7 E7 Am C D F Am E7 Am', 3),
+      n:seq('r*2 A3 A3*2 B3 C4*2 E4 D4*2 A3 A3*2 A4 A4*2 A4 G4*2 E4 E4*3 r*2 A4 A4*2 A4 G4*2 E4 D4*2 A3 A3*2 A3 A3*2 A3 G#3*2 G#3 A3*3') },
+    greens_g: { inst:'guitarra', t:'Greensleeves', info:'Tradicional inglesa · en La menor', lvl:'Medio', bpm:100, bar:3, drums:'vals', tags:'clasico folk tradicional', ch:c('Am Am Am G G Am Am E7 E7 Am Am G G Am E7 Am Am C C G G Am Am E7 E7 C C G G Am E7 Am', 3),
+      n:seq('r*2 A3 ' + gs1 + gs2 + 'E3*2 A3 ' + gs1 + gs3 + 'r*3 G4*3 G4*1.5 F4*.5 E4 D4*2 B3 G3*1.5 A3*.5 B3 ' + gs2 + 'E3*3 G4*3 G4*1.5 F4*.5 E4 D4*2 B3 G3*1.5 A3*.5 B3 ' + gs3) },
+    adelita_g: { inst:'guitarra', t:'Adelita', info:'Francisco Tárrega · melodía en Mi menor', lvl:'Medio', bpm:80, bar:3, drums:'vals', tags:'clasico clasica guitarra española tarrega', ch:c(rep('Em Am B7 Em Em Am B7 Em', 2), 3),
+      n:seq(rep('E4*.5 D#4*.5 C4*2 D4*.5 C4*.5 F#3*2 C4*.5 B3*.5 D#3 G3 F#3*.5 E3*.5 B2*.5 E3*.5 G3*.5 B3*.5 E4*.5 D#4*.5 C4*2 D4*.5 C4*.5 F#3*2 C4*.5 B3*.5 D#3 G3 E3*2 r', 2)) },
+    jingle_u: { inst:'ukelele', t:'Jingle Bells', info:'James Pierpont · estribillo en Do', lvl:'Fácil', bpm:120, drums:'pop', style:'Pop', tags:'clasico navidad', ch:c('C C C C F C D7 G7 C C C C F C G7 C', 4),
+      n:seq(jb + 'F4 F4 F4*1.5 F4*.5 F4 E4 E4 E4*.5 E4*.5 E4 D4 D4 E4 D4*2 G4*2 ' + jb + 'F4 F4 F4*1.5 F4*.5 F4 E4 E4 E4*.5 E4*.5 G4 G4 F4 D4 C4*4') },
+    susanna_u: { inst:'ukelele', t:'Oh! Susanna', info:'Stephen Foster · en Do', lvl:'Medio', bpm:108, drums:'base', tags:'clasico folk country', ch:c('C C C C G7 C C C*2 G7*2 C F F C G7 C C C*2 G7*2 C', 4),
+      n:seq('r*3 C4*.5 D4*.5 ' + os + 'E4 E4 D4 C4 D4*3 C4*.5 D4*.5 ' + os + 'E4 E4 D4 D4 C4*4 F4*2 F4*2 A4 A4*2 A4 G4 G4 E4 C4 D4*3 C4*.5 D4*.5 ' + os + 'E4 E4 D4 D4 C4*4') },
+    grace_u: { inst:'ukelele', t:'Amazing Grace', info:'Himno tradicional · en Fa', lvl:'Medio', bpm:84, bar:3, drums:'vals', tags:'clasico gospel tradicional', ch:c('F F F7 Bb F F C7 C7 F F F7 Bb F F C7 F', 3), flats:true,
+      n:seq('r*2 C4 F4*2 A4*.5 F4*.5 A4*2 G4 F4*2 D4 C4*2 C4 F4*2 A4*.5 F4*.5 A4*2 G4 C5*3 r*2 A4 C5*2 A4*.5 F4*.5 A4*2 G4 F4*2 D4 C4*2 C4 F4*2 A4*.5 F4*.5 A4*2 G4 F4*3') },
+    canon_p: { inst:'piano', t:'Canon', info:'Johann Pachelbel · en Do', lvl:'Fácil', bpm:76, tags:'clasico clasica barroco', ch:[0, 1, 2].flatMap(() => c('C G Am Em F C F G', 2)).concat([['C', 4]]),
+      n:seq('E4*2 D4*2 C4*2 B3*2 A3*2 G3*2 A3*2 B3*2 C4*2 B3*2 A3*2 G3*2 F3*2 E3*2 F3*2 D3*2 C4 E4 G4 F4 E4 C4 E4 D4 C4 A3 C4 G4 F4 A4 G4 F4 E4*4') },
+    elisa_p: { inst:'piano', t:'Para Elisa', info:'Ludwig van Beethoven · tema en La menor', lvl:'Medio', bpm:92, bar:3, tags:'clasico clasica beethoven',
+      n:seq(['r*2 E4*.5 D#4*.5', doce, eA, 'C4 r*.5 E3*.5 E4*.5 D#4*.5', doce, eB, 'A3 r*.5 B3*.5 C4*.5 D4*.5', 'E4*1.5 G3*.5 F4*.5 E4*.5', 'D4*1.5 F3*.5 E4*.5 D4*.5', 'C4*1.5 E3*.5 D4*.5 C4*.5', 'B3*2 E4*.5 D#4*.5', doce, eA, 'C4 r*.5 E3*.5 E4*.5 D#4*.5', doce, eB, 'A3*3'].join(' ')) },
+    enter_p: { inst:'piano', t:'The Entertainer', info:'Scott Joplin · ragtime en Do', lvl:'Difícil', bpm:100, tags:'clasico ragtime jazz joplin', ch:c('C C F C*2 G7*2 C C C D7 G7 C F C*2 G7*2 C', 4),
+      n:seq('r*3 D4*.5 D#4*.5 ' + te + t2 + 'D4*.5 D#4*.5 ' + te.replace('C5*3','C5*3.5') + 'A4*.5 G4*.5 F#4*.5 A4*.5 C5*.5 E5 D5*.5 C5*.5 A4*.5 D5*3 D4*.5 D#4*.5 ' + te + t2 + 'r') }
+  });
+  const add = (co, L) => { const v = Math.max(...LESSONS[co].map(levelOf)) + 1; CLAS_LVL[co] = v; LESSONS[co].push(...L.map(([id, song], i) => ({ id, lvl:v, type:'play', t:SONGS[song].t, k:['Canción · fácil', 'Canción · media', 'Canción · reto'][i], song }))); };
+  add('bajo', [['b_cl1', 'saints_b'], ['b_cl2', 'sailor_b'], ['b_cl3', 'montana_b']]); add('guitarra', [['g_cl1', 'sol_g'], ['g_cl2', 'adelita_g'], ['g_cl3', 'greens_g']]);
+  add('ukelele', [['u_cl1', 'jingle_u'], ['u_cl2', 'susanna_u'], ['u_cl3', 'grace_u']]); add('piano', [['p_cl1', 'canon_p'], ['p_cl2', 'elisa_p'], ['p_cl3', 'enter_p']]);
+}
+Object.assign(I18N.ca, { 'Clásicos de siempre':'Clàssics de sempre', 'Canción · media':'Cançó · mitjana', 'Canción · reto':'Cançó · repte', 'En la gruta del rey de la montaña':'A la gruta del rei de la muntanya', 'Tradicional de Nueva Orleans · melodía en Do':'Tradicional de Nova Orleans · melodia en Do', 'Canción marinera tradicional · en Re menor':'Cançó marinera tradicional · en Re menor', 'Edvard Grieg · riff en La menor':'Edvard Grieg · riff en La menor', 'Balada tradicional · melodía en La menor':'Balada tradicional · melodia en La menor', 'Tradicional inglesa · en La menor':'Tradicional anglesa · en La menor', 'Francisco Tárrega · melodía en Mi menor':'Francisco Tárrega · melodia en Mi menor', 'James Pierpont · estribillo en Do':'James Pierpont · tornada en Do', 'Himno tradicional · en Fa':'Himne tradicional · en Fa', 'Ludwig van Beethoven · tema en La menor':'Ludwig van Beethoven · tema en La menor', 'Difícil':'Difícil' });
 // ===== Afinador: la pala del instrumento, con sus clavijas y sus cuerdas =====
 Object.assign(I18N.ca, { 'Automático':'Automàtic', 'Afinar con Lola':'Afinar amb la Lola', 'Repetir':'Repetir', 'Saltar':'Saltar', 'Parar':'Parar', 'Oír':'Sentir', 'Oír la nota':'Sentir la nota', 'Toca una cuerda al aire':'Toca una corda a l\'aire', 'Toca una clavija para elegir esa cuerda':'Toca una clavilla per triar aquella corda', 'Activa el micrófono para empezar':'Activa el micròfon per començar',
   'Toca la cuerda {}':'Toca la corda {}', 'Tensa la clavija':'Tensa la clavilla', 'Afloja la clavija':'Afluixa la clavilla', 'Tensa poco a poco':'Tensa a poc a poc', 'Afloja poco a poco':'Afluixa a poc a poc', 'Un pelín más':'Una miqueta més', 'Un pelín menos':'Una miqueta menys',
