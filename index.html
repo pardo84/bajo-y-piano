@@ -6,7 +6,7 @@
 <title>Lolalá</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg1LjMgODUuMyAzNDEuNCAzNDEuNCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjIj48cmVjdCB4PSI4NS4zIiB5PSI4NS4zIiB3aWR0aD0iMzQxLjQiIGhlaWdodD0iMzQxLjQiIHJ4PSI4MiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMzZmQxYzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMC43MiAzMS42MCkgc2NhbGUoMC44OCkiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTI2IiBmaWxsPSIjZmJmNWVlIi8+PGNpcmNsZSBjeD0iMzMyIiBjeT0iMTQwIiByPSI1MCIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjEwMjQiIHN0cm9rZS13aWR0aD0iMTgiLz48cGF0aCBmaWxsPSIjMWIxMDI0IiBkPSJNMTI2LjggMzA2QTEzMCAxMzAgMCAxIDEgMzg1LjIgMzA2QzM3MiAyNjIgMzUwIDIzMiAzMTggMjA2QzI4MiAyNTAgMjE0IDI4NCAxMjYgMzA2WiIvPjxwYXRoIGQ9Ik0yMTAgMzAwSDMwMCIgc3Ryb2tlPSIjMWIxMDI0IiBzdHJva2Utd2lkdGg9IjIwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIyMDIiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PGNpcmNsZSBjeD0iMzE4IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjMxOCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PHBhdGggZD0iTTIyOCAzNzBoNTZhMjggMjcgMCAwIDEtNTYgMFoiIGZpbGw9IiMxYjEwMjQiIHN0cm9rZT0iIzFiMTAyNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4=">
 <meta name="claude:search" content="Lolalá: app familiar para aprender bajo, guitarra, ukelele, piano y ajedrez desde cero. Varios usuarios, cada uno con sus cursos. En música, la partitura avanza y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o mal, con el instrumento real por micrófono; incluye afinador y ensayo con canciones. En ajedrez, lecciones con el movimiento de cada pieza y problemas de jaque y mate en uno.">
-<meta name="app-version" content="1.0.41" data-serial="BP-261223-0041" data-code="41" data-repo="">
+<meta name="app-version" content="1.0.42" data-serial="BP-261223-0042" data-code="42" data-repo="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
@@ -2258,6 +2258,7 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   const S = new Float32Array(nP * BNM), pe = new Float32Array(nP), pl = new Float32Array(nP), tmp = new Float32Array(BNM), tc = k => (k * HP + FW / 2) / sr, kf = t => (t * sr - FW / 2) / HP;
   for (let k = 0; k < nP; k++) { bassSal(V, k, tmp); let e = 0; for (let m = 0; m < BNM; m++) { S[k * BNM + m] = tmp[m]; if (tmp[m] > e) e = tmp[m]; } pe[k] = e * e; let s2 = 0; for (let j = k * HP + 256, z = j + 512; j < z; j++) s2 += xl[j] * xl[j]; pl[k] = Math.sqrt(s2 / 512); }
   prog(94); await pause();
+  const autoIn = fromSec == null;
   // Entrada del bajo (si no se indica): primer momento en que los graves profundos
   // suben a su nivel normal de la canción y se mantienen ahí al menos 2 segundos
   let entry = null;
@@ -2320,19 +2321,29 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   }
   { let m = 0; for (let p = 1; p < BNM; p++) if (D[p] > D[m]) m = p; for (let q = nS - 1; q >= 0; q--) { slots[q].m = BMN + m; m = bkp[q * BNM + m]; } }
   slots.forEach(s => { if (s.en < eMed * .3) s.m = -1; });
+  // ¿Suena de verdad el bajo? Un trozo cuenta si está fuerte y claro durante varios tiempos; ruidos, efectos y golpes sueltos son silencio
+  const avg = (f, q, n) => { let t = 0, c = 0; for (let k = Math.max(0, q); k < Math.min(nS, q + n); k++) { t += f(k); c++; } return c ? t / c : 0; };
+  const enR = q => Math.min(1.5, slots[q].en / eMed), rep = q => cnt[q] / Math.max(1, Math.min(q + 1, F, nS - q)), rMed = med(slots.map((_, q) => rep(q)));
+  const loud = slots.map((_, q) => Math.max(avg(enR, q, 6), avg(enR, q - 5, 6), avg(enR, q - 3, 6)));
+  slots.forEach((s, q) => { if (loud[q] < .45) s.m = -1; });
+  if (autoIn) for (let q = 0; q + 24 <= nS; q++) if (enR(q) >= .5 && avg(enR, q, 8) >= .55 && avg(enR, q, 24) >= .6 && avg(rep, q, 24) >= rMed * .65) { if (slots[q].t > fromSec) fromSec = entry = slots[q].t; break; }
   // Una octava que casi no aparece suele ser un armónico: pasa a la octava habitual de esa nota
   for (let p = 0; p < 12; p++) { const g = slots.filter(s => s.m >= 0 && s.m % 12 === p), hi = g.filter(s => s.m >= 40); if (hi.length && hi.length < g.length * .15) hi.forEach(s => { s.m -= 12; }); else if (g.length - hi.length < g.length * .15) g.forEach(s => { if (s.m < 40) s.m += 12; }); }
   const onMed = med(slots.filter(s => s.m >= 0).map(s => s.on));
   const from = (fromSec || 0) - .15, first = slots.findIndex(s => s.m >= 0 && s.t >= from);
   if (first < 0) throw new Error('sin notas');
   let lastS = slots.length - 1; while (slots[lastS].m < 0) lastS--;
-  const startBeat = slots[first].beat, q0 = startBeat * 2;
+  // El primer tiempo del compás: donde el bajo suele cambiar de nota y quedarse en ella
+  const ph = [0, 0, 0, 0]; for (let q = first + 1; q + 3 < nS; q++) { const m = slots[q].m; if (m >= 0 && q % 2 === 0 && slots[q - 1].m !== m && [1, 2, 3].every(k => slots[q + k].m === m)) ph[(q / 2) % 4]++; }
+  const f0 = slots[first].beat; let startBeat = f0; const pb = ph.indexOf(Math.max(...ph));
+  if (ph[pb] > 1.3 * ph[f0 % 4]) { startBeat = f0 - ((f0 - pb) % 4 + 4) % 4; if (startBeat < 0) startBeat += 4; }
+  const q0 = startBeat * 2;
 
   // 6) Notas: corcheas, unidas si no hay ataque nuevo; silencios agrupados
   const notes = [];
   for (let q = q0; q <= lastS; q++) {
-    const s = slots[q], b = (q - q0) / 2, prev = notes[notes.length - 1];
-    if (s.m < 0) { if (prev && prev.rest && prev.d < 4) prev.d += .5; else notes.push({ rest:true, b, d:.5 }); continue; }
+    const s = q < first ? { m:-1 } : slots[q], b = (q - q0) / 2, prev = notes[notes.length - 1];
+    if (s.m < 0) { if (prev && prev.rest && b % 4) prev.d += .5; else notes.push({ rest:true, b, d:.5 }); continue; }
     const m = s.m;
     // Misma nota sin golpe nuevo y con el sonido apagándose: es la misma nota que sigue sonando
     const ps = slots[q - 1];
@@ -6524,7 +6535,7 @@ const lolaMood = p => { const h = new Date().getHours(), n = streakOf(p); return
   add('bajo', [['b_cl1', 'saints_b'], ['b_cl2', 'sailor_b'], ['b_cl3', 'montana_b']]); add('guitarra', [['g_cl1', 'sol_g'], ['g_cl2', 'adelita_g'], ['g_cl3', 'greens_g']]);
   add('ukelele', [['u_cl1', 'jingle_u'], ['u_cl2', 'susanna_u'], ['u_cl3', 'grace_u']]); add('piano', [['p_cl1', 'canon_p'], ['p_cl2', 'elisa_p'], ['p_cl3', 'enter_p']]);
 }
-Object.assign(I18N.ca, { "«Probar sincronía» pone la canción con clics en cada pulso: si el clic va antes o después del golpe, mueve el segundo de inicio. «Sacar notas» separa el bajo del resto de la canción y busca dónde entra; si se equivoca, pon tú el segundo y vuelve a pulsarlo.":"«Provar la sincronia» posa la cançó amb clics a cada pols: si el clic va abans o després del cop, mou el segon d'inici. «Treure notes» separa el baix de la resta de la cançó i busca on entra; si s'equivoca, posa tu el segon i torna a prémer-ho.", 'pista original de la app':"pista original de l'app", 'Clásicos de siempre':'Clàssics de sempre', 'Canción · media':'Cançó · mitjana', 'Canción · reto':'Cançó · repte', 'En la gruta del rey de la montaña':'A la gruta del rei de la muntanya', 'Tradicional de Nueva Orleans · melodía en Do':'Tradicional de Nova Orleans · melodia en Do', 'Canción marinera tradicional · en Re menor':'Cançó marinera tradicional · en Re menor', 'Edvard Grieg · riff en La menor':'Edvard Grieg · riff en La menor', 'Balada tradicional · melodía en La menor':'Balada tradicional · melodia en La menor', 'Tradicional inglesa · en La menor':'Tradicional anglesa · en La menor', 'Francisco Tárrega · melodía en Mi menor':'Francisco Tárrega · melodia en Mi menor', 'James Pierpont · estribillo en Do':'James Pierpont · tornada en Do', 'Himno tradicional · en Fa':'Himne tradicional · en Fa', 'Ludwig van Beethoven · tema en La menor':'Ludwig van Beethoven · tema en La menor', 'Difícil':'Difícil' });
+Object.assign(I18N.ca, { "Elige un MP3 o M4A de tu móvil: suena mientras tocas y se guarda solo en este dispositivo. Usa auriculares; si suena por el altavoz, el micrófono también la oye.":"Tria un MP3 o M4A del teu mòbil: sona mentre toques i es desa només en aquest dispositiu. Fes servir auriculars; si sona per l'altaveu, el micròfon també la sent.", "Vista previa de las primeras notas":"Vista prèvia de les primeres notes", "«Probar sincronía» pone la canción con clics en cada pulso: si el clic va antes o después del golpe, mueve el segundo de inicio. «Sacar notas» separa el bajo del resto de la canción y busca dónde entra; si se equivoca, pon tú el segundo y vuelve a pulsarlo.":"«Provar la sincronia» posa la cançó amb clics a cada pols: si el clic va abans o després del cop, mou el segon d'inici. «Treure notes» separa el baix de la resta de la cançó i busca on entra; si s'equivoca, posa tu el segon i torna a prémer-ho.", 'pista original de la app':"pista original de l'app", 'Clásicos de siempre':'Clàssics de sempre', 'Canción · media':'Cançó · mitjana', 'Canción · reto':'Cançó · repte', 'En la gruta del rey de la montaña':'A la gruta del rei de la muntanya', 'Tradicional de Nueva Orleans · melodía en Do':'Tradicional de Nova Orleans · melodia en Do', 'Canción marinera tradicional · en Re menor':'Cançó marinera tradicional · en Re menor', 'Edvard Grieg · riff en La menor':'Edvard Grieg · riff en La menor', 'Balada tradicional · melodía en La menor':'Balada tradicional · melodia en La menor', 'Tradicional inglesa · en La menor':'Tradicional anglesa · en La menor', 'Francisco Tárrega · melodía en Mi menor':'Francisco Tárrega · melodia en Mi menor', 'James Pierpont · estribillo en Do':'James Pierpont · tornada en Do', 'Himno tradicional · en Fa':'Himne tradicional · en Fa', 'Ludwig van Beethoven · tema en La menor':'Ludwig van Beethoven · tema en La menor', 'Difícil':'Difícil' });
 // ===== Afinador: la pala del instrumento, con sus clavijas y sus cuerdas =====
 Object.assign(I18N.ca, { 'Automático':'Automàtic', 'Afinar con Lola':'Afinar amb la Lola', 'Repetir':'Repetir', 'Saltar':'Saltar', 'Parar':'Parar', 'Oír':'Sentir', 'Oír la nota':'Sentir la nota', 'Toca una cuerda al aire':'Toca una corda a l\'aire', 'Toca una clavija para elegir esa cuerda':'Toca una clavilla per triar aquella corda', 'Activa el micrófono para empezar':'Activa el micròfon per començar',
   'Toca la cuerda {}':'Toca la corda {}', 'Tensa la clavija':'Tensa la clavilla', 'Afloja la clavija':'Afluixa la clavilla', 'Tensa poco a poco':'Tensa a poc a poc', 'Afloja poco a poco':'Afluixa a poc a poc', 'Un pelín más':'Una miqueta més', 'Un pelín menos':'Una miqueta menys',
