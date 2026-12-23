@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private android.speech.SpeechRecognizer sr;
     private String srBias = "", srParcial = "";
     private boolean srLargo, srSonido, srFin;
+    private android.widget.FrameLayout marco;
     private static final int REQ_VOZ = 77, REQ_AVISO = 78;
     private String srLang = "en-GB";
 
@@ -46,11 +47,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#1B1024"));
+        web.setBackgroundColor(Color.parseColor("#3FD1C0"));   // el mismo color que la entrada, para que no haya parpadeo
         // La página va dentro de un marco que deja sitio a las barras del móvil:
         // el navegador interno no hace caso del relleno puesto en él mismo.
-        android.widget.FrameLayout marco = new android.widget.FrameLayout(this);
-        marco.setBackgroundColor(Color.parseColor("#1B1024"));
+        marco = new android.widget.FrameLayout(this);
+        marco.setBackgroundColor(Color.parseColor("#3FD1C0"));
+        marco.postDelayed(() -> pintarFondo("#1B1024"), 7000);   // por si la página no avisara
         marco.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
         setContentView(marco);
 
@@ -177,6 +179,8 @@ public class MainActivity extends Activity {
                 RachaWidget.actualizarTodos(MainActivity.this);
                 RachaAviso.limpiar(MainActivity.this); RachaAviso.programar(MainActivity.this);
             }
+            // La entrada animada tiñe también las barras del móvil
+            @JavascriptInterface public void barColor(String c) { runOnUiThread(() -> pintarFondo(c)); }
             // ----- Avisos de racha -----
             @JavascriptInterface public String notifState() {
                 android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
@@ -350,6 +354,11 @@ public class MainActivity extends Activity {
         String ya = p.getString("codigos", ""); if (ya.contains(c)) return licEstado("repe").toString();
         p.edit().putString("codigos", ya.isEmpty() ? c : ya + "\n" + c).commit();
         org.json.JSONObject o = licEstado("ok"); if (o.optInt("left") <= 0) o = licEstado("vieja"); return o.toString();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void pintarFondo(String c) {
+        try { int k = Color.parseColor(c); if (marco != null) marco.setBackgroundColor(k); if (web != null) web.setBackgroundColor(k); getWindow().setStatusBarColor(k); getWindow().setNavigationBarColor(k); } catch (Exception e) { }
     }
 
     private Intent pedirVoz() {

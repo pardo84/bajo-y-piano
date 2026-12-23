@@ -116,3 +116,7 @@ El código va firmado con una clave que se calcula, dentro de GitHub Actions, a 
 - No avisa si no hay racha, si ya se ha practicado, si se ha acabado su horario o si la app está cerrada por licencia.
 - Todo se calcula en el propio móvil. No se envía nada a ningún servidor.
 - Lola se dibuja en `index.html` (`lolaSVG`). Las imágenes del widget (`android/res/drawable-nodpi/lola_*.png`) salen de ese mismo dibujo.
+
+## Vídeos de Lola
+
+Son 20 escenas animadas dibujadas en `index.html` (`VIDS`), sin archivos de vídeo. `vidWhy` decide cuándo salen: siempre al terminar un nivel, al superar una prueba de nivel o un simulacro; y, como mucho una vez al día, en rachas redondas, en la primera lección y cada 10 lecciones. No se repiten hasta haberlos visto todos.
