@@ -140,6 +140,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Los botones laterales mandan siempre en el volumen de la app, no en el del timbre
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         licReloj();
         // Puente para que la página pueda pedir la actualización
         updater = new Updater(this, web);
@@ -184,6 +186,11 @@ public class MainActivity extends Activity {
             }
             // La entrada animada tiñe también las barras del móvil
             @JavascriptInterface public void barColor(String c) { runOnUiThread(() -> pintarFondo(c)); }
+            // Volumen multimedia del móvil, de 0 a 100
+            @JavascriptInterface public int mediaVol() {
+                android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+                return am == null ? 100 : Math.round(100f * am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)));
+            }
             // La vista de la bola se toca en horizontal; al salir, el móvil vuelve a girar como quiera
             @JavascriptInterface public void orient(String o) { runOnUiThread(() -> setRequestedOrientation("land".equals(o) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)); }
             // ----- Avisos de racha -----
