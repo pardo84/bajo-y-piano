@@ -591,6 +591,30 @@ function yin(x, sr) {
   }
   return { f: sr / bt, rms, c: 1 - d[tau] };
 }
+// Afinador: precisa la frecuencia midiendo el pico del armónico 1 (o del 2 en notas graves, donde el
+// fundamental es débil) con una ventana de Hann. Sin esto, los armónicos altos de una cuerda real, que
+// suenan algo más agudos que la nota (inarmonicidad), hacen que una cuerda afinada parezca aguda.
+let HANN = null;
+function partialMag(x, sr, fr) {
+  const w = 2 * Math.PI * fr / sr, cw = Math.cos(w), sw = Math.sin(w); let re = 0, im = 0, c = 1, s = 0;
+  for (let i = 0; i < x.length; i++) { const v = x[i] * HANN[i]; re += v * c; im -= v * s; const nc = c * cw - s * sw; s = s * cw + c * sw; c = nc; }
+  return re * re + im * im;
+}
+function refinePitch(x, sr, f) {
+  if (!f) return f;
+  if (!HANN || HANN.length !== x.length) { HANN = new Float32Array(x.length); for (let i = 0; i < x.length; i++) HANN[i] = .5 - .5 * Math.cos(2 * Math.PI * i / (x.length - 1)); }
+  // Pico del armónico k: rejilla de ±60 cents cada 6 cents y ajuste parabólico sobre el logaritmo
+  const peak = k => {
+    let best = -1, bm = -1; const M = [];
+    for (let j = -10; j <= 10; j++) { const m = partialMag(x, sr, k * f * 2 ** (j * 6 / 1200)); M.push(m); if (m > bm) { bm = m; best = j + 10; } }
+    if (best <= 0 || best >= 20) return null;
+    const a = Math.log(M[best - 1] + 1e-12), b = Math.log(M[best] + 1e-12), c = Math.log(M[best + 1] + 1e-12), den = a + c - 2 * b;
+    return { f:f * 2 ** (((best - 10) + (den ? (a - c) / (2 * den) : 0)) * 6 / 1200), m:bm };
+  };
+  const p1 = peak(1), p2 = f < 140 ? peak(2) : null;
+  const use = p2 && (!p1 || p1.m < p2.m * .5) ? p2 : p1;
+  return use && Math.abs(1200 * Math.log2(use.f / f)) < 50 ? use.f : f;
+}
 function half(raw, out) {
   for (let i = 0; i < out.length; i++) out[i] = (raw[2 * i] + raw[2 * i + 1]) * 0.5;
   return out;
@@ -2479,9 +2503,9 @@ const Mic = {
       const c = ctx();
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
       this.src = c.createMediaStreamSource(this.stream);
-      this.an = c.createAnalyser(); this.an.fftSize = 4096;
+      this.an = c.createAnalyser(); this.an.fftSize = 16384;
       this.src.connect(this.an);
-      this.raw = new Float32Array(4096);
+      this.raw = new Float32Array(16384); this.raw4 = this.raw.subarray(16384 - 4096);
       this.fac = c.sampleRate > 30000 ? 2 : 1;
       this.x = new Float32Array(4096 / this.fac);
       this.sr = c.sampleRate / this.fac;
@@ -2497,8 +2521,10 @@ const Mic = {
   },
   tick() {
     this.an.getFloatTimeDomainData(this.raw);
-    const x = this.fac === 2 ? half(this.raw, this.x) : this.raw;
+    const x = this.fac === 2 ? half(this.raw4, this.x) : this.raw4;
     const r = yin(x, this.sr), t = ac.currentTime;
+    // En el afinador se precisa con una ventana más larga (16384 muestras, reducidas a unos 12 kHz)
+    if (this.fine && r.f) { const d = this.fac * 2, n = 16384 / d; if (!this.xl) this.xl = new Float32Array(n); for (let i = 0; i < n; i++) { let a = 0; for (let k = 0; k < d; k++) a += this.raw[i * d + k]; this.xl[i] = a / d; } r.f = refinePitch(this.xl, this.sr * this.fac / d, r.f); }
     const midi = r.f ? 69 + 12 * Math.log2(r.f / 440) : null;
     if (!r.f && r.rms < .02) this.noise = this.noise * .97 + r.rms * .03;
     const thr = Math.max(.008, this.noise * 4);
@@ -6773,7 +6799,7 @@ VIEWS.tuner = ({ l }) => {
     if (good) setMsg(ok.size === TS.length ? '¡Todas afinadas!' : ok.has(i) ? '¡Afinada! A por otra' : '¡Afinada!', 'g');
     else { setMsg(lost ? 'Muy desafinada: elige su clavija' : c < 0 ? (a < 12 ? 'Un pelín más' : a > 300 ? 'Tensa poco a poco' : 'Tensa la clavija') : a < 12 ? 'Un pelín menos' : a > 300 ? 'Afloja poco a poco' : 'Afloja la clavija', 'b'); feel(a > 60 ? 'uy' : 'explica'); }
   };
-  Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
+  Mic.fine = true; Mic.subs.add(sub); cleanup.push(() => { Mic.subs.delete(sub); Mic.fine = false; });
   const startMic = async () => {
     if (await Mic.start()) { if (!msg.isConnected) return; $('#tGo').hidden = true; $('#mErr').innerHTML = ''; mood = ''; mAt = 0; feel('calma'); rest(); }
     else if (msg.isConnected) $('#mErr').innerHTML = `<div class="note err">${micMsg()}${l ? ' Si ya lo tienes afinado, pulsa Terminar.' : ''}</div>`;
