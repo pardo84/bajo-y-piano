@@ -6,7 +6,7 @@
 <title>Lolalá</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijg1LjMgODUuMyAzNDEuNCAzNDEuNCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjIj48cmVjdCB4PSI4NS4zIiB5PSI4NS4zIiB3aWR0aD0iMzQxLjQiIGhlaWdodD0iMzQxLjQiIHJ4PSI4MiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjKSI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMzZmQxYzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMC43MiAzMS42MCkgc2NhbGUoMC44OCkiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTI2IiBmaWxsPSIjZmJmNWVlIi8+PGNpcmNsZSBjeD0iMzMyIiBjeT0iMTQwIiByPSI1MCIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI5MiIgcj0iMTIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYjEwMjQiIHN0cm9rZS13aWR0aD0iMTgiLz48cGF0aCBmaWxsPSIjMWIxMDI0IiBkPSJNMTI2LjggMzA2QTEzMCAxMzAgMCAxIDEgMzg1LjIgMzA2QzM3MiAyNjIgMzUwIDIzMiAzMTggMjA2QzI4MiAyNTAgMjE0IDI4NCAxMjYgMzA2WiIvPjxwYXRoIGQ9Ik0yMTAgMzAwSDMwMCIgc3Ryb2tlPSIjMWIxMDI0IiBzdHJva2Utd2lkdGg9IjIwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjE5NCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIyMDIiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PGNpcmNsZSBjeD0iMzE4IiBjeT0iMzA4IiByPSI1NyIgZmlsbD0iIzFiMTAyNCIvPjxjaXJjbGUgY3g9IjMxOCIgY3k9IjMwOCIgcj0iMzciIGZpbGw9IiNmYmY1ZWUiLz48Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDEiIHI9IjE5IiBmaWxsPSIjMWIxMDI0Ii8+PHBhdGggZD0iTTIyOCAzNzBoNTZhMjggMjcgMCAwIDEtNTYgMFoiIGZpbGw9IiMxYjEwMjQiIHN0cm9rZT0iIzFiMTAyNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvZz48L3N2Zz4=">
 <meta name="claude:search" content="Lolalá: app familiar para aprender bajo, guitarra, ukelele, piano y ajedrez desde cero. Varios usuarios, cada uno con sus cursos. En música, la partitura avanza y cada nota se marca en verde, amarillo o rojo según la toques bien, a destiempo o mal, con el instrumento real por micrófono; incluye afinador y ensayo con canciones. En ajedrez, lecciones con el movimiento de cada pieza y problemas de jaque y mate en uno.">
-<meta name="app-version" content="1.0.43" data-serial="BP-261223-0043" data-code="43" data-repo="">
+<meta name="app-version" content="1.0.44" data-serial="BP-261224-0044" data-code="44" data-repo="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
@@ -497,6 +497,40 @@ body.viendo{overflow:hidden}
   .songrow .item b{overflow-wrap:anywhere}#sList .songrow .item small{white-space:normal;overflow:visible}
   #sList .songrow.mine .item{padding-right:72px}
   .songrow .edit{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--line);box-shadow:none}
+.celbox.c2{padding:0;gap:0;overflow:hidden auto;border-radius:30px;--h1:#1f9f93;--h2:#3fd1c0;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.c2.s3{--h1:#e64b1f;--h2:#ffb020}.c2.s2,.c2.s1{--h1:#5b3fc9;--h2:#a98bff}.c2.s0{--h1:#3a2a52;--h2:#6a5590}
+.celhero{position:relative;height:236px;flex:none;overflow:hidden;background:radial-gradient(circle at 50% 70%,var(--h2),var(--h1) 78%)}
+.celrays{position:absolute;left:50%;top:66%;width:720px;height:720px;margin:-360px;background:repeating-conic-gradient(rgba(255,255,255,.17) 0 11deg,transparent 11deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%);animation:celray 40s linear infinite}
+@keyframes celray{to{transform:rotate(360deg)}}
+.celfloor{position:absolute;left:-10%;right:-10%;bottom:-46px;height:84px;border-radius:50%;background:var(--card)}
+.c2 .celav{position:absolute;left:50%;bottom:4px;width:132px;height:173px;margin-left:-66px}
+.c2 .celstars{position:absolute;left:0;right:0;top:12px;gap:92px;z-index:1}
+.c2 .celstars span{width:58px;height:58px;opacity:1;filter:grayscale(1) brightness(.55) opacity(.55)}.c2 .celstars span.on{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.c2 .celstars span:nth-child(1){transform:rotate(-14deg);margin-top:34px}.c2 .celstars span:nth-child(3){transform:rotate(14deg);margin-top:34px}.c2 .celstars span:nth-child(2){position:absolute;left:50%;margin-left:-29px;top:-6px;display:none}
+.c2 .celstars{gap:172px}.c2 .celstars span:nth-child(2){display:block;top:-8px}
+.c2 .celstars span.on{animation:celst .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes celst{0%{scale:2.6;opacity:0}60%{opacity:1}100%{scale:1;opacity:1}}
+.c2.s0 .celrays{opacity:.35}
+.celbody{margin-top:-3px;background:var(--card);padding:5px 18px 0;display:flex;flex-direction:column;gap:12px;position:relative}
+.c2 h2{font-size:34px;font-weight:900;letter-spacing:-.5px}.c2 .celmsg{font-size:16px;color:var(--mut);margin-top:-6px}
+.celwin{display:flex;gap:8px}.celt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:20px;padding:10px 4px 9px;line-height:1.1}
+.celic{width:34px;height:34px;margin-bottom:5px}.celic svg,.celic .coin{width:100%;height:100%;display:block}
+.celt b{font-size:23px;font-weight:900;font-variant-numeric:tabular-nums}.celt b i{font-style:normal;font-size:15px;color:var(--mut)}.celt small{font-size:12.5px;color:var(--mut)}
+.celring{transition:stroke-dasharray 1.1s cubic-bezier(.77,0,.175,1) .35s}
+.c2 .celnews{--k:#ffb020;width:100%;min-height:62px;text-align:left;color:inherit;font-weight:400;box-shadow:none;border-radius:20px;padding:9px 14px 9px 10px;gap:12px;border:2px solid color-mix(in srgb,var(--k) 55%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--k) 26%,var(--bg)),var(--bg) 75%);animation:celup .5s cubic-bezier(.23,1,.32,1) both}
+.c2 .celnews.violet{--k:#8a7dff}.c2 .celnews.fire{--k:#ff6a3d}.c2 .celnews.mint{--k:#3fd1c0}
+@keyframes celup{from{transform:translateY(14px);opacity:0}}
+.c2 .celnews>span:not(.celmeds){flex:1;min-width:0;display:flex;flex-direction:column}.c2 .celnews b{font-size:17px}.c2 .celnews small{font-size:14px;color:var(--mut)}.c2 .celnews>svg{width:42px;height:42px;flex:none}
+.c2 .celnews em{font-style:normal;font-weight:800;font-size:14px;color:var(--dk);background:var(--k);border-radius:99px;padding:5px 13px}
+.c2 .celbtns{display:flex;flex-direction:column;gap:4px;padding:16px 18px 14px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--card) 14px)}
+.c2 .celbtns>.pri{width:100%;min-height:56px;font-size:20px;font-weight:800;border-radius:18px}
+.celsec{display:flex;justify-content:center;gap:4px}.celsec button{background:none;box-shadow:none;color:var(--mut);min-height:44px;font-size:16px;flex:0 1 auto;padding:0 18px}
+.many .celhero{height:192px}.many .celav{width:108px;height:142px;margin-left:-54px}.many .celstars span{width:50px;height:50px}.many .celstars span:nth-child(2){margin-left:-25px}.many .celbody{gap:9px}.many .celt{padding:7px 4px}.c2.many .celnews{min-height:54px;padding-block:5px}
+@media(max-height:680px){.celhero{height:176px}.c2 .celav{width:100px;height:131px;margin-left:-50px}.c2 .celstars span{width:46px;height:46px}.c2 .celstars span:nth-child(2){margin-left:-23px}.c2 .celstars{gap:140px}.c2 h2{font-size:28px}}
+@media(orientation:landscape) and (max-height:560px){.celbox.c2{display:grid;grid-template-columns:250px 1fr;grid-template-rows:1fr auto;column-gap:0;width:min(740px,100%)}.c2 .celhero{grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;height:min(360px,calc(100dvh - 24px))}.c2 .celbtns{flex-direction:row;align-items:center;padding-block:8px}.c2 .celbtns>.pri{min-height:48px;flex:1}.c2 .celbody{grid-column:2;padding-top:14px}.c2 .celbtns{grid-column:2}.c2>.confetti{grid-column:1}.c2 h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.celrays,.c2 .celnews,.c2 .celstars span.on{animation:none}.celring{transition:none}}
+.crow{display:flex;gap:10px;flex-wrap:wrap}.plask .celbody{padding-top:14px;gap:10px}.plask .plo{width:100%;min-height:74px;display:flex;align-items:center;gap:14px;text-align:left;border-radius:20px;padding:10px 16px;background:var(--bg);color:inherit;box-shadow:none;border:2px solid var(--line);font-weight:400}.plask .plo.go{border-color:var(--acc);background:linear-gradient(100deg,color-mix(in srgb,var(--acc) 26%,var(--bg)),var(--bg))}.plo svg{width:40px;height:40px;flex:none}.plo b{display:block;font-size:18px}.plo small{color:var(--mut);font-size:14px}
+.pcfg{align-self:flex-end;margin:-4px 0 6px;font-size:14px;background:none;box-shadow:none;color:var(--mut);min-height:48px;text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -1008,69 +1042,79 @@ const avDefault = u => ({ skin:SKINS[1], hair:HAIRS[1], hs:u && u.kind === 'nino
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(c * k))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join(''); };
 
 let toonN = 0;
+// Mismo estilo que Lola: cabeza grande, ojos enormes con brillo, pelo con volumen, trazo de tinta y ropa con puños
 function toonSVG(a, opt) {
   opt = opt || {};
-  const id = 't' + (++toonN), H = a.hair, Hd = shade(H, .78), S = a.skin, Sd = shade(S, .86), on = a.on || {};
-  const head = opt.head;
-  const vb = head ? '34 14 132 132' : '0 0 200 262';
+  const id = 't' + (++toonN), INK = '#1b1024', CR = '#fff8ee', H = a.hair, Hd = shade(H, .66), Hl = shade(H, H === '#2b1d16' ? 2.6 : 1.45), S = a.skin, Sd = shade(S, .8), on = a.on || {}, head = opt.head, HG = `url(#${id}h)`;
+  const vb = head ? '6 -32 188 188' : '-12 -30 224 294';
+  const defs = `<defs><linearGradient id="${id}h" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${shade(H, H === '#2b1d16' ? 1.7 : 1.22)}"/><stop offset=".5" stop-color="${H}"/><stop offset="1" stop-color="${Hd}"/></linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(S, 1.06)}"/><stop offset="1" stop-color="${shade(S, .95)}"/></linearGradient><linearGradient id="${id}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(a.eyes, .62)}"/><stop offset=".45" stop-color="${a.eyes}"/><stop offset="1" stop-color="${shade(a.eyes, 1.75)}"/></linearGradient></defs>`;
+  const shine = d => `<path d="${d}" fill="none" stroke="${Hl}" stroke-width="5" stroke-linecap="round" opacity=".6"/>`, hp = d => `<path d="${d}" fill="${HG}"/>`;
   // Pelo de detrás de la cara
+  const tie = x => `<circle cx="${x}" cy="76" r="8.5" fill="#ff6a3d"/><path d="M${x - 4} 73 q4 -4 8 0" stroke="#ffd0b8" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   const back = {
-    largo:`<path d="M46 86 C40 40 70 24 100 24 C130 24 160 40 154 86 L158 150 Q130 160 100 156 Q70 160 42 150 Z" fill="${H}"/>`,
-    coletas:`<g class="pgL"><path d="M50 78 C28 74 18 98 22 122 C24 136 34 142 38 132 C34 116 40 100 54 92 Z" fill="${H}"/><circle cx="50" cy="80" r="7" fill="#ff6a9d"/></g><g class="pgR"><path d="M150 78 C172 74 182 98 178 122 C176 136 166 142 162 132 C166 116 160 100 146 92 Z" fill="${H}"/><circle cx="150" cy="80" r="7" fill="#ff6a9d"/></g>`,
-    mono:`<circle cx="100" cy="24" r="20" fill="${H}"/><circle cx="94" cy="18" r="6" fill="${shade(H, 1.25)}" opacity=".5"/>`,
-    rizado:`<g fill="${H}">${[[52,62],[62,42],[82,30],[104,26],[126,32],[144,46],[152,66],[46,84],[156,86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17"/>`).join('')}</g>`
-  }[a.hs] || '';
+    largo:hp('M33 78 C24 26 62 4 101 4 C140 4 177 28 167 78 C166 104 172 124 178 146 C180 162 160 168 148 156 L52 156 C40 168 20 162 22 146 C28 124 34 104 33 78Z') + shine('M31 134 Q35 118 36 104') + shine('M169 134 Q165 118 164 104'),
+    coletas:`<g class="pgL">${hp('M42 70 C14 60 -2 88 2 118 C4 138 16 150 24 142 C22 122 28 100 48 88Z')}${shine('M12 116 Q12 94 27 82')}${tie(37)}</g><g class="pgR">${hp('M158 70 C186 60 202 88 198 118 C196 138 184 150 176 142 C178 122 172 100 152 88Z')}${shine('M188 116 Q188 94 173 82')}${tie(163)}</g>`,
+    mono:`<g>${hp('M78 0 A24 24 0 1 1 126 0 A24 24 0 1 1 78 0Z')}<path d="M89 2 C88 -11 103 -16 112 -9 C119 -1 113 11 103 8 C96 4 99 -3 104 -2" fill="none" stroke="${Hl}" stroke-width="4.4" stroke-linecap="round" opacity=".65"/></g>`,
+    rizado:`<g fill="${HG}">${[[40, 60, 19], [50, 34, 20], [72, 16, 20], [100, 9, 21], [128, 16, 20], [150, 34, 20], [160, 60, 19], [33, 86, 17], [167, 86, 17], [38, 110, 14], [162, 110, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`
+  }[a.hs] || hp('M34 92 C26 38 60 10 101 10 C142 10 174 40 166 92 C164 108 158 118 150 122 L50 122 C42 118 36 108 34 92Z');
   // Flequillo y pelo de arriba
   const front = {
-    corto:`<path d="M44 86 C42 44 70 26 100 26 C132 26 160 44 156 86 C150 66 138 58 124 60 C116 50 96 48 84 58 C70 54 54 64 44 86 Z" fill="${H}"/><path class="tuft" d="M98 28 C96 18 104 12 112 14 C106 18 104 22 106 28 Z" fill="${H}"/>`,
-    largo:`<path d="M44 90 C42 44 70 26 100 26 C132 26 160 44 156 90 C150 64 132 54 112 56 C104 66 86 70 70 64 C58 68 48 78 44 90 Z" fill="${H}"/>`,
-    coletas:`<path d="M44 86 C42 44 70 26 100 26 C132 26 160 44 156 86 C148 62 128 54 100 56 C72 54 52 62 44 86 Z" fill="${H}"/>`,
-    rizado:`<path d="M46 84 C46 48 70 34 100 34 C130 34 154 48 154 84 C146 68 132 62 120 64 C110 56 92 56 82 64 C70 60 54 68 46 84 Z" fill="${H}"/>`,
-    mono:`<path d="M44 86 C42 44 70 30 100 30 C132 30 160 44 156 86 C150 60 128 50 100 52 C72 50 50 60 44 86 Z" fill="${H}"/>`,
-    punta:`<path d="M44 86 C44 60 50 46 56 40 L58 22 L70 34 L78 14 L90 30 L100 8 L110 30 L122 14 L130 34 L142 22 L144 40 C150 46 156 60 156 86 C148 64 132 58 100 58 C68 58 52 64 44 86 Z" fill="${H}"/>`
+    corto:hp('M35 88 C27 36 62 7 98 8 C92 2 94 -8 104 -12 C104 -4 110 0 118 -4 C122 0 122 6 118 10 C148 14 172 42 165 88 C161 72 154 62 143 55 C124 66 96 62 80 47 C70 62 50 68 35 88Z') + shine('M54 44 Q68 25 90 21') + `<path d="M118 22 Q134 26 146 38" fill="none" stroke="${Hl}" stroke-width="4" stroke-linecap="round" opacity=".4"/>`,
+    largo:hp('M35 90 C27 36 62 7 102 8 C144 9 173 42 165 90 C160 70 148 58 130 47 C108 68 66 68 35 90Z') + shine('M52 48 Q68 26 92 21'),
+    coletas:hp('M35 86 C27 36 62 8 100 8 C138 8 173 36 165 86 C158 62 136 48 103 42 L100 24 L97 42 C64 48 42 62 35 86Z') + shine('M52 44 Q64 27 84 21') + shine('M118 21 Q130 25 139 33') + `<path d="M100 10 V38" stroke="${Hd}" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>`,
+    rizado:`<g fill="${HG}">${[[50, 58, 16], [68, 44, 17], [92, 38, 17], [116, 40, 17], [137, 47, 16], [152, 62, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><g fill="none" stroke="${Hl}" stroke-width="4" stroke-linecap="round" opacity=".6"><path d="M58 38 q4 -9 13 -9"/><path d="M84 27 q5 -8 14 -6"/><path d="M112 28 q7 -5 13 1"/><path d="M43 54 q1 -8 7 -10"/><path d="M137 38 q7 0 10 7"/></g>`,
+    mono:hp('M35 88 C27 38 60 14 101 14 C142 14 173 40 165 88 C157 66 144 56 126 46 C104 64 62 66 35 88Z') + shine('M52 48 Q66 30 90 26') + '<path d="M120 20 Q134 23 147 32" fill="none" stroke="#ff6a3d" stroke-width="8.5" stroke-linecap="round"/>',
+    punta:hp('M35 88 C31 62 36 44 46 34 L44 10 L64 20 L70 -8 L88 10 L102 -18 L114 9 L134 -7 L138 20 L158 12 L154 36 C164 46 169 62 165 88 C158 68 150 58 140 50 L128 62 L116 46 L102 60 L88 45 L74 61 L62 49 C50 58 42 68 35 88Z') + shine('M58 36 Q72 22 88 21') + `<path d="M112 20 Q128 21 140 30" fill="none" stroke="${Hl}" stroke-width="4" stroke-linecap="round" opacity=".45"/>`
   }[a.hs] || '';
-  const eyes = [80, 120].map((x, k) => `<g class="eye" data-x="${x}"><ellipse cx="${x}" cy="90" rx="10" ry="12" fill="#fff"/><g class="pupil"><circle cx="${x}" cy="92" r="7" fill="${a.eyes}"/><circle cx="${x}" cy="92" r="3.4" fill="#1b1024"/><circle cx="${x + 2.6}" cy="88.6" r="2.4" fill="#fff"/></g><path class="lid" d="M${x - 11} 90 Q${x} 78 ${x + 11} 90" fill="none" stroke="#241530" stroke-width="2.6" stroke-linecap="round"/></g>`).join('');
-  const happy = [80, 120].map(x => `<path d="M${x - 9} 92 Q${x} 82 ${x + 9} 92" fill="none" stroke="#241530" stroke-width="4" stroke-linecap="round"/>`).join('');
-  const acc = [];
-  if (on.eyes === 'gafas') acc.push(`<g fill="none" stroke="#241530" stroke-width="3"><circle cx="80" cy="90" r="15"/><circle cx="120" cy="90" r="15"/><path d="M95 89 Q100 85 105 89 M65 88 L50 84 M135 88 L150 84"/></g>`);
-  if (on.eyes === 'sol') acc.push(`<g><rect x="62" y="80" width="34" height="22" rx="9" fill="#241530"/><rect x="104" y="80" width="34" height="22" rx="9" fill="#241530"/><path d="M96 88 h8 M62 86 L48 82 M138 86 L152 82" stroke="#241530" stroke-width="3"/><path d="M68 85 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M110 85 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>`);
-  if (on.head === 'gorra') acc.push(`<g><path d="M46 70 C46 30 154 30 154 70 Z" fill="${a.shirt}"/><path d="M46 70 Q100 62 154 70 Q170 72 176 80 Q140 74 100 76 Q60 74 44 76 Z" fill="${shade(a.shirt, .75)}"/><circle cx="100" cy="34" r="5" fill="${shade(a.shirt, .75)}"/></g>`);
-  if (on.head === 'lana') acc.push(`<g><path d="M44 74 C44 24 156 24 156 74 Z" fill="#ff4d6d"/><rect x="40" y="64" width="120" height="16" rx="8" fill="#fbf5ee"/><circle cx="100" cy="22" r="12" fill="#fbf5ee"/></g>`);
-  if (on.head === 'gorra_av') acc.push(`<g><path d="M46 70 C46 30 154 30 154 70 Z" fill="#e8343c"/><path d="M70 66 C70 40 130 40 130 66 Z" fill="#fbf5ee"/><path d="M92 54 l8 -10 l8 10 l-8 6 Z" fill="#2fa860"/><path d="M46 70 Q100 62 154 70 Q172 70 180 82 Q140 74 100 76 Q60 74 44 76 Z" fill="#e8343c"/><path d="M46 70 Q100 64 154 70" stroke="#fbf5ee" stroke-width="3" fill="none"/></g>`);
-  if (on.pin === 'pinta') acc.push(`<g><rect x="56" y="104" width="18" height="5" rx="2" fill="#d8202f"/><rect x="56" y="109" width="18" height="5" rx="2" fill="#ffd23a"/><rect x="126" y="104" width="18" height="5" rx="2" fill="#1f3f9a"/><rect x="126" y="109" width="18" height="5" rx="2" fill="#a3123a"/></g>`);
-  if (on.head === 'corona') acc.push(`<g><path d="M66 46 L70 16 L84 34 L100 10 L116 34 L130 16 L134 46 Z" fill="#ffb020" stroke="#b86e00" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="34" r="4" fill="#ff4d6d"/></g>`);
-  if (on.head === 'cascos') acc.push(`<g><path d="M40 94 C36 20 164 20 160 94" fill="none" stroke="#241530" stroke-width="9" stroke-linecap="round"/><rect x="30" y="80" width="20" height="32" rx="9" fill="#ff6a3d"/><rect x="150" y="80" width="20" height="32" rx="9" fill="#ff6a3d"/></g>`);
-  const neck = on.neck === 'corbata' ? `<path d="M96 142 h8 l4 6 l-4 34 l-4 6 l-4 -6 l-4 -34 Z" fill="#ff4d6d"/>`
-    : SCARVES[on.neck] ? (([c1, c2]) => `<g><path d="M74 140 Q100 152 126 140 L128 150 Q100 162 72 150 Z" fill="${c1}"/><path d="M84 145 L90 147 M98 148 L104 148 M112 147 L118 145" stroke="${c2}" stroke-width="5"/><path d="M110 150 L114 186 L126 186 L120 148 Z" fill="${c1}"/><path d="M111 160 L123 160 M112 172 L124 172" stroke="${c2}" stroke-width="5"/><path d="M114 186 l1 6 M118 186 l0 6 M122 186 l1 6" stroke="${c2}" stroke-width="2"/></g>`)(SCARVES[on.neck])
-    : on.neck === 'pajarita' ? `<path d="M100 146 L86 138 L86 154 Z M100 146 L114 138 L114 154 Z" fill="#ffb020"/><circle cx="100" cy="146" r="4" fill="#b86e00"/>` : '';
-  const pin = on.pin === 'estrella' ? `<path d="M118 160 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1 Z" fill="#ffb020" stroke="#b86e00" stroke-width="1.5"/>`
-    : on.pin === 'medalla' ? `<path d="M112 140 L118 158 L124 140" fill="none" stroke="#ff4d6d" stroke-width="4"/><circle cx="118" cy="164" r="8" fill="#ffb020" stroke="#b86e00" stroke-width="2"/>` : '';
-  const J = JERSEYS[on.body], vest = on.body === 'chaleco', sleeve = J ? J.base : vest ? '#fbf5ee' : a.shirt;
-  const TORSO = 'M70 146 Q100 134 130 146 L134 204 Q100 212 66 204 Z';
-  let torsoFill = `<path d="${TORSO}" fill="${a.shirt}"/>`;
+  const EX = [71, 129];
+  const eyes = EX.map((x, k) => { const s = k ? 1 : -1; return `<g class="eye" data-x="${x}"><ellipse cx="${x}" cy="90" rx="20" ry="23" fill="#fff"/><g class="pupil"><ellipse cx="${x - s * 2}" cy="92" rx="13.5" ry="16" fill="url(#${id}i)"/><ellipse cx="${x - s * 2}" cy="92" rx="7.6" ry="9.6" fill="${INK}"/><circle cx="${x - s * 2 + 5}" cy="85" r="5.2" fill="#fff"/><circle cx="${x - s * 2 - 5}" cy="99" r="2.6" fill="#fff" opacity=".9"/></g><path d="M${x - 20} 84 Q${x - 16} 66 ${x} 66 Q${x + 16} 66 ${x + 20} 84" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${/corto|punta/.test(a.hs) ? '' : `<path d="M${x + s * 19} 82 l${s * 7} -5" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/>`}<path d="M${x - 12} 111 Q${x} 116 ${x + 12} 111" fill="none" stroke="${Sd}" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></g>`; }).join('');
+  const happy = EX.map(x => `<path d="M${x - 17} 97 Q${x} 71 ${x + 17} 97" fill="none" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/>`).join('');
+  const brow = shade(H, H === '#e8e1d8' || H === '#e6b35a' ? .6 : .55);
+  // Complementos dibujados sobre la cabeza nueva
+  const acc = [], hat = {
+    gorra:`<path d="M31 62 C24 -2 70 -12 101 -12 C134 -12 176 0 169 62 Q100 42 31 62Z" fill="${a.shirt}"/><path d="M31 62 Q100 38 169 62 C190 62 200 70 202 80 Q150 58 100 64 Q58 66 33 72 Q29 68 31 62Z" fill="${shade(a.shirt, .72)}"/><path d="M52 26 Q66 4 92 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/><circle cx="101" cy="-12" r="6" fill="${shade(a.shirt, .72)}"/>`,
+    lana:`<circle cx="100" cy="-14" r="14" fill="${CR}"/><path d="M30 58 C26 -6 72 -12 100 -12 C128 -12 174 -6 170 58Z" fill="#ff4d6d"/><path d="M58 50 Q60 14 74 -4 M100 50 V-10 M142 50 Q140 14 126 -4" stroke="#d92f52" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="44" width="152" height="22" rx="11" fill="${CR}"/><path d="M42 50 v10 M62 50 v10 M82 50 v10 M102 50 v10 M122 50 v10 M142 50 v10 M160 50 v10" stroke="#dccfbd" stroke-width="3.4" stroke-linecap="round"/>`,
+    gorra_av:`<path d="M31 62 C24 -2 70 -12 101 -12 C134 -12 176 0 169 62 Q100 42 31 62Z" fill="#e8343c"/><path d="M64 52 C62 6 80 -11 101 -11 C122 -11 140 6 137 52 Q100 44 64 52Z" fill="${CR}"/><path d="M89 24 l12 -15 l12 15 l-12 9Z" fill="#2fa860"/><path d="M31 62 Q100 38 169 62 C190 62 200 70 202 80 Q150 58 100 64 Q58 66 33 72 Q29 68 31 62Z" fill="#b81f2b"/>`,
+    corona:`<path d="M52 36 L46 -8 L72 12 L100 -22 L128 12 L154 -8 L148 36 Q100 22 52 36Z" fill="#ffb020"/><path d="M52 36 Q100 22 148 36 L147 45 Q100 31 53 45Z" fill="#d98a00"/><circle cx="100" cy="14" r="6.5" fill="#ff4d6d"/><circle cx="72" cy="22" r="4" fill="#3fd1c0"/><circle cx="128" cy="22" r="4" fill="#3fd1c0"/><path d="M58 12 L60 26" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`,
+    cascos:`<path d="M27 88 C18 -26 182 -26 173 88" fill="none" stroke="#4a3a78" stroke-width="12" stroke-linecap="round"/><path d="M42 34 C54 6 78 -4 98 -5" fill="none" stroke="#9a86d8" stroke-width="4" stroke-linecap="round"/><rect x="13" y="70" width="27" height="46" rx="13" fill="#ff6a3d"/><rect x="160" y="70" width="27" height="46" rx="13" fill="#ff6a3d"/><path d="M20 82 v18 M180 82 v18" stroke="#ffd0b8" stroke-width="4" stroke-linecap="round"/>`
+  }[on.head];
+  if (on.pin === 'pinta') acc.push([[40, '#d8202f', '#ffd23a'], [138, '#1f3f9a', '#a3123a']].map(([x, c, d]) => `<rect x="${x}" y="114" width="22" height="6" rx="3" fill="${c}"/><rect x="${x}" y="121" width="22" height="6" rx="3" fill="${d}"/>`).join(''));
+  if (on.eyes === 'gafas') acc.push(`<g fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round">${EX.map(x => `<circle cx="${x}" cy="90" r="27"/>`).join('')}<path d="M97 88 Q100 85 103 88 M44 84 L36 80 M156 84 L164 80"/></g>${EX.map(x => `<path d="M${x - 20} 69 A29 29 0 0 1 ${x + 4} 61" fill="none" stroke="#6a4a90" stroke-width="2.4" stroke-linecap="round"/>`).join('')}`);
+  if (on.eyes === 'sol') acc.push(`<path d="M41 74 Q71 66 98 76 Q100 72 102 76 Q129 66 159 74 Q160 114 132 114 Q108 114 103 88 Q100 84 97 88 Q92 114 68 114 Q40 114 41 74Z" fill="${INK}"/><path d="M42 78 L34 74 M158 78 L166 74" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M53 82 l12 -2 M53 91 l6 -1 M114 82 l12 -2 M114 91 l6 -1" stroke="#fff" stroke-width="4.4" stroke-linecap="round" opacity=".7"/>`);
+  if (hat) acc.push(`<g>${hat}</g>`);
+  const neck = on.neck === 'corbata' ? `<path d="M93 150 h14 l-3 9 l6 28 l-10 10 l-10 -10 l6 -28Z" fill="#ff4d6d"/><path d="M96 168 l9 6 M94 178 l11 7" stroke="#ffc2d0" stroke-width="3" stroke-linecap="round"/>`
+    : SCARVES[on.neck] ? (([c1, c2]) => `<path d="M112 154 L116 194 L132 192 L126 152Z" fill="${c1}"/><path d="M114 166 L128 164 M115 180 L130 178" stroke="${c2}" stroke-width="6"/><path d="M66 146 Q100 166 134 146 L133 160 Q100 180 67 160Z" fill="${c1}"/><path d="M78 154 l2 12 M94 159 l0 12 M110 158 l-1 12 M125 152 l-3 12" stroke="${c2}" stroke-width="6"/>`)(SCARVES[on.neck])
+    : on.neck === 'pajarita' ? `<path d="M100 156 L82 146 Q79 156 82 167Z M100 156 L118 146 Q121 156 118 167Z" fill="#ffb020"/><circle cx="100" cy="156" r="5.4" fill="#d98a00"/>` : '';
+  const pin = on.pin === 'estrella' ? `<path d="M120 166 l3.6 7 7.6 1.2 -5.5 5.3 1.3 7.7 -7 -3.6 -7 3.6 1.3 -7.7 -5.5 -5.3 7.6 -1.2Z" fill="#ffb020" stroke="#b86e00" stroke-width="1.8" stroke-linejoin="round"/>`
+    : on.pin === 'medalla' ? `<path d="M88 148 L100 172 L112 148" fill="none" stroke="#ff4d6d" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="180" r="11" fill="#ffb020" stroke="#b86e00" stroke-width="2.4"/><path d="M100 173 l2.2 4.4 4.8 .7 -3.5 3.4 .8 4.8 -4.3 -2.3 -4.3 2.3 .8 -4.8 -3.5 -3.4 4.8 -.7Z" fill="#fff6d8"/>` : '';
+  const J = JERSEYS[on.body], vest = on.body === 'chaleco', main = J ? J.base : vest ? CR : a.shirt, sleeve = main, cuff = J ? J.trim : vest ? '#2f6fd0' : main === '#fbf5ee' ? '#ff6a3d' : CR;
+  const TORSO = 'M69 152 Q100 138 131 152 L137 212 Q100 224 63 212Z', HEM = 'M63.6 205 L63 214 Q100 227 137 214 L136.4 205 Q100 217 63.6 205Z';
+  let torsoFill = `<path d="${TORSO}" fill="${main}"/><path d="${HEM}" fill="${shade(main, .76)}"/><path d="M84 146 Q100 160 116 146 L114 153 Q100 166 86 153Z" fill="${shade(main, .76)}"/>`;
   if (J) {
-    let st = '';
-    if (J.stripe) for (let x = 100 - J.sw / 2 - J.sw * 6; x < 140; x += J.sw * 2) st += `<rect x="${x}" y="130" width="${J.sw}" height="90" fill="${J.stripe}"/>`;
-    torsoFill = `<clipPath id="${id}j"><path d="${TORSO}"/></clipPath><g clip-path="url(#${id}j)"><path d="${TORSO}" fill="${J.base}"/>${st}</g><path d="M88 140 Q100 150 112 140" fill="none" stroke="${J.trim}" stroke-width="4" stroke-linecap="round"/><text x="100" y="178" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="14" fill="${J.num}" stroke="${J.stripe ? '#fbf5ee' : 'none'}" stroke-width=".8">10</text>`;
+    let st = ''; if (J.stripe) for (let x = 100 - J.sw / 2 - J.sw * 6; x < 142; x += J.sw * 2) st += `<rect x="${x}" y="136" width="${J.sw}" height="92" fill="${J.stripe}"/>`;
+    torsoFill = `<clipPath id="${id}j"><path d="${TORSO}"/></clipPath><g clip-path="url(#${id}j)"><path d="${TORSO}" fill="${J.base}"/>${st}</g><path d="M84 146 Q100 160 116 146" fill="none" stroke="${J.trim}" stroke-width="6" stroke-linecap="round"/><path d="${HEM}" fill="${J.trim}"/><text x="100" y="195" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="900" font-size="24" fill="${J.num}" stroke="${J.stripe ? '#fbf5ee' : 'none'}" stroke-width="3" paint-order="stroke">10</text>`;
   }
-  if (vest) torsoFill = `<path d="${TORSO}" fill="#fbf5ee"/><path d="M70 146 Q82 140 92 140 L94 204 Q80 206 66 204 Z" fill="#2f6fd0"/><path d="M130 146 Q118 140 108 140 L106 204 Q120 206 134 204 Z" fill="#2f6fd0"/><rect x="74" y="168" width="14" height="10" rx="3" fill="#1f4f9a"/><rect x="112" y="168" width="14" height="10" rx="3" fill="#1f4f9a"/>`;
-  const arm = side => `<g class="arm${side}"><line x1="0" y1="0" x2="0" y2="24" stroke="${sleeve}" stroke-width="15" stroke-linecap="round"/><g class="fore${side}" transform="translate(0 24)"><line x1="0" y1="0" x2="0" y2="20" stroke="${S}" stroke-width="11" stroke-linecap="round"/><circle cy="24" r="8" fill="${vest ? '#2fa860' : S}"/></g></g>`;
-  const headG = `<g class="head">${back}<rect x="91" y="126" width="18" height="18" rx="6" fill="${Sd}"/><circle cx="44" cy="96" r="11" fill="${S}"/><circle cx="156" cy="96" r="11" fill="${S}"/><circle cx="100" cy="88" r="57" fill="${S}"/>
-    <ellipse cx="66" cy="110" rx="10" ry="6" fill="#ff6a9d" opacity=".35"/><ellipse cx="134" cy="110" rx="10" ry="6" fill="#ff6a9d" opacity=".35"/>
-    <g class="eyes">${eyes}</g><g class="happy" opacity="0">${happy}</g>
-    <path d="M74 72 q6 -4 12 0 M114 72 q6 -4 12 0" stroke="${Hd}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-    <path class="smile" d="M88 114 Q100 124 112 114" fill="none" stroke="#241530" stroke-width="3.6" stroke-linecap="round"/>
-    <g class="open" opacity="0"><path d="M86 112 Q100 134 114 112 Z" fill="#7a1f3a"/><path d="M93 123 Q100 118 107 123 Q100 130 93 123 Z" fill="#ff6a9d"/></g>
-    <ellipse cx="100" cy="104" rx="3.4" ry="2.4" fill="${Sd}"/>
-    ${front}${acc.join('')}</g>`;
-  if (head) return `<svg class="toon" viewBox="${vb}" aria-hidden="true">${headG}</svg>`;
-  return `<svg class="toon" viewBox="${vb}" aria-hidden="true" id="${id}">
-    <ellipse class="shadow" cx="100" cy="252" rx="42" ry="7" fill="#000" opacity=".28"/>
+  if (vest) torsoFill = `<path d="${TORSO}" fill="${CR}"/><path d="M69 152 Q80 146 91 144 L94 219 Q76 217 63 212Z" fill="#2f6fd0"/><path d="M131 152 Q120 146 109 144 L106 219 Q124 217 137 212Z" fill="#2f6fd0"/><rect x="69" y="184" width="19" height="15" rx="4" fill="#1f4f9a"/><rect x="112" y="184" width="19" height="15" rx="4" fill="#1f4f9a"/><path d="M69 189 h19 M112 189 h19" stroke="#ffd23a" stroke-width="2.6"/>`;
+  const HC = vest ? '#2fa860' : S;
+  const arm = side => { const s = side === 'L' ? 1 : -1; return `<g class="arm${side}"><path d="M0 0V24" stroke="${sleeve}" stroke-width="18" stroke-linecap="round"/><g class="fore${side}" transform="translate(0 24)"><path d="M0 0V13" stroke="${sleeve}" stroke-width="16.5" stroke-linecap="round"/><path d="M-7 15H7" stroke="${cuff}" stroke-width="6.5" stroke-linecap="round"/><path d="M${7 * s} 24 l${6 * s} 4 M-4 29 V34 M1.5 30 V36 M6.5 28 V33" stroke="${HC}" stroke-width="6" stroke-linecap="round"/><circle cy="25" r="9.4" fill="${HC}"/></g></g>`; };
+  const om = 'M76 117 Q100 124 124 117 Q125 146 100 146 Q75 146 76 117Z';
+  const headG = `<g class="head">${back}<circle cx="35" cy="98" r="12" fill="${S}"/><circle cx="165" cy="98" r="12" fill="${S}"/><path d="M31 97 q4 -5 8 0 M161 97 q4 -5 8 0" stroke="${Sd}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M38 88 C38 50 64 33 100 33 C136 33 162 50 162 88 C162 128 136 151 100 151 C64 151 38 128 38 88Z" fill="url(#${id}s)"/>
+    <ellipse cx="52" cy="121" rx="13" ry="8" fill="#ff5a6e" opacity=".42"/><ellipse cx="148" cy="121" rx="13" ry="8" fill="#ff5a6e" opacity=".42"/>
+    ${front}<g class="eyes">${eyes}</g><g class="happy" opacity="0">${happy}</g>
+    <path d="M54 58 Q69 48 84 57 M116 57 Q131 48 146 58" stroke="${on.eyes === 'gafas' ? 'none' : brow}" stroke-width="6.4" fill="none" stroke-linecap="round"/>
+    <path d="M95 110 Q100 114 105 110" fill="none" stroke="${Sd}" stroke-width="4" stroke-linecap="round"/>
+    <path class="smile" d="M83 124 Q100 141 117 124" fill="none" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/>
+    <g class="open" opacity="0"><clipPath id="${id}m"><path d="${om}"/></clipPath><g clip-path="url(#${id}m)"><rect x="70" y="110" width="60" height="42" fill="#6b1230"/><ellipse cx="103" cy="147" rx="16" ry="10" fill="#ff7f9c"/><path d="M74 113 Q100 123 126 113 V124 Q100 132 74 124Z" fill="#fff"/></g><path d="${om}" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linejoin="round"/></g>
+    ${acc.join('')}</g>`;
+  if (head) return `<svg class="toon" viewBox="${vb}" aria-hidden="true">${defs}${headG}</svg>`;
+  const shoe = s => `<g transform="translate(100 0) scale(${s} 1) translate(-100 0)"><path d="M68 250 C67 237 82 235 97 237 V251 H71 Q68 251 68 250Z" fill="#ff6a3d"/><path d="M69 251 H96" stroke="${CR}" stroke-width="5.4" stroke-linecap="round"/><path d="M82 240 l6 3 M79 243 l6 3" stroke="${CR}" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  return `<svg class="toon" viewBox="${vb}" aria-hidden="true" id="${id}">${defs}
+    <ellipse class="shadow" cx="100" cy="254" rx="44" ry="7" fill="#000" opacity=".28"/>
     <g class="root"><g class="body">
-      <rect x="80" y="196" width="17" height="44" rx="8" fill="${a.pants}"/><rect x="103" y="196" width="17" height="44" rx="8" fill="${a.pants}"/>
-      <ellipse cx="86" cy="243" rx="15" ry="8" fill="#fbf5ee"/><ellipse cx="114" cy="243" rx="15" ry="8" fill="#fbf5ee"/><path d="M71 246 Q86 252 101 246 M99 246 Q114 252 129 246" stroke="#ff6a3d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <g class="torso">${torsoFill}<path d="M70 186 Q100 194 130 186 L134 204 Q100 212 66 204 Z" fill="${a.pants}"/>${neck}${pin}</g>
-      <g transform="translate(70 152)">${arm('L')}</g><g transform="translate(130 152)">${arm('R')}</g>
+      <path d="M86 206V240 M114 206V240" stroke="${a.pants}" stroke-width="19" stroke-linecap="round"/><path d="M78 236 H95 M105 236 H122" stroke="${shade(a.pants, .72)}" stroke-width="4.5" stroke-linecap="round"/>${shoe(1)}${shoe(-1)}
+      <g class="torso">${torsoFill}${neck}${pin}</g>
+      <g transform="translate(70 162)">${arm('L')}</g><g transform="translate(130 162)">${arm('R')}</g>
       ${headG}
     </g></g></svg>`;
 }
@@ -1362,39 +1406,44 @@ function celebrate(sum, o) {
   vidPlay(id, { sub:w.sub }, () => celebrar(sum, o));
 }
 function celebrar(sum, o) {
-  const dlg = document.getElementById('cel'), kid = curProf().kind === 'nino';
-  const s = o.stars;
+  const dlg = document.getElementById('cel'), kid = curProf().kind === 'nino', s = o.stars, win = s == null || s > 0;
   const title = o.title ? o.title : s == null ? '¡Bien hecho!' : s === 3 ? '¡Perfecto!' : s >= 1 ? '¡Superado!' : 'Casi... ¡otra vez!';
-  const pct = Math.min(1, sum.after / sum.goal);
-  dlg.innerHTML = `<div class="celbox" role="dialog" aria-modal="true" aria-labelledby="celT">
-    ${kid && s ? '<div class="confetti" aria-hidden="true">' + Array.from({ length:18 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${['#ff6a3d', '#3fd1c0', '#ffb020', '#ff4d6d', '#8a7dff'][k % 5]};animation-delay:${(k % 6) * 60}ms"></i>`).join('') + '</div>' : ''}
-    <div class="celtop"><div class="celav" id="celAv"></div><div class="celhead">
-    <h2 id="celT" tabindex="-1">${title}</h2>
-    ${s ? `<div class="celstars" aria-label="${s} de 3 estrellas">${[0, 1, 2].map(k => `<span class="${k < s ? 'on' : ''}" style="animation-delay:${200 + k * 160}ms">${STAR}</span>`).join('')}</div>` : ''}
-    <div class="celrow"><div class="celpill">+${sum.xp} <small>puntos</small></div>${sum.coins ? `<div class="celpill">${COIN} +${sum.coins}</div>` : ''}</div>
-    </div></div>
-    ${o.msg ? `<p class="small celmsg">${o.msg}</p>` : ''}
-    <div class="celgoal"><div class="row small" style="justify-content:space-between"><span>Meta de hoy</span><span>${Math.min(sum.after, sum.goal)} / ${sum.goal}</span></div><div class="meter"><i style="width:${Math.min(1, sum.before / sum.goal) * 100}%" data-to="${pct * 100}"></i></div></div>
-    ${sum.met ? `<div class="celnews">${ringSVG(1, 1, 32)}<span><b>¡Meta de puntos cumplida!</b></span></div>` : ''}
-    ${sum.streakUp ? `<div class="celnews">${FLAME()}<span><b>¡Hoy ya cuenta!</b> Racha de ${sum.streak} ${sum.streak === 1 ? 'día' : 'días'}</span></div>` : ''}
-    ${sum.frzWon ? `<div class="celnews">${SHIELD}<span><b>¡Protector de racha!</b> Salva un día sin practicar</span></div>` : ''}
-    ${sum.badges.length === 1 ? `<div class="celnews">${badgeSVG(sum.badges[0], true)}<span><b>Insignia nueva:</b> ${sum.badges[0].t}</span></div>` : ''}
-    ${sum.badges.length > 1 ? `<div class="celnews"><span class="celmeds">${sum.badges.slice(0, 4).map(b => badgeSVG(b, true)).join('')}</span><span><b>${sum.badges.length} insignias nuevas:</b> ${sum.badges.map(b => b.t).join(', ')}</span></div>` : ''}
-    ${sum.dipl ? `<div class="celnews">${badgeSVG(BADGES.find(b => b.id === 'diploma'), true)}<span><b>¡Nivel terminado!</b> Diploma nuevo</span></div>` : ''}
-    <div class="row celbtns">${sum.dipl ? '<button class="sec" id="celDip">Ver diploma</button>' : sum.badges.length ? '<button class="sec" id="celBdg">Ver insignias</button>' : ''}${(o.buttons || []).map((b, k) => `<button class="${b.pri ? 'pri' : 'sec'}" data-cb="${k}">${b.t}</button>`).join('')}</div>
+  const bs = o.buttons || [], pk = Math.max(0, bs.findIndex(b => b.pri)), g0 = Math.min(1, sum.before / sum.goal) * 100, g1 = Math.min(1, sum.after / sum.goal) * 100, B = id => badgeSVG(BADGES.find(b => b.id === id), true);
+  // Premios: cada uno es una tarjeta; si se puede ver, se toca
+  const news = [
+    sum.dipl && { c:'gold', i:B('diploma'), t:'¡Nivel terminado!', d:'Diploma nuevo', id:'celDip', a:'Ver diploma' },
+    sum.badges.length && { c:'violet', i:sum.badges.length > 1 ? `<span class="celmeds">${sum.badges.slice(0, 3).map(b => badgeSVG(b, true)).join('')}</span>` : badgeSVG(sum.badges[0], true), t:sum.badges.length > 1 ? `${sum.badges.length} insignias nuevas` : 'Insignia nueva', d:sum.badges.map(b => b.t).join(', '), id:'celBdg', a:'Ver insignias' },
+    sum.streakUp && { c:'fire', i:FLAME(), t:'¡Hoy ya cuenta!', d:`Racha de ${sum.streak} ${sum.streak === 1 ? 'día' : 'días'}` },
+    sum.met && !sum.streakUp && { c:'mint', i:ringSVG(1, 1, 40), t:'¡Meta de puntos cumplida!', d:'' },
+    sum.frzWon && { c:'mint', i:SHIELD, t:'¡Protector de racha!', d:'Salva un día sin practicar' }
+  ].filter(Boolean);
+  const col = ['#ff6a3d', '#3fd1c0', '#ffb020', '#ff6a9d', '#8a7dff', '#fff8ee'];
+  dlg.innerHTML = `<div class="celbox c2 s${s == null ? 'n' : s}${news.length > 1 ? ' many' : ''}" role="dialog" aria-modal="true" aria-labelledby="celT">
+    <div class="celhero"><div class="celrays" aria-hidden="true"></div>
+      ${win ? '<div class="confetti" aria-hidden="true">' + Array.from({ length:kid || s === 3 ? 26 : 12 }, (_, k) => `<i style="left:${(k * 37 + 5) % 100}%;background:${col[k % 6]};animation-delay:${(k % 9) * 90}ms;border-radius:${k % 3 ? 2 : 9}px"></i>`).join('') + '</div>' : ''}
+      ${s != null ? `<div class="celstars" aria-label="${s} de 3 estrellas">${[0, 1, 2].map(k => `<span class="${k < s ? 'on' : ''}" style="animation-delay:${250 + k * 200}ms">${STAR}</span>`).join('')}</div>` : ''}
+      <div class="celfloor" aria-hidden="true"></div><div class="celav" id="celAv"></div></div>
+    <div class="celbody"><h2 id="celT" tabindex="-1">${title}</h2>
+      ${o.msg ? `<p class="celmsg">${o.msg}</p>` : ''}
+      <div class="celwin"><div class="celt"><span class="celic">${BOLT}</span><b data-up="${sum.xp}">+${sum.xp}</b><small>puntos</small></div>${sum.coins ? `<div class="celt"><span class="celic">${COIN}</span><b data-up="${sum.coins}">+${sum.coins}</b><small>${sum.coins === 1 ? 'moneda' : 'monedas'}</small></div>` : ''}<div class="celt celgoal"><span class="celic"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="celring" cx="20" cy="20" r="16" fill="none" stroke="var(--tl)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${g0} 100" data-to="${g1}" transform="rotate(-90 20 20)"/>${g1 >= 100 ? '<path d="M13 20.5l5 5 9-10" fill="none" stroke="#fff8ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg></span><b>${Math.min(sum.after, sum.goal)}<i>/${sum.goal}</i></b><small>meta de hoy</small></div></div>
+      ${news.map((n, k) => { const T = n.id ? 'button' : 'div'; return `<${T} class="celnews ${n.c}" style="animation-delay:${700 + k * 130}ms"${n.id ? ` id="${n.id}" aria-label="${n.t} ${n.d}. ${n.a}"` : ''}>${n.i}<span><b>${n.t}</b>${n.d ? `<small>${n.d}</small>` : ''}</span>${n.id ? `<em>Ver</em>` : ''}</${T}>`; }).join('')}
+    </div>
+    <div class="celbtns">${bs.length ? `<button class="pri" data-cb="${pk}">${bs[pk].t}</button>` : ''}${bs.length > 1 ? `<div class="celsec">${bs.map((b, k) => k === pk ? '' : `<button data-cb="${k}">${b.t}</button>`).join('')}</div>` : ''}</div>
   </div>`;
   dlg.hidden = false; document.body.classList.add('modal');
-  buzz(sum.badges.length || sum.dipl || sum.frzWon || sum.met ? 'big' : (o.stars == null || o.stars > 0) ? 'good' : 'tap');
+  buzz(sum.badges.length || sum.dipl || sum.frzWon || sum.met ? 'big' : win ? 'good' : 'tap');
   const tn = toon(dlg.querySelector('#celAv'), P.av, { calm:!kid });
-  tn.act(s === 0 ? 'hop' : 'cheer'); if (kid && s) tn.act('cheer');
-  requestAnimationFrame(() => requestAnimationFrame(() => { const m = dlg.querySelector('.celgoal i'); if (m) m.style.width = m.dataset.to + '%'; }));
+  tn.act(s === 0 ? 'hop' : 'cheer'); if (win) tn.act('cheer');
+  // Los números suben hasta el premio y el anillo se llena
+  const t0 = performance.now(), ups = [...dlg.querySelectorAll('[data-up]')], count = t => { const k = Math.min(1, Math.max(0, (t - t0 - 350) / 700)); ups.forEach(e => { e.textContent = '+' + Math.round(e.dataset.up * (1 - (1 - k) ** 3)); }); if (k < 1 && ups[0].isConnected) requestAnimationFrame(count); };
+  if (!REDUCED.matches) requestAnimationFrame(count);
+  requestAnimationFrame(() => requestAnimationFrame(() => { const m = dlg.querySelector('.celring'); if (m) m.style.strokeDasharray = m.dataset.to + ' 100'; }));
   const close = () => { dlg.hidden = true; dlg.innerHTML = ''; document.body.classList.remove('modal'); };
-  dlg.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { close(); o.buttons[+b.dataset.cb].go(); });
+  dlg.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { close(); bs[+b.dataset.cb].go(); });
   const dp = dlg.querySelector('#celDip'); if (dp) dp.onclick = () => { close(); go('diploma', { key:sum.dipl }); };
   const bd = dlg.querySelector('#celBdg'); if (bd) bd.onclick = () => { close(); go('badges'); };
-  dlg.querySelector('h2').focus();
+  dlg.querySelector('h2').focus({ preventScroll:true });
 }
-
 
 // ===== Lola: la profe y la cara de la app. Moño, gafas enormes y boca grande, como en el logo =====
 // Cada gesto: párpado (alto e inclinación), pupila, cejas (giro y altura), boca, brazos y extras
@@ -2213,6 +2262,8 @@ function bassFeat(x, slots, dur) {
   const n = slots.length, FQ = m => 440 * 2 ** ((m - 69) / 12), lg = v => Math.max(-6, Math.min(6, Math.log(v + 1e-6))), A = (t, f, w) => bassProbe(x, t, f, w)[0], raw = [];
   const wr = p => p - 2 * Math.PI * Math.round(p / (2 * Math.PI)); let pm = 33;
   slots.forEach((s, q) => { const m = s.m0; s.fq = FQ(m); const d = dur(q), t = s.t + d * .55; let b = 0, bf = s.fq; for (const c of [-.35, -.18, 0, .18, .35]) { const f = FQ(m + c), a = A(t, f, .24); if (a > b) { b = a; bf = f; } } s.fq = bf; s.a = b; });
+  // Frecuencia exacta de cada casilla, por el avance de la fase
+  slots.forEach((s, q) => { const d = dur(q), t = s.t + d * .65, h = d * .16, a = bassProbe(x, t - h, s.fq, d * .5), b = bassProbe(x, t + h, s.fq, d * .5); s.ff = s.fq + Math.max(-2.5, Math.min(2.5, wr(b[1] - a[1]) / (4 * Math.PI * h))); });
   const srt = slots.map(s => s.a).sort((p, q) => p - q), Q = srt[Math.floor(n * .7)] + 1e-6; let r2 = 0; for (let i = 0; i < x.length; i += 3) r2 += x[i] * x[i]; const RM = Math.sqrt(r2 * 3 / x.length) + 1e-6;
   const pre = [], att = [];
   slots.forEach((s, q) => {
@@ -2222,14 +2273,16 @@ function bassFeat(x, slots, dur) {
     const tb = s.t - .07, ta = s.t + .08, b0 = bassProbe(x, tb, f, .11), a0 = bassProbe(x, ta, f, .11), nb = side(tb, .13), na = side(ta, .13), dip = Math.min(A(s.t - .025, f, .07), A(s.t, f, .07), A(s.t + .02, f, .07));
     // Salto de fase: una nota que sigue sonando avanza sin saltos
     const dp = Math.abs(wr(a0[1] - b0[1])) / Math.PI, b2 = A(tb, 2 * f, .11), a2 = A(ta, 2 * f, .11), b3 = A(tb, 3 * f, .11), a3 = A(ta, 3 * f, .11);
-    att.push([lg(a0[0] / (b0[0] + 1e-5)), dp, lg(b0[0] / Q), lg(a0[0] / Q), lg(dip / (Math.min(a0[0], b0[0]) + 1e-5)), lg(na / (nb + 1e-5)), lg(na / (a0[0] + 1e-5)), lg(a2 / (b2 + 1e-5)), lg(a3 / (b3 + 1e-5)), q && slots[q - 1].m0 === s.m0 ? 0 : 1, Math.min(3, s.on) / 3, dp * Math.max(0, Math.min(1, 1 + lg(b0[0] / Q) / 2))]);
+    // Antes del golpe y cuando el bombo ya se ha apagado: si la onda encaja, es la misma nota que sigue
+    const p = q ? slots[q - 1] : s, same = p.m0 === s.m0, fc = same ? (p.ff + s.ff) / 2 : s.ff, W1 = d * .46, u0 = bassProbe(x, s.t - d * .3, fc, W1), u1 = bassProbe(x, s.t + d * .66, fc, W1), g = q && same ? Math.min(...[-.6, -.3, 0, .3, .6].map(e => Math.abs(wr(u1[1] - u0[1] - 2 * Math.PI * e * d * .96)) + Math.abs(e) * .5)) / Math.PI : 1;
+    att.push([g, lg(u1[0] / (u0[0] + 1e-5)), lg(Math.min(A(s.t + d * .3, f, d * .4), A(s.t + d * .12, f, d * .4)) / (Math.min(u0[0], u1[0]) + 1e-5)), Math.abs(p.ff - s.ff) / 2, lg(a0[0] / (b0[0] + 1e-5)), dp, lg(b0[0] / Q), lg(a0[0] / Q), lg(dip / (Math.min(a0[0], b0[0]) + 1e-5)), lg(na / (nb + 1e-5)), lg(na / (a0[0] + 1e-5)), lg(a2 / (b2 + 1e-5)), lg(a3 / (b3 + 1e-5)), q && slots[q - 1].m0 === s.m0 ? 0 : 1, Math.min(3, s.on) / 3, dp * Math.max(0, Math.min(1, 1 + lg(b0[0] / Q) / 2))]);
   });
   // Cada casilla ve también a sus vecinas
   const Z = pre[0].map(() => 0), ctx2 = (P, k) => P[k] || Z;
   return { pre: pre.map((p, q) => [...p, ...ctx2(pre, q - 1).slice(0, 8), ...ctx2(pre, q + 1).slice(0, 8)]), att: att.map((a, q) => [...a, ...pre[q].slice(0, 8), ...ctx2(pre, q - 1).slice(0, 8)]) };
 }
 // Dos redes pequeñas entrenadas con 300 mezclas propias: ¿suena el bajo? y ¿pulsa una nota nueva?
-const BNET = {"pre":{"mu":[-1.34,-1.64,2.07,1.42,-0.26,-1.32,-1.67,-1.61,-0.15,-3.63,-2.2,0.22,-1.34,-1.64,2.07,1.42,-0.26,-1.32,-1.67,-1.61,-1.33,-1.64,2.07,1.42,-0.25,-1.33,-1.67,-1.61],"sd":[2.18,2.21,2.55,2.73,2.44,2.04,2.03,2.06,0.54,1.71,2.08,2.23,2.18,2.21,2.55,2.74,2.44,2.04,2.03,2.06,2.18,2.21,2.56,2.73,2.44,2.04,2.03,2.06],"w1":[[0.06,-0.04,0.06,0.0,0.06,-0.07,0.0,-0.02,0.11,-0.05,-0.17,-0.02,-0.01,-0.0,0.01,-0.03,-0.04,-0.02,0.01,-0.03,0.01,-0.03,0.0,-0.05,-0.03,-0.01,0.01,-0.02],[0.09,0.21,0.01,0.12,0.26,-0.15,0.0,-0.11,-0.22,0.17,0.37,-0.02,-0.03,-0.06,-0.05,-0.0,0.04,-0.02,-0.01,-0.01,-0.01,-0.04,-0.01,0.04,0.11,-0.04,-0.03,-0.03],[0.03,-0.02,0.03,-0.0,0.03,-0.03,0.0,-0.01,0.05,-0.02,-0.07,-0.01,-0.0,-0.0,-0.0,-0.02,-0.02,-0.01,-0.0,-0.01,-0.0,-0.02,-0.0,-0.03,-0.01,-0.01,0.0,-0.01],[0.01,-0.11,-0.1,-0.08,0.19,-0.25,0.08,-0.08,0.14,0.15,-0.37,-0.02,-0.03,-0.02,-0.01,-0.06,-0.0,-0.06,0.06,-0.01,-0.01,-0.03,-0.07,-0.07,0.01,-0.07,0.07,-0.01],[0.04,-0.06,0.06,0.0,0.06,-0.1,-0.1,-0.09,-0.04,-0.09,-0.07,-0.01,-0.01,-0.01,0.03,-0.01,0.01,-0.08,-0.09,-0.13,0.01,-0.03,0.03,-0.02,0.01,-0.07,-0.08,-0.1],[0.04,-0.05,0.05,0.0,0.06,-0.1,-0.11,-0.09,-0.05,-0.08,-0.06,-0.01,-0.0,-0.01,0.03,-0.01,0.01,-0.08,-0.1,-0.14,0.01,-0.03,0.03,-0.02,0.01,-0.07,-0.09,-0.11],[-0.04,0.05,-0.05,-0.0,-0.06,0.1,0.1,0.09,0.04,0.09,0.07,0.01,0.01,0.01,-0.03,0.01,-0.01,0.08,0.1,0.13,-0.01,0.03,-0.03,0.02,-0.01,0.07,0.09,0.11],[0.06,-0.04,0.05,0.0,0.06,-0.07,0.0,-0.02,0.1,-0.05,-0.16,-0.01,-0.01,-0.0,0.01,-0.03,-0.03,-0.01,0.01,-0.03,0.01,-0.03,0.0,-0.05,-0.02,-0.01,0.01,-0.02],[0.05,-0.03,0.05,0.0,0.05,-0.06,0.0,-0.02,0.09,-0.04,-0.14,-0.01,-0.01,-0.0,0.01,-0.03,-0.03,-0.01,0.0,-0.03,0.0,-0.03,0.0,-0.04,-0.02,-0.01,0.01,-0.01],[0.06,-0.03,0.05,0.0,0.05,-0.06,0.0,-0.02,0.1,-0.04,-0.14,-0.01,-0.01,-0.0,0.01,-0.03,-0.03,-0.01,0.0,-0.03,0.01,-0.03,0.0,-0.04,-0.02,-0.01,0.01,-0.01],[-0.04,0.06,-0.05,-0.0,-0.06,0.1,0.1,0.09,0.05,0.09,0.07,0.01,0.01,0.01,-0.03,0.01,-0.01,0.08,0.1,0.13,-0.01,0.03,-0.03,0.02,-0.01,0.07,0.09,0.11],[0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0],[0.01,-0.11,-0.1,-0.08,0.19,-0.25,0.08,-0.08,0.14,0.15,-0.37,-0.02,-0.03,-0.02,-0.01,-0.06,-0.0,-0.06,0.06,-0.01,-0.01,-0.03,-0.07,-0.07,0.01,-0.07,0.07,-0.01],[0.02,0.1,-0.03,0.04,0.02,0.08,-0.1,-0.04,-0.2,0.13,0.25,0.0,0.03,0.04,-0.02,0.0,0.13,-0.1,-0.13,-0.14,-0.01,0.04,0.0,0.03,0.09,-0.1,-0.15,-0.12],[0.01,-0.11,-0.09,-0.08,0.17,-0.24,0.07,-0.08,0.13,0.14,-0.35,-0.02,-0.02,-0.02,-0.02,-0.06,-0.0,-0.06,0.06,-0.01,-0.01,-0.03,-0.07,-0.07,0.01,-0.06,0.06,-0.01],[-0.05,0.03,-0.04,-0.0,-0.05,0.06,-0.0,0.02,-0.09,0.04,0.13,0.01,0.01,0.0,-0.01,0.03,0.03,0.01,-0.0,0.03,-0.0,0.03,-0.0,0.04,0.02,0.01,-0.01,0.01],[0.06,-0.04,0.05,0.0,0.06,-0.07,0.0,-0.02,0.1,-0.05,-0.16,-0.01,-0.01,-0.0,0.01,-0.03,-0.03,-0.02,0.01,-0.03,0.01,-0.03,0.0,-0.05,-0.03,-0.01,0.01,-0.02],[-0.04,0.05,-0.05,-0.0,-0.06,0.1,0.1,0.09,0.05,0.09,0.07,0.01,0.0,0.01,-0.03,0.01,-0.01,0.08,0.1,0.13,-0.01,0.03,-0.03,0.02,-0.01,0.07,0.09,0.11],[-0.01,0.1,0.09,0.08,-0.17,0.23,-0.06,0.07,-0.13,-0.13,0.34,0.02,0.02,0.02,0.02,0.06,0.0,0.06,-0.05,0.01,0.01,0.03,0.06,0.07,-0.01,0.06,-0.06,0.01],[0.01,-0.01,0.01,-0.0,0.01,-0.01,0.0,-0.0,0.01,-0.01,-0.02,-0.0,-0.0,-0.0,-0.0,-0.01,-0.01,-0.0,-0.0,-0.0,-0.0,-0.01,-0.0,-0.01,-0.0,-0.0,0.0,-0.0],[-0.07,0.04,-0.06,-0.0,-0.07,0.07,-0.01,0.02,-0.11,0.05,0.17,0.02,0.01,0.0,-0.01,0.03,0.04,0.02,-0.01,0.03,-0.01,0.03,-0.0,0.05,0.03,0.01,-0.01,0.02],[-0.01,0.01,-0.01,0.0,-0.01,0.01,-0.0,0.0,-0.01,0.01,0.02,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.0,0.0,0.01,0.0,0.01,0.0,0.0,-0.0,0.0],[-0.06,0.04,-0.05,-0.0,-0.06,0.06,-0.0,0.02,-0.1,0.04,0.15,0.01,0.01,0.0,-0.01,0.03,0.03,0.01,-0.0,0.03,-0.01,0.03,-0.0,0.04,0.02,0.01,-0.01,0.02],[0.04,-0.06,0.06,0.0,0.06,-0.1,-0.1,-0.09,-0.05,-0.09,-0.07,-0.01,-0.01,-0.01,0.03,-0.01,0.01,-0.08,-0.1,-0.13,0.01,-0.03,0.03,-0.02,0.01,-0.07,-0.09,-0.11]],"b1":[-0.01,0.53,0.14,0.24,-0.78,-0.85,0.81,0.03,0.03,0.01,0.8,0.0,0.24,0.9,0.24,-0.03,-0.01,0.81,-0.24,0.2,-0.02,-0.24,-0.02,-0.8],"w2":[-0.26,0.64,-0.12,-0.59,-0.33,-0.35,0.34,-0.25,-0.22,-0.23,0.34,-0.0,-0.59,0.55,-0.55,0.21,-0.25,0.34,0.53,-0.04,0.27,0.03,0.23,-0.34],"b2":-0.22},"att":{"mu":[1.01,0.37,-1.26,-0.23,0.14,1.02,-1.86,0.73,0.61,0.17,0.7,0.2,-0.52,-0.73,2.89,2.4,0.01,-0.52,-0.94,-0.81,-0.79,-1.03,2.66,2.13,-0.13,-0.68,-1.07,-0.89],"sd":[2.29,0.31,1.95,1.17,1.41,1.94,1.62,1.56,1.65,0.38,0.36,0.26,1.31,1.38,1.99,1.86,1.41,0.92,1.21,1.1,1.63,1.71,2.05,2.03,1.6,1.17,1.36,1.18],"w1":[[-0.22,-0.1,0.19,-0.11,0.26,0.06,0.05,-0.08,-0.11,-0.04,-0.12,-0.04,-0.17,-0.31,-0.09,-0.0,-0.14,-0.05,-0.08,-0.02,0.04,0.09,-0.05,0.06,0.06,-0.03,0.05,0.03],[0.03,0.1,-0.1,-0.11,-0.07,-0.09,0.09,0.04,0.01,0.04,0.06,0.06,-0.09,0.08,-0.05,-0.09,-0.1,0.03,-0.02,0.01,-0.04,-0.07,-0.03,-0.11,-0.04,0.0,-0.04,-0.03],[0.01,0.03,-0.03,-0.03,-0.01,0.0,0.02,0.03,0.01,0.0,0.07,0.04,-0.04,0.04,-0.0,-0.03,-0.04,0.01,-0.01,0.02,0.02,0.0,0.04,-0.0,0.01,0.01,-0.01,0.0],[-0.22,-0.1,0.19,-0.11,0.26,0.06,0.05,-0.09,-0.12,-0.04,-0.12,-0.05,-0.18,-0.31,-0.09,-0.0,-0.13,-0.05,-0.08,-0.02,0.04,0.09,-0.05,0.06,0.06,-0.03,0.06,0.03],[-0.04,-0.22,0.1,0.08,0.06,0.06,-0.12,-0.04,0.0,-0.06,-0.05,-0.19,0.08,-0.1,0.06,0.1,0.08,-0.02,0.04,0.06,0.03,0.07,0.03,0.15,0.01,0.04,0.06,0.08],[-0.05,-0.27,0.1,0.07,0.05,0.04,-0.14,-0.04,0.01,-0.07,-0.05,-0.24,0.07,-0.1,0.07,0.1,0.08,-0.01,0.05,0.08,0.03,0.07,0.02,0.16,-0.0,0.05,0.06,0.09],[0.01,0.02,-0.02,-0.02,-0.01,0.0,0.01,0.01,0.01,-0.0,0.04,0.03,-0.02,0.02,-0.0,-0.02,-0.03,0.01,-0.01,0.01,0.01,0.0,0.02,-0.0,0.0,0.01,-0.01,-0.0],[0.07,-0.04,-0.04,0.07,0.1,0.09,-0.0,-0.07,0.03,-0.01,-0.1,-0.11,0.1,-0.05,-0.02,0.07,0.12,-0.05,0.04,-0.04,-0.1,-0.06,-0.1,-0.03,-0.1,-0.0,0.0,0.0],[0.01,0.03,-0.03,-0.03,-0.01,0.0,0.02,0.03,0.01,0.0,0.07,0.04,-0.04,0.04,-0.0,-0.03,-0.04,0.01,-0.01,0.02,0.02,0.0,0.04,-0.0,0.01,0.01,-0.01,0.0],[0.01,0.03,-0.03,-0.04,-0.01,-0.0,0.02,0.05,0.01,0.01,0.11,0.06,-0.05,0.06,-0.0,-0.04,-0.06,0.02,-0.01,0.03,0.03,0.01,0.07,0.0,0.02,0.02,-0.01,0.0],[0.17,0.07,-0.15,0.08,-0.18,-0.03,-0.04,0.07,0.11,0.03,0.11,0.02,0.12,0.23,0.06,0.01,0.09,0.03,0.07,0.02,-0.03,-0.08,0.04,-0.05,-0.05,0.02,-0.05,-0.03],[0.01,0.03,-0.03,-0.03,-0.01,0.0,0.02,0.04,0.01,0.01,0.09,0.05,-0.04,0.05,-0.0,-0.03,-0.05,0.02,-0.01,0.03,0.02,0.01,0.05,0.0,0.01,0.02,-0.01,0.0],[-0.01,-0.03,0.03,0.04,0.01,0.0,-0.02,-0.05,-0.01,-0.01,-0.11,-0.06,0.05,-0.06,0.0,0.04,0.06,-0.02,0.01,-0.03,-0.03,-0.01,-0.07,-0.0,-0.01,-0.02,0.01,-0.0],[0.2,0.09,-0.17,0.1,-0.23,-0.05,-0.05,0.08,0.11,0.03,0.12,0.04,0.15,0.28,0.08,0.01,0.11,0.04,0.08,0.02,-0.03,-0.08,0.04,-0.05,-0.05,0.02,-0.05,-0.03],[0.02,-0.04,0.01,0.06,0.06,0.05,-0.01,-0.09,-0.01,-0.03,-0.12,-0.08,0.08,-0.07,-0.01,0.06,0.1,-0.04,0.02,-0.04,-0.08,-0.03,-0.1,-0.02,-0.08,0.0,0.01,0.0],[-0.03,-0.08,0.1,0.11,0.06,0.07,-0.08,-0.04,-0.02,-0.03,-0.06,-0.05,0.09,-0.07,0.04,0.08,0.1,-0.03,0.02,-0.02,0.03,0.06,0.01,0.09,0.04,-0.01,0.04,0.02],[-0.03,-0.09,0.1,0.11,0.07,0.08,-0.08,-0.04,-0.01,-0.03,-0.06,-0.05,0.09,-0.07,0.05,0.08,0.1,-0.03,0.02,-0.01,0.03,0.06,0.01,0.09,0.04,-0.01,0.04,0.03],[0.03,0.11,-0.1,-0.11,-0.07,-0.1,0.09,0.04,0.01,0.04,0.05,0.07,-0.09,0.09,-0.06,-0.09,-0.1,0.03,-0.02,-0.0,-0.04,-0.07,-0.04,-0.12,-0.03,-0.01,-0.05,-0.05],[-0.13,0.06,0.1,-0.09,-0.14,-0.14,-0.04,0.05,-0.09,-0.04,0.08,0.17,-0.13,0.02,0.07,-0.06,-0.17,0.08,-0.06,0.05,0.11,0.09,0.12,0.04,0.11,0.01,0.0,-0.0],[0.01,0.03,-0.03,-0.03,-0.01,0.0,0.02,0.03,0.01,0.0,0.08,0.04,-0.04,0.04,-0.0,-0.03,-0.04,0.01,-0.01,0.02,0.02,0.01,0.05,-0.0,0.01,0.01,-0.01,0.0],[0.01,0.03,-0.03,-0.03,-0.01,0.0,0.02,0.04,0.01,0.01,0.1,0.05,-0.04,0.05,-0.0,-0.03,-0.05,0.02,-0.01,0.03,0.03,0.01,0.06,0.0,0.01,0.02,-0.01,0.0],[0.01,0.03,-0.03,-0.04,-0.01,-0.01,0.01,0.06,0.01,0.01,0.11,0.06,-0.05,0.06,0.0,-0.04,-0.06,0.02,-0.01,0.03,0.04,0.01,0.07,0.01,0.02,0.01,-0.01,0.0],[0.22,0.1,-0.19,0.11,-0.26,-0.06,-0.05,0.08,0.12,0.04,0.12,0.05,0.18,0.31,0.09,0.0,0.13,0.05,0.08,0.02,-0.03,-0.09,0.05,-0.06,-0.06,0.03,-0.06,-0.03],[-0.03,-0.15,0.03,-0.01,-0.03,-0.07,-0.06,-0.06,-0.01,-0.03,-0.15,-0.21,0.03,-0.1,0.01,0.05,0.03,-0.01,0.05,0.03,-0.06,-0.05,-0.12,0.01,-0.05,-0.02,0.03,0.02]],"b1":[0.24,0.36,0.21,0.24,-0.71,-0.81,0.39,0.58,0.21,0.08,-0.26,0.15,-0.11,-0.25,0.29,-0.28,-0.3,0.44,-1.03,0.2,0.15,0.01,-0.25,-0.49],"w2":[-0.6,0.35,0.15,-0.61,-0.45,-0.51,0.09,-0.37,0.15,0.2,0.43,0.17,-0.21,0.52,-0.31,-0.32,-0.33,0.37,0.53,0.15,0.19,0.22,0.61,-0.38],"b2":0.72}};
+const BNET = {"pre":{"mu":[-1.25,-1.52,2.22,1.58,-0.17,-1.3,-1.53,-1.52,-0.15,-3.68,-2.18,0.2,-1.25,-1.52,2.22,1.58,-0.17,-1.3,-1.53,-1.52,-1.25,-1.52,2.21,1.58,-0.17,-1.3,-1.53,-1.52],"sd":[2.11,2.15,2.53,2.67,2.34,2.03,2.01,2.07,0.53,1.71,2.01,2.18,2.11,2.15,2.54,2.68,2.34,2.04,2.02,2.07,2.11,2.15,2.54,2.67,2.35,2.04,2.02,2.07],"w1":[[0.06,-0.04,0.04,0.01,0.06,-0.07,-0.02,-0.03,0.12,-0.04,-0.18,-0.01,-0.01,-0.02,-0.01,-0.02,-0.03,-0.01,0.02,-0.02,-0.01,-0.04,-0.05,-0.05,-0.02,-0.02,0.01,-0.02],[0.1,0.23,0.0,0.08,0.25,-0.12,0.03,-0.11,-0.22,0.19,0.35,-0.02,-0.05,-0.06,-0.01,-0.04,0.02,-0.04,-0.04,0.01,-0.04,-0.05,0.04,0.01,0.06,-0.04,-0.05,-0.03],[0.02,-0.02,0.02,0.0,0.03,-0.04,-0.01,-0.02,0.06,-0.02,-0.09,-0.0,-0.01,-0.01,-0.01,-0.01,-0.02,-0.0,0.01,-0.01,-0.01,-0.03,-0.03,-0.03,-0.01,-0.01,0.0,-0.01],[-0.01,-0.11,-0.14,-0.08,0.16,-0.22,0.02,-0.09,0.14,0.18,-0.36,-0.03,-0.05,-0.05,-0.07,-0.05,-0.0,-0.06,0.05,-0.01,-0.0,-0.03,-0.08,-0.06,0.01,-0.04,0.06,-0.01],[0.03,-0.06,0.04,0.01,0.06,-0.09,-0.11,-0.08,-0.04,-0.08,-0.07,-0.03,-0.02,-0.03,0.01,0.0,0.01,-0.07,-0.07,-0.1,-0.01,-0.04,-0.0,-0.01,0.02,-0.07,-0.07,-0.08],[0.04,-0.04,0.04,0.01,0.06,-0.08,-0.12,-0.08,-0.03,-0.06,-0.06,-0.03,-0.02,-0.03,0.01,-0.01,0.03,-0.08,-0.09,-0.12,-0.0,-0.04,-0.0,-0.01,0.03,-0.08,-0.09,-0.1],[-0.03,0.05,-0.04,-0.01,-0.06,0.09,0.11,0.08,0.03,0.07,0.06,0.03,0.02,0.03,-0.01,0.0,-0.02,0.08,0.08,0.11,0.0,0.04,0.0,0.01,-0.03,0.08,0.08,0.09],[0.05,-0.04,0.03,0.01,0.06,-0.07,-0.01,-0.02,0.11,-0.03,-0.17,-0.01,-0.01,-0.02,-0.01,-0.02,-0.03,-0.0,0.02,-0.02,-0.01,-0.04,-0.05,-0.05,-0.01,-0.02,0.01,-0.02],[0.04,-0.03,0.03,0.0,0.05,-0.05,-0.02,-0.02,0.09,-0.03,-0.13,-0.01,-0.01,-0.02,-0.01,-0.02,-0.02,-0.0,0.01,-0.02,-0.01,-0.04,-0.04,-0.04,-0.01,-0.01,0.01,-0.02],[0.04,-0.04,0.03,0.01,0.05,-0.06,-0.02,-0.02,0.09,-0.03,-0.14,-0.01,-0.01,-0.02,-0.01,-0.02,-0.03,-0.0,0.01,-0.02,-0.01,-0.04,-0.04,-0.04,-0.02,-0.01,0.01,-0.02],[-0.03,0.06,-0.04,-0.01,-0.06,0.09,0.11,0.08,0.04,0.08,0.07,0.03,0.02,0.03,-0.01,-0.0,-0.01,0.07,0.07,0.1,0.01,0.04,0.0,0.01,-0.02,0.07,0.07,0.08],[0.01,-0.01,0.01,0.0,0.02,-0.02,-0.01,-0.01,0.03,-0.01,-0.04,0.0,-0.01,-0.01,-0.01,-0.01,-0.01,-0.0,0.01,-0.01,-0.01,-0.01,-0.02,-0.01,-0.01,-0.01,0.0,-0.01],[-0.01,-0.11,-0.14,-0.08,0.16,-0.22,0.02,-0.09,0.14,0.18,-0.36,-0.02,-0.05,-0.05,-0.07,-0.05,-0.0,-0.06,0.05,-0.01,-0.0,-0.03,-0.08,-0.06,0.01,-0.04,0.06,-0.01],[0.04,0.12,-0.02,0.02,0.03,0.08,-0.04,-0.04,-0.15,0.15,0.25,0.0,-0.01,0.01,-0.01,-0.03,0.1,-0.12,-0.14,-0.12,-0.04,0.01,0.04,0.01,0.08,-0.11,-0.14,-0.11],[-0.01,-0.11,-0.12,-0.08,0.15,-0.2,0.01,-0.08,0.13,0.16,-0.34,-0.02,-0.04,-0.05,-0.06,-0.05,-0.0,-0.05,0.05,-0.01,-0.01,-0.03,-0.08,-0.06,0.01,-0.04,0.06,-0.01],[-0.04,0.03,-0.03,-0.0,-0.04,0.05,0.02,0.02,-0.09,0.03,0.13,0.01,0.01,0.02,0.01,0.02,0.02,0.0,-0.01,0.02,0.01,0.04,0.04,0.04,0.01,0.01,-0.01,0.02],[0.05,-0.04,0.03,0.01,0.06,-0.06,-0.02,-0.02,0.11,-0.04,-0.16,-0.01,-0.01,-0.02,-0.01,-0.02,-0.03,-0.01,0.02,-0.02,-0.01,-0.04,-0.04,-0.05,-0.02,-0.01,0.01,-0.02],[-0.03,0.05,-0.04,-0.01,-0.06,0.09,0.11,0.08,0.03,0.07,0.06,0.03,0.02,0.03,-0.01,0.0,-0.02,0.08,0.07,0.11,0.0,0.04,0.0,0.01,-0.03,0.07,0.08,0.09],[-0.02,0.07,0.04,0.03,-0.1,0.13,0.0,0.05,-0.12,-0.05,0.24,0.01,0.03,0.03,0.03,0.03,0.02,0.02,-0.03,0.02,0.01,0.04,0.07,0.06,0.0,0.03,-0.03,0.02],[-0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,-0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0],[-0.06,0.05,-0.04,-0.01,-0.07,0.08,0.01,0.03,-0.12,0.04,0.19,0.01,0.01,0.02,0.01,0.02,0.03,0.0,-0.03,0.02,0.01,0.05,0.06,0.06,0.01,0.02,-0.02,0.02],[0.03,-0.05,0.04,0.01,0.06,-0.09,-0.11,-0.08,-0.03,-0.07,-0.06,-0.03,-0.02,-0.03,0.01,-0.0,0.02,-0.08,-0.08,-0.11,-0.0,-0.04,-0.0,-0.01,0.03,-0.08,-0.08,-0.09],[-0.04,0.05,-0.01,0.01,-0.08,0.09,0.01,0.03,-0.12,0.01,0.2,0.01,0.02,0.02,0.01,0.02,0.03,0.01,-0.03,0.02,0.02,0.05,0.07,0.06,0.01,0.03,-0.02,0.02],[0.02,-0.06,0.04,0.01,0.06,-0.09,-0.11,-0.08,-0.04,-0.08,-0.07,-0.03,-0.02,-0.03,0.01,0.0,0.01,-0.07,-0.07,-0.1,-0.01,-0.04,-0.0,-0.01,0.02,-0.07,-0.07,-0.08]],"b1":[0.03,0.67,0.15,0.28,-0.72,-0.88,0.81,0.09,0.08,0.03,0.73,0.13,0.28,0.84,0.27,-0.05,0.0,0.79,-0.18,0.02,-0.05,-0.82,-0.14,-0.71],"w2":[-0.28,0.64,-0.14,-0.58,-0.3,-0.32,0.3,-0.26,-0.2,-0.22,0.3,-0.07,-0.58,0.52,-0.53,0.2,-0.25,0.31,0.36,-0.0,0.3,-0.3,0.3,-0.3],"b2":-0.1},"att":{"mu":[0.33,0.51,1.11,2.12,0.87,0.35,-1.06,-0.18,0.06,1.0,-1.9,0.6,0.52,0.16,0.69,0.2,-0.45,-0.63,3.04,2.52,0.07,-0.52,-0.79,-0.73,-0.69,-0.88,2.83,2.27,-0.05,-0.66,-0.91,-0.81],"sd":[0.35,2.18,1.8,4.77,2.07,0.31,1.79,1.09,1.33,2.0,1.61,1.47,1.51,0.36,0.36,0.27,1.2,1.27,1.95,1.83,1.3,0.95,1.13,1.12,1.54,1.6,2.04,2.01,1.51,1.16,1.28,1.19],"w1":[[-0.13,0.12,0.01,0.06,0.15,-0.03,-0.11,0.1,0.22,0.2,-0.06,-0.03,0.05,0.05,-0.09,-0.17,0.05,-0.07,-0.02,0.06,0.08,-0.05,0.01,-0.02,-0.14,-0.1,-0.13,-0.04,-0.13,-0.02,-0.03,0.04],[0.07,0.01,0.05,-0.01,0.0,0.03,-0.05,-0.08,-0.05,-0.07,0.05,0.04,0.03,-0.02,0.06,0.04,-0.06,0.02,-0.04,-0.06,-0.07,0.03,-0.01,0.02,-0.01,-0.04,0.0,-0.04,-0.01,0.0,-0.02,-0.02],[-0.07,-0.15,-0.04,0.03,-0.12,-0.05,0.12,-0.05,0.26,0.1,0.08,-0.1,-0.12,0.04,-0.1,-0.07,-0.15,-0.23,-0.14,-0.06,-0.03,-0.14,-0.11,-0.05,0.03,0.08,-0.08,0.02,0.05,-0.02,0.03,0.02],[0.06,0.01,0.04,-0.01,-0.0,0.02,-0.04,-0.06,-0.04,-0.06,0.04,0.03,0.02,-0.02,0.05,0.04,-0.05,0.02,-0.03,-0.05,-0.06,0.02,-0.0,0.02,-0.01,-0.03,0.0,-0.03,-0.01,0.0,-0.02,-0.02],[-0.06,-0.01,-0.06,0.01,0.0,-0.02,0.04,0.07,0.04,0.06,-0.04,-0.04,-0.03,0.02,-0.06,-0.04,0.05,-0.02,0.03,0.06,0.07,-0.03,0.0,-0.02,0.01,0.03,-0.01,0.03,0.01,-0.0,0.01,0.01],[0.07,0.01,0.05,-0.01,0.0,0.03,-0.05,-0.08,-0.05,-0.08,0.05,0.04,0.03,-0.02,0.06,0.04,-0.06,0.03,-0.04,-0.07,-0.07,0.03,-0.01,0.02,-0.01,-0.04,-0.0,-0.04,-0.02,0.0,-0.02,-0.02],[0.07,0.01,0.05,-0.01,0.0,0.03,-0.05,-0.08,-0.05,-0.07,0.05,0.04,0.03,-0.02,0.06,0.04,-0.06,0.02,-0.04,-0.06,-0.07,0.03,-0.01,0.02,-0.01,-0.04,-0.0,-0.04,-0.01,0.0,-0.02,-0.02],[0.07,0.01,0.05,-0.01,0.0,0.02,-0.05,-0.08,-0.05,-0.07,0.04,0.04,0.03,-0.02,0.06,0.04,-0.06,0.02,-0.04,-0.07,-0.07,0.03,-0.01,0.02,-0.01,-0.04,0.0,-0.03,-0.01,0.0,-0.02,-0.02],[0.05,-0.01,0.06,-0.02,-0.0,0.01,-0.03,-0.05,-0.03,-0.04,0.02,0.05,0.03,-0.02,0.07,0.05,-0.05,0.01,-0.02,-0.05,-0.06,0.02,0.0,0.02,0.01,-0.02,0.03,-0.01,0.01,0.0,-0.01,-0.01],[-0.16,-0.24,-0.05,0.01,-0.18,-0.08,0.13,-0.13,0.28,0.07,-0.01,-0.08,-0.08,0.02,-0.11,-0.06,-0.28,-0.33,-0.09,-0.05,-0.22,-0.04,-0.05,0.03,0.01,0.05,-0.05,0.04,0.02,-0.02,-0.01,0.04],[0.07,0.01,0.05,-0.01,0.0,0.03,-0.05,-0.08,-0.05,-0.07,0.05,0.04,0.03,-0.02,0.06,0.04,-0.06,0.02,-0.04,-0.07,-0.07,0.03,-0.01,0.02,-0.01,-0.04,0.0,-0.04,-0.01,0.0,-0.02,-0.02],[0.07,0.01,0.05,-0.01,0.0,0.03,-0.05,-0.08,-0.05,-0.07,0.05,0.04,0.03,-0.02,0.06,0.04,-0.06,0.02,-0.04,-0.07,-0.07,0.03,-0.01,0.02,-0.01,-0.04,0.0,-0.04,-0.01,0.0,-0.02,-0.02],[-0.07,-0.01,-0.05,0.01,-0.0,-0.03,0.05,0.09,0.06,0.08,-0.05,-0.04,-0.03,0.02,-0.05,-0.05,0.06,-0.03,0.04,0.07,0.07,-0.03,0.01,-0.02,0.01,0.04,0.0,0.04,0.02,-0.0,0.02,0.02],[0.08,0.02,0.05,-0.01,0.0,0.03,-0.05,-0.09,-0.06,-0.09,0.05,0.04,0.03,-0.02,0.05,0.05,-0.06,0.03,-0.04,-0.07,-0.08,0.03,-0.01,0.02,-0.02,-0.05,-0.01,-0.05,-0.02,0.0,-0.02,-0.03],[-0.08,-0.02,-0.05,0.01,-0.0,-0.03,0.06,0.09,0.06,0.09,-0.05,-0.04,-0.03,0.02,-0.05,-0.05,0.06,-0.03,0.04,0.07,0.08,-0.03,0.01,-0.02,0.01,0.05,0.01,0.05,0.02,-0.0,0.02,0.03],[0.07,0.01,0.05,-0.01,-0.0,0.03,-0.05,-0.08,-0.05,-0.07,0.05,0.04,0.03,-0.02,0.05,0.04,-0.06,0.03,-0.04,-0.06,-0.07,0.03,-0.01,0.02,-0.01,-0.04,-0.0,-0.04,-0.01,0.0,-0.02,-0.02],[0.1,0.01,0.19,-0.03,0.02,0.25,0.01,0.05,0.03,0.08,0.12,0.06,0.0,-0.04,0.15,0.36,0.02,0.1,-0.05,-0.09,0.01,0.01,-0.04,-0.05,0.07,0.04,0.15,-0.09,0.06,0.01,-0.01,-0.02],[-0.08,-0.02,-0.05,0.01,-0.0,-0.03,0.06,0.09,0.06,0.09,-0.05,-0.04,-0.03,0.02,-0.05,-0.05,0.06,-0.03,0.04,0.07,0.08,-0.03,0.01,-0.02,0.02,0.05,0.01,0.05,0.02,-0.0,0.02,0.03],[-0.14,-0.22,-0.05,0.01,-0.17,-0.06,0.12,-0.12,0.28,0.08,0.0,-0.08,-0.09,0.02,-0.12,-0.05,-0.25,-0.31,-0.09,-0.05,-0.19,-0.05,-0.06,0.01,0.01,0.06,-0.06,0.03,0.03,-0.03,-0.01,0.03],[-0.07,-0.01,-0.05,0.01,-0.0,-0.03,0.05,0.08,0.05,0.08,-0.05,-0.04,-0.03,0.02,-0.06,-0.04,0.06,-0.03,0.04,0.07,0.07,-0.03,0.01,-0.02,0.01,0.04,0.0,0.04,0.02,-0.0,0.02,0.02],[0.09,-0.01,0.1,-0.03,-0.0,0.02,-0.03,-0.06,-0.06,-0.08,0.0,0.12,0.05,-0.04,0.12,0.09,-0.05,0.05,0.01,-0.05,-0.11,0.08,0.03,0.05,0.04,-0.02,0.08,0.01,0.03,-0.0,-0.02,-0.01],[-0.06,-0.01,-0.06,0.01,0.0,-0.02,0.04,0.07,0.04,0.06,-0.04,-0.04,-0.03,0.02,-0.06,-0.04,0.06,-0.02,0.03,0.06,0.07,-0.03,0.01,-0.02,0.01,0.03,-0.01,0.03,0.01,-0.0,0.02,0.01],[0.08,0.02,0.05,-0.01,0.0,0.03,-0.06,-0.09,-0.06,-0.09,0.05,0.04,0.03,-0.02,0.06,0.05,-0.06,0.03,-0.04,-0.07,-0.08,0.03,-0.01,0.02,-0.01,-0.04,-0.01,-0.04,-0.02,0.0,-0.02,-0.02],[-0.16,-0.24,-0.05,0.01,-0.18,-0.08,0.13,-0.13,0.28,0.07,-0.02,-0.09,-0.08,0.03,-0.1,-0.06,-0.28,-0.34,-0.08,-0.05,-0.23,-0.04,-0.04,0.03,0.01,0.05,-0.05,0.04,0.02,-0.01,-0.01,0.05]],"b1":[0.71,0.09,0.41,0.19,-0.03,0.09,0.11,0.05,-0.08,0.11,0.07,0.06,-0.11,0.15,-0.12,0.14,0.68,-0.13,0.17,-0.08,-0.15,-0.04,0.09,0.08],"w2":[-0.57,0.23,-0.54,0.19,-0.22,0.24,0.23,0.23,0.19,-0.68,0.24,0.24,-0.25,0.26,-0.26,0.23,0.58,-0.27,-0.64,-0.25,0.34,-0.22,0.26,-0.69],"b2":0.42}};
 function bassNet(N, x) {
   const z = x.map((v, i) => Math.max(-6, Math.min(6, (v - N.mu[i]) / N.sd[i]))); let o = N.b2;
   for (let h = 0; h < N.w1.length; h++) { let s = N.b1[h]; for (let i = 0; i < z.length; i++) s += N.w1[h][i] * z[i]; o += N.w2[h] * Math.tanh(s); }
@@ -2363,7 +2416,7 @@ async function transcribeBass(buf, fixedBpm, prog, fromSec) {
   // Cada mezcla deja un resto distinto en los graves: el umbral se busca en la propia canción
   const s8 = on2.map((_, q) => { let t = 0, c = 0; for (let k = Math.max(0, q - 4); k < Math.min(nS, q + 5); k++) { t += on2[k]; c++; } return t / c; });
   let th = 0; { const z = s8.slice().sort((p, q) => p - q), n = z.length, tot = z.reduce((p, v) => p + v, 0); let c = 0, bv = 0; for (let i = 1; i < n; i++) { c += z[i - 1]; const m0 = c / i, m1 = (tot - c) / (n - i), v = i * (n - i) * (m1 - m0) ** 2; if (i > n * .04 && n - i > n * .1 && v > bv) { bv = v; th = m1 - m0 > 1.8 ? Math.max(-.5, Math.min(2.3, (m0 + m1) / 2)) : 0; } } }
-  { let e0 = 0, e1 = 0; const bs = []; for (let q = 0; q < nS; q++) { const v = (on2[q] - th) / 2 + (s8[q] - th) * 0.4, a = e1 - 1.2 > e0, c = e0 - 1.2 > e1, n0 = (a ? e1 - 1.2 : e0) - v, n1 = (c ? e0 - 1.2 : e1) + v; bs.push([a ? 1 : 0, c ? 0 : 1]); e0 = n0; e1 = n1; } let z = e1 > e0 ? 1 : 0; for (let q = nS - 1; q >= 0; q--) { if (!z) slots[q].m = -1; slots[q].nw = at2[q] > 0.5; z = bs[q][z]; } }
+  { let e0 = 0, e1 = 0; const bs = []; for (let q = 0; q < nS; q++) { const v = (on2[q] - th) / 2 + (s8[q] - th) * 0.4, a = e1 - 1.2 > e0, c = e0 - 1.2 > e1, n0 = (a ? e1 - 1.2 : e0) - v, n1 = (c ? e0 - 1.2 : e1) + v; bs.push([a ? 1 : 0, c ? 0 : 1]); e0 = n0; e1 = n1; } let z = e1 > e0 ? 1 : 0; for (let q = nS - 1; q >= 0; q--) { if (!z) slots[q].m = -1; slots[q].nw = at2[q] > 0.9; z = bs[q][z]; } }
   if (slots.filter(s => s.m >= 0).length < Math.max(8, nS * .04)) throw new Error('sin notas');
   // ¿Suena de verdad el bajo? Un trozo cuenta si está fuerte y claro durante varios tiempos; ruidos, efectos y golpes sueltos son silencio
   const avg = (f, q, n) => { let t = 0, c = 0; for (let k = Math.max(0, q); k < Math.min(nS, q + n); k++) { t += f(k); c++; } return c ? t / c : 0; };
@@ -2692,7 +2745,7 @@ const VIEWS = {
     </div>`;
     hudMount();
     myCourses().forEach(k => { const b = app.querySelector('#i_' + k); if (b) b.onclick = () => { P.inst = k; save(); go('home'); }; });
-    app.querySelector('#cont').onclick = () => openLesson(nx, 'home');
+    app.querySelector('#cont').onclick = () => startLesson(nx, 'home');
     app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, { from:'home' }));
   },
 
@@ -3132,7 +3185,7 @@ const VIEWS = {
       chip.hidden = false; chip.textContent = text; chip.style.background = COL[res] || 'var(--paper)';
       clearTimeout(chipT); chipT = setTimeout(() => chip.hidden = true, ms || 1400);
     }
-    const where = m => { if (!isFret(inst)) return ''; const p = pos(m); return p ? ` (cuerda ${strName(p.s, inst)}, ${p.f ? 'traste ' + p.f : 'al aire'})` : ''; };
+    const where = m => { if (!isFret(inst)) return ''; const p = pos(m); const ca = LANG === 'ca'; return p ? ` (${ca ? 'corda' : 'cuerda'} ${strName(p.s, inst)}, ${p.f ? (ca ? 'trast ' : 'traste ') + p.f : ca ? "a l'aire" : 'al aire'})` : ''; };
 
     // Ventana de cada nota: más estrecha cuando las notas van muy seguidas
     function windows(sec) {
@@ -3399,7 +3452,7 @@ const VIEWS = {
         const sum = award({ xp:5 }); celebrate(sum, { stars:null, msg:`Última pasada: ${acc} % a ${bpm} ppm.`, buttons:[{ t:'Tocar la lección', pri:1, go:() => openLesson(l, 'path') }, { t:'Volver al camino', go:() => go('path') }] }); return;
       }
       if (s > prevS) { P.done[keyId] = s; save(); }
-      const sum = award({ id:keyId, s, prev:prevS, course:l ? P.inst : null, lvl:l ? levelOf(l) : null });
+      const none = cnt.miss === n, sum = none ? null : award({ id:keyId, s, prev:prevS, course:l ? P.inst : null, lvl:l ? levelOf(l) : null });
       const badBars = [...new Set(notes.filter((x, i) => r[i] !== 'ok').map(x => Math.floor((x.b + off) / BB) + 1))];
       const early = r.filter(x => x === 'early').length, late = r.filter(x => x === 'late').length;
       let tip = badBars.length === 0 ? '¡Perfecto! Prueba a subir el tempo.' : `Repasa ${badBars.length === 1 ? 'el compás' : 'los compases'} ${badBars.slice(0, 5).join(', ')}.`;
@@ -3423,7 +3476,7 @@ const VIEWS = {
       </div>`;
       app.querySelector('#rT').textContent = title;
       coach(app.querySelector('#coach'), '').say(tip, s >= 2 ? 'good' : s === 0 ? 'oops' : null);
-      celebrate(sum, { stars:s, msg:`Precisión: ${acc} %`, buttons:[{ t:'Ver resultados', pri:1, go(){} }] });
+      if (none) toast('No has tocado ninguna nota, así que esta vez no suma.'); else celebrate(sum, { stars:s, msg:`Precisión: ${acc} %`, buttons:[{ t:'Ver resultados', pri:1, go(){} }] });
       app.querySelector('#again').onclick = () => go('practice', { ...same, bpm: Math.max(40, bpm - 10) });
       app.querySelector('#same').onclick = () => go('practice', same);
       const sb = app.querySelector('#slowB'); if (sb) sb.onclick = () => go('practice', { l, slow:1, from:'path', loop:true, bpm:Math.max(40, Math.round(bpm * .7 / 5) * 5), from_:badBars[0] || 1, to:Math.min(nBars, (badBars[0] || 1) + 1), mode });
@@ -4445,7 +4498,7 @@ Object.assign(VIEWS, {
     hudMount();
     { const rv = app.querySelector('#tRv'); if (rv) rv.onclick = () => { const r = todayReview(P.inst); if (r) openLesson(r, 'home'); }; }
     myCourses().forEach(k => { const b = app.querySelector('#i_' + k); if (b) b.onclick = () => { P.inst = k; save(); go('home'); }; });
-    app.querySelector('#cont').onclick = () => openLesson(nx, 'home');
+    app.querySelector('#cont').onclick = () => startLesson(nx, 'home');
     app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, { from:'home' }));
   },
 
@@ -4473,7 +4526,7 @@ Object.assign(VIEWS, {
       <div id="coach"></div>
       <div class="card stack mcard ${rd ? 'rdcard' : ''}" ${rd ? 'translate="no"' : ''} style="gap:12px"><div class="mins small mut" id="mi"></div><div class="mqrow"><div class="mq" id="mq" aria-live="polite"></div><button class="sec elisten sm" id="mAsk" aria-label="Leer la pregunta" hidden>🔊</button></div><div id="mv" class="mvwrap"></div>
         <div class="mopts" id="mo"></div><div id="mx"></div></div>
-      <div class="row tnav"><button class="pri" id="mNext" hidden>Siguiente</button></div>
+      <div class="row tnav"><button class="pri" id="mNext" hidden>Siguiente</button>${l.adapt ? '<button class="sec" id="mDk">No lo sé</button>' : ''}</div>
     </div>`;
     const root0 = app.querySelector('#mq'), co = coach(app.querySelector('#coach'), l.text, rd ? { lang:rdLang() } : {}), $ = s => app.querySelector(s);
     let k = 0, fails = 0, count = 0, tries = 0, locked = false, over = false, round = 0, r0 = 0, recap = false, wrong = []; const weak = {};
@@ -4490,6 +4543,7 @@ Object.assign(VIEWS, {
     const end = () => {
       over = true;
       const msg = fails ? `Has acertado ${count - fails} de ${count} a la primera y has corregido el resto.` : '¡Todas a la primera!';
+      if (l.adapt) return l.adapt(fails <= 1);
       if (test) return placeDone(l.place, fails <= 2 && !Object.values(weak).some(n => n > 1), Object.keys(weak));
       const s = starsBy(fails);
       if (l.rv) return reviewDone(l, s, msg);
@@ -4507,6 +4561,7 @@ Object.assign(VIEWS, {
       co.say(round ? 'Ya queda menos. ¡Vamos a por ello!' : 'Vamos a corregir lo que ha fallado. ¡Ahora saldrá!');
       requestAnimationFrame(fitScreen);
     };
+    if ($('#mDk')) $('#mDk').onclick = () => { if (locked) return; locked = true; first(false); next(); };
     const next = () => {
       if (!app.contains(root0)) return;
       if (recap) {
@@ -5897,6 +5952,7 @@ Object.assign(VIEWS, {
         task.textContent = `${at < N ? `Problema ${k + 1} de ${N}` : 'Otra vez'}: ${z.task || 'juegan blancas, ' + GT[goal]}`;
         btns.innerHTML = '';
         say('Toca una pieza blanca para ver adónde puede ir.');
+        if (l.adapt) buttons([{ t:'No lo sé', go() { fails++; pb.stop(); after(); } }]);
         pb = playBoard(box, { st, me:'w', last:pre(z.pre), check:judge, onEnd(){} });
       };
       const hintSq = st => {
@@ -5908,7 +5964,7 @@ Object.assign(VIEWS, {
       };
       const idea = (/^.*?[.!?](?=\s|$)/.exec([].concat(l.text)[0]) || [''])[0], weak = [];
       LEAVE = () => !done && (at > 0 || fails > 0); let done = false;
-      const after = () => { if (slip && !l.place) ord.push(k); if (++at < ord.length) load(); else { done = true; if (l.place) placeDone(l.place, fails <= 2, weak); else lessonDone(l, starsBy(fails), fails ? `Lo has resuelto con ${fails} fallo${fails === 1 ? '' : 's'}.` : '¡Todos a la primera!'); } };
+      const after = () => { if (slip && !l.place) ord.push(k); if (++at < ord.length) load(); else { done = true; if (l.adapt) l.adapt(fails <= 1); else if (l.place) placeDone(l.place, fails <= 2, weak); else lessonDone(l, starsBy(fails), fails ? `Lo has resuelto con ${fails} fallo${fails === 1 ? '' : 's'}.` : '¡Todos a la primera!'); } };
       const label = () => at + 1 < ord.length || (slip && !l.place) ? (at + 1 < N ? 'Siguiente problema' : 'Repetir los fallados') : 'Terminar';
       function judge(m, st) {
         const ns = makeMove(st, m), gs = gameStatus(ns), ms = moveStr(m);
@@ -6843,7 +6899,7 @@ VIEWS.chessHome = () => {
   </div>`;
   hudMount();
   myCourses().forEach(k => { const b = app.querySelector('#i_' + k); if (b) b.onclick = () => { P.inst = k; save(); go('home'); }; });
-  app.querySelector('#cont').onclick = () => openLesson(nx, 'home');
+  app.querySelector('#cont').onclick = () => startLesson(nx, 'home');
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go, { from:'home' }));
 };
 // Camino en zigzag por niveles. El vaivén de los botones (ciclo de 8 posiciones) está adaptado de
@@ -6882,9 +6938,16 @@ function seasonFX(host, sea) {
   const g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
   let W = 0, H = 0; const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); addEventListener('resize', size);
-  const N = sea === 'invierno' ? 45 : sea === 'verano' ? 22 : 24, R = (a, b) => a + Math.random() * (b - a);
+  const N = sea === 'invierno' ? 34 : sea === 'verano' ? 22 : 24, R = (a, b) => a + Math.random() * (b - a);
   const COLS = { otono:['#e8731f', '#d8402a', '#ffb020', '#b5651d'], primavera:['#ff8ab8', '#ffc2da', '#fbf5ee'], verano:['#ffd23a', '#fff3a0'], invierno:['#ffffff'] }[sea];
-  const mk = top => ({ x:R(0, W), y:top ? R(-40, -10) : R(0, H), r:sea === 'invierno' ? R(1.4, 3.6) : R(5, 9), v:sea === 'verano' ? R(-14, -6) : sea === 'invierno' ? R(22, 55) : R(28, 50), w:R(.5, 1.6), ph:R(0, 7), rot:R(0, 6), vr:R(-2, 2), c:COLS[Math.random() * COLS.length | 0] });
+  const mk = top => ({ x:R(0, W), y:top ? R(-40, -10) : R(0, H), f:Math.random() * 4 | 0, r:sea === 'invierno' ? R(4.5, 11) : R(5, 9), v:sea === 'verano' ? R(-14, -6) : sea === 'invierno' ? R(16, 40) : R(28, 50), w:R(.5, 1.6), ph:R(0, 7), rot:R(0, 6), vr:sea === 'invierno' ? R(-.7, .7) : R(-2, 2), c:COLS[Math.random() * COLS.length | 0] });
+  // Copos: seis brazos con ramas, en cuatro dibujos; cada uno se pinta una vez y luego solo se mueve
+  const FL = sea !== 'invierno' ? [] : [[[.45, .3], [.72, .22]], [[.55, .34]], [[.36, .2], [.6, .28], [.82, .14]], [[.7, .26]]].map((br, t) => {
+    const c = document.createElement('canvas'), z = 72, q = c.getContext('2d'); c.width = c.height = z; q.translate(z / 2, z / 2); q.strokeStyle = q.fillStyle = '#fff'; q.lineCap = 'round'; q.lineWidth = 4.2; const L = z * .43;
+    for (let k = 0; k < 6; k++) { q.rotate(Math.PI / 3); q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -L); br.forEach(([a, b]) => [-1, 1].forEach(s => { q.moveTo(0, -L * a); q.lineTo(s * L * b * .87, -L * (a + b * .5)); })); q.stroke(); if (t === 3) { q.beginPath(); q.arc(0, -L * .94, 3.6, 0, 7); q.fill(); } }
+    if (t === 1) { q.lineWidth = 3.4; q.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; q.lineTo(Math.cos(a) * L * .3, Math.sin(a) * L * .3); } q.closePath(); q.stroke(); }
+    return c;
+  });
   const ps = Array.from({ length:N }, () => mk(false));
   let last = performance.now(), raf = 0;
   const frame = now => {
@@ -6894,7 +6957,7 @@ function seasonFX(host, sea) {
       p.ph += dt * p.w; p.y += p.v * dt; p.x += Math.sin(p.ph) * (sea === 'invierno' ? 12 : 30) * dt; p.rot += p.vr * dt;
       if (p.y > H + 20 || p.y < -60) Object.assign(p, mk(p.v > 0), sea === 'verano' ? { y:H + 10 } : {});
       g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c;
-      if (sea === 'invierno') { g.globalAlpha = .85; g.beginPath(); g.arc(0, 0, p.r, 0, 7); g.fill(); }
+      if (sea === 'invierno') { g.globalAlpha = .3 + p.r * .055; g.drawImage(FL[p.f], -p.r, -p.r, p.r * 2, p.r * 2); }
       else if (sea === 'verano') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45 + .5 * Math.sin(p.ph * 3) ** 2; g.beginPath(); g.arc(0, 0, p.r * .45, 0, 7); g.fill(); g.globalAlpha *= .4; g.beginPath(); g.arc(0, 0, p.r, 0, 7); g.fill(); }
       else if (sea === 'otono') { g.globalAlpha = .9; g.beginPath(); g.moveTo(0, -p.r); g.quadraticCurveTo(p.r, 0, 0, p.r); g.quadraticCurveTo(-p.r, 0, 0, -p.r); g.fill(); g.strokeStyle = 'rgba(80,30,0,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(0, p.r + 2); g.stroke(); }
       else { g.globalAlpha = .85; g.beginPath(); g.ellipse(0, 0, p.r * .55, p.r, 0, 0, 7); g.fill(); }
@@ -6916,6 +6979,7 @@ VIEWS.path = () => {
     <div class="phud"><button class="phav" id="phAv" aria-label="Mi personaje">${toonSVG(P.av, { head:true })}</button>
       <div class="pathhead"><div class="mut small curt">${courseIco(P.inst)}<span>${COURSES[P.inst]}</span></div><h1 tabindex="-1">Mi camino</h1></div>
       <span class="phst" aria-label="${P.coins} monedas">${COIN}${P.coins}</span><span class="phst fl" aria-label="Racha de ${streakOf(P)} días">${FLAME(lit(P, todayS()))}${streakOf(P)}</span></div>
+    <button class="pcfg" id="pcfg">Opciones del curso</button>
     ${lvls.map((v, vi) => {
       const ls = L.filter(l => levelOf(l) === v), dn = ls.filter(l => P.done[l.id]).length, key = P.inst + '-' + v, dip = P.dipl[key];
       const [c, cd] = PATH_COL[vi % PATH_COL.length], reached = unlocked(L.indexOf(ls[0])), full = dn === ls.length;
@@ -6933,7 +6997,8 @@ VIEWS.path = () => {
     }).join('')}
     <p class="mut small" style="text-align:center">Cada lección se abre al aprobar la anterior. Al final de cada nivel hay un cofre y un diploma.</p>
   </div>`;
-  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!b.disabled) openLesson(L[+b.dataset.i], 'path'); });
+  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!b.disabled) startLesson(L[+b.dataset.i], 'path'); });
+  app.querySelector('#pcfg').onclick = courseMenu;
   app.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const l = placeLesson(+b.dataset.pl); if (l) openLesson(l, 'path'); else toast('Para este nivel no hay prueba todavía.'); });
   app.querySelectorAll('[data-dip]').forEach(b => b.onclick = () => go('diploma', { key:b.dataset.dip, from:'path' }));
   app.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
@@ -7320,6 +7385,93 @@ function placeDone(v, ok, weak) {
     msg:ok ? `Empiezas en el nivel ${v}. Las lecciones anteriores siguen abiertas por si quieres hacerlas.` : weak.length ? 'Te vendrá bien repasar: ' + weak.slice(0, 3).join(', ') + '.' : 'Practica un poco más y vuelve a probar cuando quieras.',
     buttons:[{ t:'Ver mi camino', pri:1, go:() => go('path') }] });
 }
+// ===== Prueba de nivel al empezar un curso: bloques cortos que suben mientras se acierta =====
+const PL_N = 4, PL_BAD = /^(pairs|speak|match|join|sort|words|spell)/;
+// Preguntas de un nivel concreto (o null si ese nivel no se puede comprobar así)
+function probeItems(c, v) {
+  if (c === 'ajedrez') {
+    const pool = shuffle(levelLessons(c, v).filter(l => l.type === 'cpuzzle').flatMap(l => l.puzzles.map((_, k) => asPuzzle(l, k)))), out = [];
+    pool.forEach(z => { if (out.length < PL_N && !out.some(x => x.from === z.from)) out.push(z); }); pool.forEach(z => { if (out.length < PL_N && !out.includes(z)) out.push(z); });
+    return out.length === PL_N ? out : null;
+  }
+  if (c !== 'mates' && c !== 'ingles' && (!isRd(c) || c === 'actic')) return null;
+  const ls = shuffle(levelLessons(c, v).filter(l => l.gen && l.gen.some(g => !PL_BAD.test(g)))); if (!ls.length) return null;
+  // Se pregunta por lo último de cada lección: es lo que demuestra que se sabe
+  return Array.from({ length:PL_N }, (_, i) => { const l = ls[i % ls.length], g = l.gen.filter(x => !PL_BAD.test(x)); return { g:g[Math.max(0, g.length - 1 - Math.floor(i / ls.length))], b:l.t }; });
+}
+const probeLevels = c => [...new Set((LESSONS[c] || []).map(levelOf))].filter(v => probeItems(c, v));
+const canProbe = c => !licMode() && (c === 'bajo' || probeLevels(c).length > 1);
+// lo: último nivel superado; hi: primer nivel fallado. Sube de dos en dos y luego afina
+function probeRun(st) {
+  const T = st.T, hiI = st.hi == null ? T.length : st.hi;
+  if (hiI - st.lo <= 1) return probeEnd(st);
+  const i = st.hi == null ? Math.min(T.length - 1, st.lo < 0 ? Math.min(1, T.length - 1) : st.lo + st.step) : Math.floor((st.lo + hiI) / 2);
+  const v = T[i], items = probeItems(P.inst, v), n = ++st.n;
+  const l = { id:'pl', place:v, adapt:ok => { if (ok) { st.lo = i; st.step = Math.min(3, st.step + 1); } else st.hi = i; probeRun(st); }, t:'Prueba de nivel', k:'', lvl:v, text:n === 1 ? 'Contesta lo que sepas. Si algo no lo has visto nunca, toca «No lo sé»: así encuentro tu sitio.' : ['¡Seguimos! Probamos con otro nivel.', 'Muy bien. Un poco más.', 'Ya casi sé dónde empiezas.'][Math.min(2, n - 2)] };
+  if (P.inst === 'ajedrez') Object.assign(l, { type:'cpuzzle', goal:'move', puzzles:items }); else Object.assign(l, { type:'math', gen:[], n:items.length, items });
+  openLesson(l, 'path');
+}
+function probeEnd(st) {
+  LEAVE = null; const all = [...new Set(LESSONS[P.inst].map(levelOf))], top = st.lo < 0 ? 0 : st.T[st.lo], v = st.lo < 0 ? all[0] : all.find(x => x > top) || top;
+  P.skip = P.skip || {}; LESSONS[P.inst].filter(l => levelOf(l) < v && !P.done[l.id]).forEach(l => { P.skip[l.id] = 1; }); plMark(P.inst); save();
+  celebrate(award({ xp:15, coins:5 }), { stars:null, title:v === all[0] ? '¡Empezamos!' : `Empiezas en el nivel ${v}`, msg:v === all[0] ? 'Tu sitio es el principio: así no te dejas nada.' : `${levelTitle(P.inst, v)}. Lo anterior sigue abierto por si quieres repasar.`, buttons:[{ t:'Ver mi camino', pri:1, go:() => go('path') }] });
+}
+const plMark = c => { P.plq = isObj(P.plq) ? P.plq : {}; P.plq[c] = 1; };
+function probeStart() {
+  plMark(P.inst); save();
+  if (P.inst === 'bajo') { const l = placeLesson(2); return openLesson(l, 'path'); }
+  probeRun({ T:probeLevels(P.inst), lo:-1, hi:null, step:1, n:0 });
+}
+const courseUsed = c => (LESSONS[c] || []).some(l => P.done[l.id] || (P.skip || {})[l.id]);
+function sheet(html, set) {
+  const d = document.getElementById('cel'); d.innerHTML = html; d.hidden = false; document.body.classList.add('modal');
+  const close = () => { d.hidden = true; d.innerHTML = ''; document.body.classList.remove('modal'); }; set(d, close); const h = d.querySelector('h2'); if (h) h.focus({ preventScroll:true });
+}
+// Antes de empezar un curso nuevo: ¿prueba o desde cero?
+function askPlace(c, zero) {
+  if (courseUsed(c) || (P.plq || {})[c]) return false;
+  if (!canProbe(c) || !document.getElementById('cel').hidden) return false;
+  sheet(`<div class="celbox c2 plask sn" role="dialog" aria-modal="true" aria-labelledby="plT"><div class="celhero"><div class="celrays" aria-hidden="true"></div><div class="celfloor" aria-hidden="true"></div><div class="celav" id="plL"></div></div>
+    <div class="celbody"><h2 id="plT" tabindex="-1">${COURSES[c]}</h2><p class="celmsg">¿Ya sabes algo o empezamos de cero?</p>
+      <button class="plo go" id="plGo">${TARGET}<span><b>Hacer la prueba de nivel</b><small>${c === 'bajo' ? 'Tocas una pieza corta y vemos.' : 'Unos minutos. Empiezas donde te toca.'}</small></span></button>
+      <button class="plo" id="plNo">${SPROUT}<span><b>Empezar desde cero</b><small>Desde la primera lección, paso a paso.</small></span></button></div>
+    <div class="celbtns"><div class="celsec"><button id="plX">Ahora no</button></div></div></div>`, (d, close) => {
+    lola(d.querySelector('#plL'), { mood:'explica' });
+    d.querySelector('#plGo').onclick = () => { close(); probeStart(); };
+    d.querySelector('#plNo').onclick = () => { plMark(c); save(); close(); zero(); };
+    d.querySelector('#plX').onclick = close;
+  });
+  return true;
+}
+// Reiniciar un curso: vuelve a la primera lección. Puntos, monedas, insignias y diplomas ganados se quedan
+function resetCourse(c) {
+  const ids = new Set(LESSONS[c].map(l => l.id)), drop = o => { if (isObj(o)) Object.keys(o).forEach(k => { if (ids.has(k)) delete o[k]; }); };
+  drop(P.done); drop(P.skip); if (isObj(P.plq)) delete P.plq[c];
+  if (isObj(P.rev)) Object.keys(P.rev).forEach(k => { if (k.startsWith(c + '|') || (c === 'ajedrez' && ids.has(k.split(':')[0]))) delete P.rev[k]; });
+  save();
+}
+function courseMenu() {
+  const c = P.inst, n = LESSONS[c].filter(l => P.done[l.id]).length;
+  sheet(`<div class="celbox c2 plask sn" role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="celbody"><h2 id="cmT" tabindex="-1">${COURSES[c]}</h2><p class="celmsg" id="cmM" aria-live="polite">Opciones del curso</p>
+      ${canProbe(c) ? `<button class="plo" id="cmP">${TARGET}<span><b>Hacer la prueba de nivel</b><small>Por si ya sabes más de lo que toca.</small></span></button>` : ''}
+      <button class="plo" id="cmR">${LOOP}<span><b id="cmRt">Reiniciar el curso</b><small id="cmRd">Vuelves a la primera lección.</small></span></button></div>
+    <div class="celbtns"><div class="celsec"><button id="cmX">Cerrar</button></div></div></div>`, (d, close) => {
+    const $ = x => d.querySelector(x); let armed = false;
+    $('#cmX').onclick = close; if ($('#cmP')) $('#cmP').onclick = () => { close(); probeStart(); };
+    $('#cmR').onclick = () => {
+      if (!armed) { armed = true; $('#cmR').classList.add('go'); $('#cmRt').textContent = '¿Seguro? Toca otra vez para reiniciar'; $('#cmRd').textContent = n ? `Se borra lo hecho en este curso (lecciones: ${n}). Conservas puntos, monedas, insignias y diplomas.` : 'Conservas puntos, monedas, insignias y diplomas.'; return; }
+      close(); adultGate(() => { resetCourse(c); go('path'); toast('Curso reiniciado.'); });
+    };
+  });
+}
+// Primera lección de un curso sin estrenar: antes se pregunta por dónde empezar
+const startLesson = (l, from) => { if (!askPlace(P.inst, () => openLesson(l, from))) openLesson(l, from); };
+const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5L4 13.4h6L8.6 22.5 20 9.6h-6.6z" fill="#ff6a3d"/><path d="M13.5 1.5L9 7.2l3 .4z" fill="#ffd0b8"/></svg>';
+const TARGET = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="22" r="16" fill="#ff6a3d"/><circle cx="18" cy="22" r="10.6" fill="#fff8ee"/><circle cx="18" cy="22" r="5.4" fill="#ff6a3d"/><path d="M18 22L33 7" stroke="#ffb020" stroke-width="3.4" stroke-linecap="round"/><path d="M29 5l1.5 5 5 1.5L39 7l-4-1.5L33.500 1.500z" fill="#ffb020"/></svg>';
+const SPROUT = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V18" stroke="#239c8f" stroke-width="4" stroke-linecap="round"/><path d="M20 21C8 22 4 14 5 7c9-1 15 4 15 14z" fill="#3fd1c0"/><path d="M20 18c0-9 6-13 15-12 0 8-5 13-15 12z" fill="#7ee8da"/><path d="M8 36q12-6 24 0" stroke="#b8692a" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+const LOOP = '<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#8a7dff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20a12.500 12.500 0 1 0 4-9.200"/><path d="M12 3v8.500h8.500"/></svg>';
+Object.assign(I18N.ca, {"Prueba de nivel":"Prova de nivell","Contesta lo que sepas. Si algo no lo has visto nunca, toca «No lo sé»: así encuentro tu sitio.":"Contesta el que sàpigues. Si una cosa no l'has vista mai, toca «No ho sé»: així trobo el teu lloc.","No lo sé":"No ho sé","¡Seguimos! Probamos con otro nivel.":"Continuem! Provem amb un altre nivell.","Muy bien. Un poco más.":"Molt bé. Una mica més.","Ya casi sé dónde empiezas.":"Ja gairebé sé on comences.","¡Empezamos!":"Comencem!","Empiezas en el nivel {#}":"Comences al nivell {#}","Tu sitio es el principio: así no te dejas nada.":"El teu lloc és el principi: així no et deixes res.","Lo anterior sigue abierto por si quieres repasar.":"L'anterior continua obert per si vols repassar.","¿Ya sabes algo o empezamos de cero?":"Ja en saps alguna cosa o comencem de zero?","Hacer la prueba de nivel":"Fer la prova de nivell","Tocas una pieza corta y vemos.":"Toques una peça curta i ho veiem.","Unos minutos. Empiezas donde te toca.":"Uns minuts. Comences on et toca.","Empezar desde cero":"Començar de zero","Desde la primera lección, paso a paso.":"Des de la primera lliçó, pas a pas.","Ahora no":"Ara no","Opciones del curso":"Opcions del curs","Por si ya sabes más de lo que toca.":"Per si ja en saps més del que toca.","Reiniciar el curso":"Reiniciar el curs","Vuelves a la primera lección.":"Tornes a la primera lliçó.","¿Seguro? Toca otra vez para reiniciar":"Segur? Torna a tocar per reiniciar","Conservas puntos, monedas, insignias y diplomas.":"Conserves punts, monedes, insígnies i diplomes.","Se borra lo hecho en este curso (lecciones: {#}). Conservas puntos, monedas, insignias y diplomas.":"S'esborra el que has fet en aquest curs (lliçons: {#}). Conserves punts, monedes, insígnies i diplomes.","Curso reiniciado.":"Curs reiniciat.","moneda":"moneda","meta de hoy":"objectiu d'avui","Insignia nueva":"Insígnia nova","{#} insignias nuevas":"{#} insígnies noves","Salva un día sin practicar":"Salva un dia sense practicar","Diploma nuevo":"Diploma nou","Ver":"Veure","No has tocado ninguna nota, así que esta vez no suma.":"No has tocat cap nota, així que aquesta vegada no suma."});
+I18_PAT = I18_RX = null;
 // ===== Avisar antes de perder una lección a medias =====
 let LEAVE = null, leaveT = 0;
 function mayLeave() {
