@@ -191,6 +191,34 @@ public class MainActivity extends Activity {
                 android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
                 return am == null ? 100 : Math.round(100f * am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)));
             }
+            // Calibración: por dónde entra y sale el sonido (mic, wired, usb, bt) y volumen multimedia
+            @JavascriptInterface public String audioDevs() {
+                try {
+                    android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+                    String in = "mic", out = "spk";
+                    if (am != null) {
+                        for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
+                            int t = d.getType();
+                            if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET) out = "wired";
+                            else if ((t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET || t == android.media.AudioDeviceInfo.TYPE_USB_DEVICE) && !out.equals("wired")) out = "usb";
+                            else if (t == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP && out.equals("spk")) out = "bt";
+                        }
+                        for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)) {
+                            int t = d.getType();
+                            if (t == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET) in = "wired";
+                            else if ((t == android.media.AudioDeviceInfo.TYPE_USB_HEADSET || t == android.media.AudioDeviceInfo.TYPE_USB_DEVICE) && in.equals("mic")) in = "usb";
+                        }
+                    }
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("in", in); o.put("out", out); o.put("vol", mediaVol());
+                    return o.toString();
+                } catch (Exception e) { return "{}"; }
+            }
+            // Sube un punto el volumen multimedia y enseña la barra de volumen del móvil
+            @JavascriptInterface public void volUp() {
+                android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
+                if (am != null) am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI);
+            }
             // La vista de la bola se toca en horizontal; al salir, el móvil vuelve a girar como quiera
             @JavascriptInterface public void orient(String o) { runOnUiThread(() -> setRequestedOrientation("land".equals(o) ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)); }
             // ----- Avisos de racha -----
