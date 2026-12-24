@@ -382,7 +382,7 @@ body.viendo{overflow:hidden}
 #tNe{transform:translateX(180px);transition:transform .09s linear;fill:#6b5a7a;opacity:.5}#tNe.on{fill:#ff6a3d;opacity:1}#tNe.good{fill:#1b1024}#tNe.good path{fill:#3fd1c0}
 .tbtn{gap:8px}.tbtn button{min-height:44px;padding:6px 14px;font-size:15px;flex:1 1 auto}#tAu[aria-pressed=true]{background:#3fd1c026;color:var(--tl);box-shadow:inset 0 0 0 2px var(--tl)}
 .tsay{background:var(--paper);color:var(--dk);border-radius:16px;padding:10px 12px;position:relative}.tsay::before{content:'';position:absolute;left:44px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}.tsay p{margin:0 0 8px;font-weight:600;font-size:16px;line-height:1.3;min-height:3.9em}.tsay .row{gap:6px}.tsay button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;background:var(--dk);color:var(--paper)}
-#tLg{flex-basis:100%}[hidden].tbtn,[hidden].tsay{display:none}
+#tLg{flex-basis:100%}#tGo,#tAu,#tRef{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}[hidden].tbtn,[hidden].tsay{display:none}
 .thead{display:block;width:100%;height:clamp(270px,calc(100dvh - 420px),560px);touch-action:manipulation}
 .tk{cursor:pointer;outline:none}.tke{fill:#3a2a4a;stroke:#fff8ee;stroke-width:3;transition:fill .2s}.tkt{font-size:20px;font-weight:800;fill:#fff8ee;pointer-events:none}.tkn{font-size:12px;font-weight:600;fill:#cbb9d9;pointer-events:none}.tkok,.tkf{opacity:0;transition:opacity .15s}
 .tk:focus-visible .tke{stroke:#ffb020;stroke-width:5}.tk.ok .tke{fill:#1f8f84;stroke:#3fd1c0}.tk.ok .tkok{opacity:1}.tk.ok .tkn{fill:#d8fff9}
@@ -421,7 +421,7 @@ body.viendo{overflow:hidden}
 .covoz[aria-pressed=true]{color:var(--tl)}
 @media(prefers-reduced-motion:reduce){.cobub.pop,.cobub.oops.pop,.cb .sq.mark{animation:none}}
 /* Móvil: todo cabe en la pantalla sin desplazar (probado a 360×720) */
-@media(max-width:600px){
+@media(max-width:600px),(orientation:landscape) and (max-height:560px){
   .top{padding:6px 12px;gap:8px}.top .logo{width:28px;height:28px}.top .brand{font-size:16px}
   .back,.pchip{min-height:40px}.back{width:40px}
   .wrap{padding:4px 12px 12px}
@@ -492,7 +492,29 @@ body.viendo{overflow:hidden}
 .pskip{align-self:flex-start;margin-top:8px;min-height:44px;background:var(--paper);color:var(--dk);font-size:14px;box-shadow:none}.pnew{color:var(--yel);font-weight:700}.ppath{overflow-x:clip}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 32px));background:var(--paper);color:var(--dk);border-radius:16px;padding:14px 16px;font-weight:600;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .tbgrid{display:grid;grid-template-columns:22px repeat(10,1fr);gap:3px}.tbgrid span{font-size:12px;color:var(--mut);display:flex;align-items:center;justify-content:center}.tbgrid i{aspect-ratio:1;border-radius:6px;font-style:normal;font-weight:800;font-size:12px;color:var(--dk);display:flex;align-items:center;justify-content:center}.tbpick{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
-@media(max-width:600px){.covoz{width:38px;height:38px;right:2px;top:1px}.comut{top:38px}.cobub{padding:8px 44px 9px 12px;min-height:80px;max-height:none;overflow:visible}.back{width:46px;min-height:46px}.pcoach .cobub{padding-right:42px;min-height:42px}.mclock{width:124px;height:124px}.shopit button{min-height:40px}}
+/* Horizontal en el móvil: cabecera fina y, si la pantalla lo permite, dos columnas (landApply) */
+.lside{display:contents}
+@media(orientation:landscape) and (max-height:560px){
+  .top{padding:3px 14px}.top .logo{width:24px;height:24px}.top .brand{font-size:15px}.back,.pchip{min-height:34px}.back{width:38px}
+  .wrap{padding:2px 14px 8px}
+  .lsplit{position:relative;--lw:clamp(200px,31vw,270px);padding-left:calc(var(--lw) + 14px)}
+  .lsplit>.lside{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;top:0;width:var(--lw)}
+  .lsplit.lh{--lw:calc(50% - 7px)}
+  .lside .coach{flex-direction:column;align-items:flex-start;gap:0}.lside .coav{width:58px;height:58px}.lside .cobub{margin-bottom:0;max-height:none;width:100%;flex:none}
+  .lside h1{font-size:22px}.lside .tdots{margin-top:2px}
+  .ll>.lside>:first-child{padding-right:60px}.ll .lside .coach .coav{position:absolute;right:0;top:0;width:54px;height:54px}
+  .ll .mopt{min-height:48px}.ll .mopts{gap:8px}.ll .ccard{gap:4px!important}.ll.lsplit>.card{padding:10px 12px}
+  .ll>.lside>p{font-size:13.5px;line-height:1.35;margin:0}.ll .chk{font-size:14px}
+  .savebar{display:none}
+  .lh .hud .hudav{width:58px;height:74px}.lh .hud h1{font-size:21px!important}
+  .lh .hero{grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:6px}.lh .hero>div:first-child{display:none}
+  .lh>.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.lh>.grid2 .tile{min-height:58px}
+  .mtrain-l>.grid2,.ll>.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lp{--lw:clamp(230px,36vw,300px)}.lp .lside .seg button{min-height:34px}.lp .lside .pbar{flex-wrap:wrap}
+  .tuner{gap:12px}.tcard{grid-template-columns:64px 1fr;padding:8px 12px}.tlo{width:64px;height:64px}.tinf .big{font-size:30px}.tbtn button{min-height:38px;padding:4px 10px;font-size:14px}#tLg{flex-basis:auto}
+  .thead{height:calc(100dvh - 64px)!important}
+}
+@media(max-width:600px),(orientation:landscape) and (max-height:560px){.covoz{width:38px;height:38px;right:2px;top:1px}.comut{top:38px}.cobub{padding:8px 44px 9px 12px;min-height:80px;max-height:none;overflow:visible}.back{width:46px;min-height:46px}.pcoach .cobub{padding-right:42px;min-height:42px}.mclock{width:124px;height:124px}.shopit button{min-height:40px}}
   .songrow{position:relative}.songrow .item{width:100%}
   .songrow .item b{overflow-wrap:anywhere}#sList .songrow .item small{white-space:normal;overflow:visible}
   #sList .songrow.mine .item{padding-right:72px}
@@ -2541,9 +2563,20 @@ const Mic = {
     this.frame = { t, f:r.f, midi, rms:r.rms, c:r.c, thr };
     this.emit({ kind:'frame', ...this.frame });
   },
-  emit(ev) { this.subs.forEach(fn => fn(ev)); }
+  emit(ev) { this.subs.forEach(fn => fn(ev)); },
+  // Apaga el micrófono (se vuelve a pedir con start)
+  stop() {
+    this.on = false; this.pending = null; this.hist = [];
+    try { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    try { if (this.src) this.src.disconnect(); } catch (e) {}
+    this.stream = null; this.src = null;
+    const st = document.getElementById('micState'); if (st) st.hidden = true;
+  }
 };
 window.__mic = Mic;
+// El micrófono se enciende solo en las pantallas que lo usan, salvo que la persona lo haya apagado
+const micAuto = () => P.micAuto !== false;
+const MIC_VIEWS = ['tuner', 'mic', 'practice', 'theory'];
 const LAT = 0.05;
 const micMsg = () => Mic.err === 'denied'
   ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Lolalá › Permisos) y vuelve a intentarlo.'
@@ -2658,6 +2691,37 @@ function fitScreen() {
   if (over > 0) el.style.width = Math.max(220, el.getBoundingClientRect().width - over - 2) + 'px';
 }
 addEventListener('resize', () => requestAnimationFrame(fitScreen));
+// ===== Horizontal: dos columnas =====
+// A la izquierda va lo que explica (título, Lola, ajustes) y a la derecha lo que se toca. Al volver a vertical se deshace.
+const LAND_MQ = matchMedia('(orientation:landscape) and (max-height:560px)');
+function landLeft(st) {
+  const K = [...st.children], g = K.findIndex(c => c.classList.contains('grid2'));
+  if (st.classList.contains('pstack')) return [K.filter(c => c.matches('.pbar,.seg,.popts,#gWarn,#mErr,.lrow,#tip')), 'lp'];
+  const co = K.findIndex(c => c.id === 'coach');
+  if (co >= 0 && co <= 3) return [K.slice(0, co + 1), 'll'];
+  if (K[0] && K[0].classList.contains('hud') && g > 0) return [K.slice(0, g), 'lh'];
+  if (VIEW === 'mic') { const i = K.findIndex(c => c.classList.contains('card')); return [K.slice(0, i + 1), 'll']; }
+  if (VIEW === 'mtrain' && g > 0) return [K.slice(0, g), 'll'];
+  return null;
+}
+function landApply() {
+  if (document.body.classList.contains('enbola')) return;
+  const sp = app.querySelector(':scope > .lsplit');
+  if (sp && !LAND_MQ.matches) {
+    const w = sp.querySelector(':scope > .lside');
+    if (w) { (w.__marks || []).forEach(([el, mk]) => { if (mk.parentNode) mk.replaceWith(el); }); w.remove(); }
+    sp.classList.remove('lsplit', 'lp', 'll', 'lh'); requestAnimationFrame(fitScreen); return;
+  }
+  const st = app.firstElementChild;
+  if (sp || !LAND_MQ.matches || !st || !st.classList.contains('stack')) return;
+  const r = landLeft(st); if (!r || !r[0].length) return;
+  const w = document.createElement('div'); w.className = 'lside'; w.__marks = [];
+  r[0].forEach(el => { const mk = document.createComment('l'); el.replaceWith(mk); w.__marks.push([el, mk]); w.appendChild(el); });
+  st.prepend(w); st.classList.add('lsplit', r[1]); requestAnimationFrame(fitScreen);
+}
+LAND_MQ.addEventListener ? LAND_MQ.addEventListener('change', landApply) : LAND_MQ.addListener(landApply);
+new MutationObserver(landApply).observe(app, { childList:true });
+new MutationObserver(landApply).observe(document.body, { attributes:true, attributeFilter:['class'] });
 function go(view, arg) {
   view = lGo(tGo(view), arg);
   cleanup.forEach(f => f()); cleanup = []; hush(); VIEW = view; LEAVE = null;
@@ -2670,6 +2734,7 @@ function go(view, arg) {
   const u = curProf(), pb = document.getElementById('profBtn');
   pb.innerHTML = `<span class="pav" style="background:${u.color}">${esc(u.name.slice(0, 1).toUpperCase())}</span>${esc(u.name)}`;
   pb.hidden = view === 'profiles' || view === 'profEdit';
+  if (Mic.on && !MIC_VIEWS.includes(view)) Mic.stop();
   document.getElementById('micState').hidden = !Mic.on;
   VIEWS[view](arg || {});
   cbarMid();
@@ -2892,7 +2957,7 @@ const VIEWS = {
       else { set('#c1', 'bad'); $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; }
     };
     $('#mGo').onclick = startMic;
-    if (Mic.on) startMic();
+    startMic();
     $('#mNext').onclick = () => openLesson(nextLesson(), 'home');
     $('#mTap').onclick = () => { P.mode = 'tap'; save(); openLesson(nextLesson(), 'home'); };
   },
@@ -3267,8 +3332,8 @@ const VIEWS = {
       if (md === 'mic' && !(await Mic.start())) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); }
     };
     $('#mMic').onclick = () => setMode('mic');
-    $('#mTap').onclick = () => setMode('tap');
-    if (mode === 'mic' && Mic.on) setMode('mic');
+    $('#mTap').onclick = () => { setMode('tap'); Mic.stop(); };
+    if (mode === 'mic' && (Mic.on || micAuto())) setMode('mic');
     else if (mode === 'mic') $('#mErr').innerHTML = `<div class="note${P.micOk ? ' hidesm' : ''}"><span class="hidesm">Pulsa Empezar: la app te pedirá permiso para usar el micrófono. </span>${P.micOk ? '' : 'Si es tu primera vez, haz antes la <a href="#" id="toMic">prueba de micrófono</a>.'}</div>`;
     $('#toMic')?.addEventListener('click', e => { e.preventDefault(); go('mic', { from:'home' }); });
 
@@ -6742,6 +6807,7 @@ function guia(A) {
     tuned(i) { if (G.on && i === G.i) { clearTimeout(G.wait); next(pick(X.bien)); } } });
   say(X.hola, () => next()); return G;
 }
+Object.assign(I18N.ca, { 'Apagar micro':'Apagar el micro' });
 VIEWS.tuner = ({ l }) => {
   volAviso();
   // Si estás en el piano, el afinador es el del bajo
@@ -6801,10 +6867,16 @@ VIEWS.tuner = ({ l }) => {
   };
   Mic.fine = true; Mic.subs.add(sub); cleanup.push(() => { Mic.subs.delete(sub); Mic.fine = false; });
   const startMic = async () => {
-    if (await Mic.start()) { if (!msg.isConnected) return; $('#tGo').hidden = true; $('#mErr').innerHTML = ''; mood = ''; mAt = 0; feel('calma'); rest(); }
+    if (await Mic.start()) { if (!msg.isConnected) return; micBtn(); $('#mErr').innerHTML = ''; mood = ''; mAt = 0; feel('calma'); rest(); }
     else if (msg.isConnected) $('#mErr').innerHTML = `<div class="note err">${micMsg()}${l ? ' Si ya lo tienes afinado, pulsa Terminar.' : ''}</div>`;
   };
-  rest(); $('#tGo').onclick = startMic; if (Mic.on) startMic();
+  // Un botón enciende y apaga el micro; la app recuerda la elección
+  const micBtn = () => { const b = $('#tGo'); b.textContent = tr(Mic.on ? 'Apagar micro' : 'Activar micrófono'); b.className = Mic.on ? '' : 'sec'; b.setAttribute('aria-pressed', Mic.on); };
+  $('#tGo').onclick = () => {
+    if (Mic.on) { Mic.stop(); P.micAuto = false; save(); if (G) G.stop(true); sm = null; cur = -1; heard = 0; micBtn(); rest(); feel('hola'); }
+    else { P.micAuto = true; save(); startMic(); }
+  };
+  rest(); micBtn(); if (Mic.on || micAuto()) startMic();
   if (l) $('#tDone').onclick = () => { const prev = P.done[l.id] || 0; P.done[l.id] = prev || 3; save(); if (!prev) award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }); const L = lessonList(); openLesson(L[L.indexOf(l) + 1], 'path'); };
 };
 // ===== Vista «Bola»: la cabeza de Lola bota de nota en nota sobre las cuerdas, en horizontal y a pantalla completa =====
