@@ -397,7 +397,7 @@ body.viendo{overflow:hidden}
 /* Vista bola */
 .bola{position:fixed;inset:0;z-index:8000;background:#170a33;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.bola.rot{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 .bocv{position:absolute;inset:0;width:100%;height:100%;display:block}.boex{position:absolute;left:14px;top:12px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#ffffff24;color:#fff;display:flex;align-items:center;justify-content:center}
-.bola .chip{top:10px;z-index:2}.bola .count{color:#fff;font-size:110px;text-shadow:0 6px 0 #1b1024;padding-bottom:30%}body.enbola{overflow:hidden}
+.bola .chip{top:10px;z-index:2;left:auto;right:100px;transform:none;max-width:calc(100% - 400px)}.bola .count{color:#fff;font-size:110px;text-shadow:0 6px 0 #1b1024;padding-bottom:30%}body.enbola{overflow:hidden}
 /* Afinador */
 .tuner{display:flex;flex-direction:column;gap:8px}.tuner .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .tpan{display:flex;flex-direction:column;gap:8px}.tcard{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;align-items:center;padding:10px 14px}
@@ -622,13 +622,13 @@ body.viendo{overflow:hidden}
 
 <script>
 // ===== Detección de tono (YIN) =====
-function yin(x, sr) {
+function yin(x, sr, lo) {
   const n = x.length;
   let s = 0;
   for (let i = 0; i < n; i++) s += x[i] * x[i];
   const rms = Math.sqrt(s / n);
   if (rms < 0.004) return { f: 0, rms, c: 0 };
-  const maxTau = Math.min(Math.floor(sr / 35), n >> 1);
+  const maxTau = Math.min(Math.floor(sr / (lo || 35)), n >> 1);
   const minTau = Math.max(2, Math.floor(sr / 1300));
   const W = n - maxTau;
   const d = new Float32Array(maxTau + 1);
@@ -1056,7 +1056,8 @@ const SONGS = {
   const corcheas = (id, a, b) => ({ id, type:'theory', t:'Corcheas y puntillo', k:'Teoría · ritmo', blocks:[
     { p:'La <b>corchea</b> dura <b>medio tiempo</b>: caben dos en cada golpe del metrónomo. Cuenta «1 y 2 y 3 y 4 y».' }, { staff:[a, a, b, b], dur:[.5, .5, 1, 1] },
     { p:'Un <b>puntillo</b> al lado de una nota le suma la mitad de lo que vale. Una negra con puntillo dura <b>tiempo y medio</b>, y casi siempre la sigue una corchea.' }, { staff:[b, a, a], dur:[1.5, .5, 2] },
-    { p:'Así termina cada frase de la «Oda a la alegría»: larga, corta y larga. Dilo en voz alta: «taaa-a, ta, taa».' }],
+    { p:'Así termina cada frase de la «Oda a la alegría»: larga, corta y larga. Dilo en voz alta: «taaa-a, ta, taa».' },
+    { p:'Cuando no hay que tocar se escribe un <b>silencio</b>. Este dura <b>un tiempo</b>: para el sonido y sigue contando por dentro.' }, { staff:[a, null, b, null], dur:[1, 1, 1, 1] }],
     quiz:{ q:'¿Cuánto dura una negra con puntillo?', opts:['Medio tiempo', 'Un tiempo', 'Tiempo y medio', 'Tres tiempos'], a:'Tiempo y medio', why:'Un tiempo de la negra más medio del puntillo.' } });
   put('bajo', 'b8', [
     { id:'bx1', type:'theory', t:'La mano izquierda', k:'Teoría · pisar notas', blocks:[
@@ -2650,8 +2651,10 @@ function playList(ms, inst, gap) {
 }
 
 // ===== Micrófono =====
+// Notas que puede dar cada instrumento: más abajo o más arriba es ruido, o el clic del metrónomo
+const RANGO = { bajo:[26, 67], guitarra:[38, 84], ukelele:[52, 84], piano:[33, 84] };
 const Mic = {
-  on:false, err:null, subs:new Set(), noise:.003, hist:[], lastOn:-1, pending:null, frame:null,
+  on:false, err:null, subs:new Set(), noise:.003, lastOn:-1, pending:null, frame:null, rango:null, want:null, // want(t): la nota que toca en ese momento, si se sabe
   gen:0, busy:null,
   // Varias llamadas a la vez comparten el mismo encendido
   start() {
@@ -2670,13 +2673,11 @@ const Mic = {
       this.stream = st; this.src = c.createMediaStreamSource(this.stream);
       this.an = c.createAnalyser(); this.an.fftSize = 16384;
       this.src.connect(this.an);
-      this.raw = new Float32Array(16384); this.raw4 = this.raw.subarray(16384 - 4096);
-      this.fac = c.sampleRate > 30000 ? 2 : 1;
-      this.x = new Float32Array(4096 / this.fac);
-      this.sr = c.sampleRate / this.fac;
+      this.prep(c.sampleRate); this.reset();
       this.on = true;
       document.getElementById('micState').hidden = false;
-      const loop = () => { if (!this.on || g !== this.gen) return; this.tick(); requestAnimationFrame(loop); };
+      // En pantallas de 90 o 120 Hz no hace falta escuchar tantas veces: basta con unas 60 por segundo
+      let sig = 0; const loop = n => { if (!this.on || g !== this.gen) return; if (n >= sig) { sig = n - sig > 50 ? n + 15 : sig + 15; this.tick(); } requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       return true;
     } catch (e) {
@@ -2684,32 +2685,64 @@ const Mic = {
       return false;
     }
   },
+  prep(sr) {
+    this.raw = new Float32Array(16384); this.fac = sr > 30000 ? 2 : 1; this.sr = sr / this.fac;
+    this.z = this.fac === 2 ? new Float32Array(8192) : this.raw; this.x = this.z.subarray(this.z.length - 4096 / this.fac);
+    this.C = new Float64Array(this.z.length + 1); this.D = new Float64Array(this.z.length + 1);
+  },
+  reset() { this.pending = null; this.lastOn = -1; this.visto = -1; this.ult = null; this.cam = null; },
+  // Una nota nueva se nota en el golpe: la energía sube de repente. Se mira en trozos de 25 ms cada 5 ms, así que se sabe
+  // cuándo empezó con mucha precisión. Luego la altura se lee solo en el sonido que llega después del golpe: si se
+  // leyera en una ventana larga, al principio aún mandaría la nota anterior y una nota bien tocada parecería otra
   tick() {
     this.an.getFloatTimeDomainData(this.raw);
-    const x = this.fac === 2 ? half(this.raw4, this.x) : this.raw4;
-    const r = yin(x, this.sr), t = ac.currentTime;
-    // En el afinador se precisa con una ventana más larga (16384 muestras, reducidas a unos 12 kHz)
-    if (this.fine && r.f) { const d = this.fac * 2, n = 16384 / d; if (!this.xl) this.xl = new Float32Array(n); for (let i = 0; i < n; i++) { let a = 0; for (let k = 0; k < d; k++) a += this.raw[i * d + k]; this.xl[i] = a / d; } r.f = refinePitch(this.xl, this.sr * this.fac / d, r.f); }
-    const midi = r.f ? 69 + 12 * Math.log2(r.f / 440) : null;
-    if (!r.f && r.rms < .02) this.noise = this.noise * .97 + r.rms * .03;
-    const thr = Math.max(.008, this.noise * 4);
-    const h = this.hist; h.push(r.rms); if (h.length > 7) h.shift();
-    const minR = Math.min(...h.slice(0, -1));
-    if (r.rms > thr && h.length > 2 && r.rms > minR * 1.35 && t - this.lastOn > .22) { this.pending = { t, fr:[] }; this.lastOn = t; }
-    const p = this.pending;
-    if (p) {
-      if (midi != null && r.c > .8) p.fr.push(Math.round(midi));
-      const L = p.fr.length;
-      if (L >= 2 && p.fr[L - 1] === p.fr[L - 2]) { this.emit({ kind:'note', t:p.t, m:p.fr[L - 1] }); this.pending = null; }
-      else if (t - p.t > .22) { if (L) this.emit({ kind:'note', t:p.t, m:p.fr[L - 1] }); this.pending = null; }
+    const z = this.fac === 2 ? half(this.raw, this.z) : this.raw, n = z.length, sr = this.sr, t = ac.currentTime, C = this.C, D = this.D;
+    let ant = 0; for (let i = 0; i < n; i++) { const v = z[i], d = v - ant; ant = v; C[i + 1] = C[i] + v * v; D[i + 1] = D[i] + d * d; }
+    this.tt = t; const hop = Math.round(sr * .005), win = hop * 5, E = (S, k) => { const e = n - k * hop; return Math.sqrt(Math.max(0, S[e] - S[e - win]) / win); };
+    const thr = Math.max(.008, this.noise * 4), kM = Math.floor((n - win) / hop) - 12;
+    for (let k = Math.min(kM, 40); k >= 0; k--) {
+      const tk = t - k * hop / sr; if (tk <= this.visto) continue; this.visto = tk; if (tk - .012 - this.lastOn < .09) continue;
+      const a = E(C, k); if (a < thr) continue;
+      let b = 9, bd = 9; for (let j = 5; j <= 11; j++) { b = Math.min(b, E(C, k + j)); bd = Math.min(bd, E(D, k + j)); }
+      if (a > b * 1.4 || (a > b * 1.12 && E(D, k) > bd * 1.8)) { this.lastOn = tk - .012; if (this.pending) this.fin(this.pending, this.lastOn); this.pending = { t:this.lastOn, m:null, q:null, b, bd }; this.cam = null; }
     }
+    // El clic del metrónomo también es un golpe, pero a los 40 ms ya no está: si no queda sonido nuevo, no era una nota
+    if (this.pending && !this.pending.v && t - this.pending.t > .055) { const p = this.pending; p.v = E(C, 0) > p.b * 1.1 || E(D, 0) > p.bd * 1.25; if (!p.v) { this.pending = null; this.lastOn = -1; } }
+    const lo = hz((RANGO[P.inst] || RANGO.piano)[0] + 1), p = this.pending; let r;
+    if (p) {
+      const L = Math.min(this.x.length, Math.floor((t - p.t - .03) * sr)), dt = t - p.t; r = L >= Math.max(sr * .026, 2.1 * sr / lo) ? yin(z.subarray(n - L), sr, lo) : { f:0, rms:E(C, 0), c:0 };
+      const m = r.f && r.c > .8 ? 69 + 12 * Math.log2(r.f / 440) : null, w = this.want && this.want(p.t);
+      if (m != null && p.m != null && Math.abs(m - p.m) < .5) p.q = Math.round(m); // la misma altura dos veces seguidas
+      p.m = m;
+      if (p.v && p.q != null && (w == null || pcOf(p.q) === pcOf(w))) { this.nota(p.t, p.q); this.pending = null; }
+      else if (dt > .3 || (dt > .15 && w != null)) { if (this.fin(p) || dt > .3) this.pending = null; }
+    } else r = yin(this.x, sr);
+    if (this.fine && r.f && !p) { const d = this.fac * 2, q = 16384 / d; if (!this.xl) this.xl = new Float32Array(q); for (let i = 0; i < q; i++) { let a = 0; for (let k = 0; k < d; k++) a += this.raw[i * d + k]; this.xl[i] = a / d; } r.f = refinePitch(this.xl, sr * this.fac / d, r.f); }
+    const midi = r.f ? 69 + 12 * Math.log2(r.f / 440) : null;
+    if (!r.f && r.rms < .02 && !p) this.noise = this.noise * .97 + r.rms * .03;
+    // Nota ligada: la altura cambia sin golpe. Solo se avisa como «suave»: suma si es la que tocaba, pero nunca es un error
+    if (!p && midi != null && r.c > .9 && r.rms > thr && this.ult != null) { const m = Math.round(midi), q = this.cam; if (m === this.ult) this.cam = null; else if (q && q.m === m) { if (++q.n >= 3) { this.nota(q.t, m, true); this.cam = null; } } else this.cam = { m, n:1, t:t - .05 }; }
     this.frame = { t, f:r.f, midi, rms:r.rms, c:r.c, thr };
     this.emit({ kind:'frame', ...this.frame });
+  },
+  nota(t, m, soft) { this.ult = m; const R = this.rango || RANGO[P.inst] || RANGO.piano; if (m >= R[0] && m <= R[1]) this.emit({ kind:'note', t, m, soft:!!soft }); },
+  // Se acaba el tiempo de decidir qué nota era: si la que tocaba está en el sonido nuevo, vale; si no, la que se ha leído
+  fin(p, t1) { const w = this.want && this.want(p.t), m = w != null && this.suena(w, p.t, p.q, t1) ? w : p.q == null || w == null || this.ult == null || pcOf(p.q) !== pcOf(this.ult) || this.suena(p.q, p.t, null, t1) ? p.q : null; if (m != null) this.nota(p.t, m); return m != null; },
+  // ¿Ha empezado a sonar m en t0? Se comparan las frecuencias de antes y de después del golpe, y lo que ya sonaba no cuenta:
+  // así se reconoce una nota aunque otra cuerda siga sonando
+  suena(m, t0, otra, t1) {
+    const z = this.z, n = z.length, sr = this.sr / 4, M = 2048, i0 = n - Math.round((this.tt - t0 - .012) * this.sr), i1 = t1 ? n - Math.round((this.tt - t1) * this.sr) : n;
+    const g = Math.round(.024 * this.sr), L = Math.min(1024, (i1 - i0) >> 2, (i0 - g) >> 2), a0 = i0 - g - L * 4; if (L < 300) return false;
+    const esp = s => { const re = new Float32Array(M), im = new Float32Array(M); for (let i = 0; i < L; i++) { const q = s + i * 4; re[i] = (z[q] + z[q + 1] + z[q + 2] + z[q + 3]) * (.5 - .5 * Math.cos(2 * Math.PI * i / (L - 1))); } fft(re, im); for (let k = 0; k < M / 2; k++) re[k] = Math.hypot(re[k], im[k]); return re; };
+    const Y = esp(i0), A = esp(a0), W = 2 * M / L; let tot = 0; for (let k = 0; k < M / 2; k++) { Y[k] = k * sr / M < 55 ? 0 : Math.max(0, Y[k] - A[k]); if (k * sr / M < hz(m) * 8.5) tot += Y[k] * Y[k]; }
+    // Fuerza de los armónicos de la nota x (con la cuerda un poco alta o baja) y qué parte de lo nuevo explican
+    const fza = x => { let b = { s:0, e:0 }; for (const d of [-.3, -.15, 0, .15, .3]) { const f = hz(x + d) * M / sr; let S = 0, e = 0; for (let h = 1; h <= 8 && f * h < M * .46; h++) { const c = Math.round(f * h); S += .85 ** (h - 1) * Math.max(Y[c - 1] || 0, Y[c], Y[c + 1] || 0); for (let k = Math.max(0, Math.ceil(c - W)); k <= c + W; k++) e += Y[k] * Y[k]; } if (S > b.s) b = { s:S, e }; } return b; };
+    const v = fza(m); return v.e > tot * .3 && [-2, -1, 1, 2, ...(otra != null && pcOf(otra) !== pcOf(m) ? [otra - m] : [])].every(d => fza(m + d).s < v.s);
   },
   emit(ev) { this.subs.forEach(fn => fn(ev)); },
   // Apaga el micrófono (se vuelve a pedir con start)
   stop() {
-    this.gen++; this.busy = null; this.on = false; this.pending = null; this.hist = [];
+    this.gen++; this.busy = null; this.on = false; this.pending = null;
     try { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
     try { if (this.src) this.src.disconnect(); } catch (e) {}
     this.stream = null; this.src = null;
@@ -2720,7 +2753,10 @@ window.__mic = Mic;
 // El micrófono se enciende solo en las pantallas que lo usan, salvo que la persona lo haya apagado
 const micAuto = () => P.micAuto !== false;
 const MIC_VIEWS = ['tuner', 'mic', 'practice', 'theory', 'calib'];
-const LAT = 0.05;
+// Retrasos del sonido: lo que tarda en oírse lo que suena en la app (con Bluetooth, mucho) y lo que tarda en llegar lo que
+// oye el micrófono. La nota de prueba de «Ajustes de sonido» mide el del micrófono en cada móvil
+const retSal = () => Math.max(0, Math.min(.4, ac && ac.outputLatency || 0));
+const retMic = () => P.calib && P.calib.ent != null ? P.calib.ent : retSal() ? .025 : .05;
 const micMsg = () => Mic.err === 'denied'
   ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Lolalá › Permisos) y vuelve a intentarlo.'
   : window.AndroidApp ? 'No puedo usar el micrófono. Puede que lo tenga otra app: ciérrala y vuelve a intentarlo, o usa el modo táctil.'
@@ -2749,6 +2785,27 @@ function clef(g, inst) {
   if (F) { g.fillStyle = '#1b1024'; [[13,44,4],[42,34,2.3],[42,45,2.3]].forEach(([x,y,r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); }
   g.restore();
 }
+// Figuras con las que se escribe algo que empieza en b y dura d: [desde b, duración]. Se parte en la barra del compás y en valores
+// que existen. Los silencios (sil) van además ajustados al pulso, para que se cuenten bien
+function figuras(b, d, bb, sil) {
+  const out = []; let p = ((b % bb) + bb) % bb, x = 0;
+  if (sil && !p && d >= bb - .01) { out.push([0, 4, bb]); x = bb; } // un compás entero en silencio lleva siempre el de redonda
+  while (d - x > .12) {
+    const q = (p + x) % bb, hay = Math.min(d - x, bb - q) + .01, v = (sil ? [2, 1, .5, .25].filter(f => Math.abs(q / f - Math.round(q / f)) < .02) : [4, 3, 2, 1.5, 1, .75, .5, .25]).find(f => f <= hay) || .25;
+    if (sil && !q && x && d - x >= bb - .01) { out.push([x, 4, bb]); x += bb; } else { out.push([x, v]); x += v; }
+  }
+  return out;
+}
+const SIL = { 1:new Path2D('M-3-17L4-8C-2-3 0 1 5 7C-3 3-6 9 1 16'), .5:new Path2D('M-5-5Q1-1 6-8L0 13'), .25:new Path2D('M-4-5Q2-1 7-8L-1 21M-7 5Q-1 9 4 4') };
+function silencio(g, x, d, ancho) {
+  const y = BASE - 2 * GAP; g.save(); g.fillStyle = g.strokeStyle = '#1b1024';
+  if (d >= 2) g.fillRect(x + (ancho || 0) / 2 - 8, d >= 4 ? y - GAP : y - 6, 16, 6);
+  else { g.translate(x, y); g.lineWidth = d === 1 ? 3 : 2; g.lineCap = g.lineJoin = 'round'; g.stroke(SIL[d]); if (d < 1) { g.beginPath(); g.arc(-4, -6, 3, 0, 7); g.fill(); } if (d < .5) { g.beginPath(); g.arc(-6, 4, 3, 0, 7); g.fill(); } }
+  g.restore();
+}
+function ligadura(g, x1, x2, m, inst, col) {
+  const y = yOf(m, inst), s = y >= BASE - 2 * GAP ? 1 : -1; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x1 + 6, y + 8 * s); g.quadraticCurveTo((x1 + x2) / 2, y + 18 * s, x2 - 6, y + 8 * s); g.stroke();
+}
 function noteGlyph(g, x, m, d, col, inst, label, labCol) {
   const y = yOf(m, inst), top = BASE - 4 * GAP;
   g.strokeStyle = '#1b1024'; g.lineWidth = 1.2;
@@ -2762,9 +2819,9 @@ function noteGlyph(g, x, m, d, col, inst, label, labCol) {
     const up = y >= BASE - 2 * GAP; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath();
     const sx = up ? x + 6.5 : x - 6.5, ey = up ? y - 34 : y + 34;
     g.moveTo(sx, y); g.lineTo(sx, ey); g.stroke();
-    if (d < 1) { g.beginPath(); g.moveTo(sx, ey); g.quadraticCurveTo(sx + 10, ey + (up ? 10 : -10), sx + 8, ey + (up ? 22 : -22)); g.stroke(); }
+    for (let k = 0; k < (d < .5 ? 2 : d < 1 ? 1 : 0); k++) { const fy = ey + (up ? 9 : -9) * k; g.beginPath(); g.moveTo(sx, fy); g.quadraticCurveTo(sx + 10, fy + (up ? 10 : -10), sx + 8, fy + (up ? 22 : -22)); g.stroke(); }
   }
-  if (d === 1.5 || d === 3) { g.fillStyle = col; g.beginPath(); g.arc(x + 13, y - 2, 2.2, 0, 7); g.fill(); }
+  if (d === .75 || d === 1.5 || d === 3) { g.fillStyle = col; g.beginPath(); g.arc(x + 13, y - 2, 2.2, 0, 7); g.fill(); }
   const wm = m + instOf(inst).shift;
   if (SH[pcOf(wm)]) { g.fillStyle = col; g.font = '700 18px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(FLAT ? '♭' : '♯', x - 18, y + 6); }
   if (label && inst === 'piano' && labCol !== 'none') notePill(g, x, m, label);
@@ -2779,22 +2836,22 @@ function drawStatic(cv, inst, ms, durs, z) {
   const { g, w } = fitCanvas(cv, 150, z);
   staffBase(g, w, inst); clef(g, inst);
   const step = Math.min(90, (w - 80) / ms.length);
-  ms.forEach((m, i) => noteGlyph(g, 80 + step * (i + .5), m, durs ? durs[i] : 1, '#1b1024', inst, nm(m)));
+  ms.forEach((m, i) => m == null ? silencio(g, 80 + step * (i + .5), durs[i]) : noteGlyph(g, 80 + step * (i + .5), m, durs ? durs[i] : 1, '#1b1024', inst, nm(m)));
 }
 
 // ===== Tablatura: solo cuerdas, compases y trastes. Es lo que se ve en las canciones que añade cada uno =====
-// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, bb, bar0, line, chords, sel, col(n) }
+// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, bb, bar0, line, chords, sel, col(n), ini y fin (en bucle, de dónde a dónde se dibuja) }
 function tabDraw(g, w, o) {
-  const S = strsOf(o.inst), NS = S.length, r = o.r || 11, yS = n => o.top + (n - 1) * o.sp, X = b => o.x0 + b * o.ppb, y1 = yS(1), y2 = yS(NS);
+  const S = strsOf(o.inst), NS = S.length, r = o.r || 11, yS = n => o.top + (n - 1) * o.sp, X = b => o.x0 + b * o.ppb, y1 = yS(1), y2 = yS(NS), T0 = o.ini || 0, T1 = o.fin || o.total;
   g.fillStyle = '#2b1b3a'; g.fillRect(0, 0, w, o.h); g.textAlign = 'left';
-  for (let b = Math.max(0, Math.floor(-o.x0 / o.ppb)); b <= o.total && X(b) < w + r + 6; b++) {
+  for (let b = Math.max(T0, Math.floor(-o.x0 / o.ppb)); b <= T1 && X(b) < w + r + 6; b++) {
     if (b % o.bb) { g.fillStyle = '#ffffff14'; g.fillRect(X(b) - .5, y1, 1, y2 - y1); continue; }
     // La barra va un poco antes de la primera nota del compás, como en una partitura
-    const x = X(b) - r - 5; g.fillStyle = b === o.total ? '#cbb9d9' : '#8f7ca0'; g.fillRect(x - 1, y1, b === o.total ? 4 : 2, y2 - y1);
-    if (b < o.total) { g.fillStyle = '#cbb9d9'; g.font = '700 13px Outfit, sans-serif'; g.fillText(String(b / o.bb + (o.bar0 || 1)), x, y2 + r + 15); }
+    const x = X(b) - r - 5; g.fillStyle = b === T1 ? '#cbb9d9' : '#8f7ca0'; g.fillRect(x - 1, y1, b === T1 ? 4 : 2, y2 - y1);
+    if (b < T1) { g.fillStyle = '#cbb9d9'; g.font = '700 13px Outfit, sans-serif'; g.fillText(String((b + o.total) % o.total / o.bb + (o.bar0 || 1)), x, y2 + r + 15); }
   }
   S.forEach(s => { const th = 1.5 + (s.num - 1) * (NS > 4 ? .35 : .6); g.globalAlpha = .6; g.fillStyle = BCOL[s.num]; g.fillRect(0, yS(s.num) - th / 2, w, th); }); g.globalAlpha = 1;
-  if (o.chords) { let b = -(o.off || 0); o.chords.forEach(([n, len]) => { const x = X(b) - r; if (b >= 0 && b < o.total && x > 30 && x < w) { g.fillStyle = '#ffd23a'; g.font = '700 15px Outfit, sans-serif'; g.fillText(chordLabel(n), x, Math.max(16, y1 - r - 14)); } b += len; }); }
+  if (o.chords) for (let v = T0; v < T1; v += o.total) { let b = -(o.off || 0); o.chords.forEach(([n, len]) => { const x = X(b + v) - r; if (b >= 0 && b < o.total && x > 30 && x < w) { g.fillStyle = '#ffd23a'; g.font = '700 15px Outfit, sans-serif'; g.fillText(chordLabel(n), x, Math.max(16, y1 - r - 14)); } b += len; }); }
   if (o.line != null) { g.fillStyle = '#ff6a3d'; g.fillRect(o.line - 2, 0, 4, o.h); }
   const V = o.notes.filter(n => X(n.b + n.d) > -r && X(n.b) < w + r).map(n => ({ n, p:fretPos(n.m, o.inst) })).filter(v => v.p);
   V.forEach(({ n, p }) => { const c = o.col && o.col(n), l = n.d * o.ppb - r * .7; if (l < r + 4) return; g.globalAlpha = c ? .5 : .75; g.fillStyle = c || BCOL[p.s.num]; rrect(g, X(n.b) - r * .8, yS(p.s.num) - r * .62, l, r * 1.24, r * .62); g.fill(); }); g.globalAlpha = 1;
@@ -2820,6 +2877,7 @@ Object.assign(I18N.ca, {
   'Guarda una copia con todos los usuarios y su progreso, y cárgala en otro móvil. Cargarla suma: no borra nada.':'Desa una còpia amb tots els usuaris i el seu progrés, i carrega-la en un altre mòbil. Carregar-la suma: no esborra res.',
   'No puedo usar el micrófono. Puede que lo tenga otra app: ciérrala y vuelve a intentarlo, o usa el modo táctil.':'No puc fer servir el micròfon. Potser el té una altra app: tanca-la i torna-ho a provar, o fes servir el mode tàctil.'
 });
+Object.assign(I18N.ca, { 'Cuando no hay que tocar se escribe un':'Quan no s\'ha de tocar s\'escriu un', 'silencio':'silenci', '. Este dura':'. Aquest dura', 'un tiempo':'un temps', ': para el sonido y sigue contando por dentro.':': atura el so i continua comptant per dins.' });
 Object.assign(I18N.ca, { 'Un MP3 o M4A de tu móvil: sonará mientras tocas. Se guarda solo aquí.':'Un MP3 o M4A del teu mòbil: sonarà mentre toques. Es desa només aquí.', 'Insignias':'Insígnies', '{#} de {#} y diplomas':'{#} de {#} i diplomes', 'Canciones por tramos':'Cançons per trams', 'Consejos de Lola':'Consells de la Lola', 'Los 19 temas':'Els 19 temes', '60 preguntas, 100 min':'60 preguntes, 100 min', 'Con el móvil o a dos':'Amb el mòbil o a dos', '¿Te oye la app?':"T'escolta l'app?", 'Curso no oficial. Contenidos de septiembre de 2026.':'Curs no oficial. Continguts de setembre de 2026.', 'Puntos de esta semana':'Punts de la setmana', 'Problemas y mates':'Problemes i mats', 'Problema del día ✓':'Problema del dia ✓', '{#} para repasar':'{#} per repassar', 'Mañana hay otro':"Demà n'hi ha un altre", '{#} pendiente':'{#} pendent', '{#} pendientes':'{#} pendents', 'Seis ejercicios':'Sis exercicis', 'Las que ya sabes':'Les que ja saps', 'Nivel {#} · {#} de {#} · {}':'Nivell {#} · {#} de {#} · {}', '{#} notas · {#} compases':'{#} notes · {#} compassos', '{#} notas · compases {#} a {#} de {#}':'{#} notes · compassos {#} a {#} de {#}', '{#} notas':'{#} notes', 'Tu audio':'El teu àudio', 'Audio recuperado: la tablatura se queda como estaba. Recuerda guardar.':'Àudio recuperat: la tablatura es queda com estava. Recorda desar.', 'Título de la canción':'Títol de la cançó', 'Cambiar':'Canviar', 'Quitar el audio':"Treure l'àudio", 'Tablatura':'Tablatura', 'Tablatura de la canción':'Tablatura de la cançó', 'Sacar la tablatura':'Treure la tablatura', 'Empieza en el segundo':'Comença al segon', 'Acordes y notas escritas':'Acords i notes escrites', 'Acordes y ayuda':'Acords i ajuda',
   'Elige un MP3 o M4A de tu móvil y saco la tablatura del bajo. La canción sonará mientras tocas. Se guarda solo en este dispositivo.':'Tria un MP3 o M4A del teu mòbil i en trec la tablatura del baix. La cançó sonarà mentre toques. Es desa només en aquest dispositiu.',
   'Elige un MP3 o M4A de tu móvil y sonará mientras tocas. Se guarda solo en este dispositivo.':'Tria un MP3 o M4A del teu mòbil i sonarà mentre toques. Es desa només en aquest dispositiu.',
@@ -3137,8 +3195,7 @@ const VIEWS = {
       <div><div class="mut small">Teoría · ${instName()}</div><h1 tabindex="-1">${l.t}</h1></div>
       <div class="tdots" aria-hidden="true">${steps.map((_, k) => `<i data-k="${k}"></i>`).join('')}<i data-k="${NQ}"></i></div>
       <div id="coach" class="full"></div>
-      ${steps.map((st, k) => `<div class="tstep stack" data-step="${k}" ${k ? 'hidden' : ''}>${st.items.map(i => { const b = l.blocks[i]; return b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(nm).join(', ')}"></canvas></div>`
-        : b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(nm).join(', ')}"></canvas></div>`
+      ${steps.map((st, k) => `<div class="tstep stack" data-step="${k}" ${k ? 'hidden' : ''}>${st.items.map(i => { const b = l.blocks[i]; return b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(m => m == null ? tr('silencio') : nm(m)).join(', ')}"></canvas></div>`
         : b.chord ? `<div class="card" style="display:flex;justify-content:center">${chordSVG(b.chord)}</div>`
         : b.strum ? `<div><button class="sec" data-strum="${i}">${b.label}</button></div>`
         : `<div><button class="sec" data-play="${i}">${b.label}</button></div>`; }).join('')}</div>`).join('')}
@@ -3190,7 +3247,7 @@ const VIEWS = {
       kb.onpointerdown = e => { const m = e.target.dataset.m; if (m) { tone(+m, null, .6, 'piano'); hit(+m); } };
       const kh = e => { const m = KEYMAP[e.key]; if (m && !e.repeat) { tone(m, null, .6, 'piano'); hit(m); } };
       addEventListener('keydown', kh); cleanup.push(() => removeEventListener('keydown', kh));
-      if (Mic.on) { const sub = ev => { if (ev.kind === 'note') hit(ev.m); }; Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub)); }
+      if (Mic.on) { const sub = ev => { if (ev.kind === 'note' && !ev.soft) hit(ev.m); }; Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub)); }
     } else {
       app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
         const ok = b.dataset.o === l.quiz.a;
@@ -3536,42 +3593,48 @@ const VIEWS = {
     let H = alto(); if ($('#pEdit')) $('#pEdit').onclick = () => go('editor', { id:song.id, from:'songs' });
     const pos = m => fretPos(m, inst);
     let G = fitCanvas(cv, H, escala());
-    let notes = [], total = 4, off = 0;
+    // En bucle se ven y se juzgan también la pasada de antes (hechas) y la siguiente (cola)
+    let notes = [], hechas = [], cola = [], sils = [], total = 4, off = 0;
+    const bucle = () => rehearse && R.loop && !useAud(), todas = () => hechas.length || cola.length ? [...hechas, ...notes, ...cola] : notes, copia = L => L.map(n => ({ ...n, b:n.b + total, res:null, rt:0, lab:'' }));
+    const ini = () => hechas.length ? -total : 0, fin = () => cola.length ? 2 * total : total;
     function section() {
       off = (R.from - 1) * BB;
       const end = R.to * BB;
       notes = all.filter(n => n.b >= off - 1e-9 && n.b < end - 1e-9).map(n => ({ ...n, b: n.b - off, res:null }));
-      total = end - off;
+      total = end - off; hechas = []; cola = []; notes.forEach(n => { n.fig = figuras(n.b, n.d, BB); });
+      sils = []; let b = 0; [...notes, { b:total, d:0 }].forEach(n => { if (n.b - b > .12) figuras(b, n.b - b, BB, true).forEach(([x, d, a]) => sils.push([b + x, d, a])); b = Math.max(b, n.b + n.d); });
       $('#pSub').textContent = `${notes.length} notas` + (rehearse && (R.from > 1 || R.to < nBars) ? ` · compases ${R.from} a ${R.to} de ${nBars}` : rehearse ? ` · ${nBars} compases` : '');
     }
     section();
-    let st = null, demo = null, chipT = 0;
-    const bola = isFret(inst) ? bolaView({ inst, notes:() => notes, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:n => { const x = notes.find(y => !y.res && pos(y.m) && pos(y.m).s.num === n && Math.abs((ac.currentTime - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1); tapNote(x ? x.m : strsOf(inst).find(q => q.num === n).m); } }) : null;
+    let st = null, demo = null, chipT = 0, ret = 0;
+    // La hora de lo que se está oyendo, que va algo por detrás del reloj del sonido. Con tu audio, la grabación ya lo tiene en cuenta
+    const hora = () => { const T = st || demo; return ac.currentTime - (T && T.aud ? 0 : ret); };
+    const bola = isFret(inst) ? bolaView({ inst, notes:() => notes, todas, ini, fin, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:n => { const x = todas().find(y => !y.res && pos(y.m) && pos(y.m).s.num === n && Math.abs((hora() - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1); tapNote(x ? x.m : strsOf(inst).find(q => q.num === n).m); } }) : null;
     // Diagramas del acorde que suena y del siguiente (guitarra y ukelele)
     const chEl = $('#chdia'), CHS = song && song.ch && CHORD_SH[inst] ? song.ch : null; let chI = -2;
     function chUpd(beat) {
-      if (!CHS) return; const ab = Math.max(0, beat) + off; let b = 0, i = 0;
-      while (i < CHS.length - 1 && b + CHS[i][1] <= ab + 1e-9) { b += CHS[i][1]; i++; }
+      if (!CHS) return; const en = ab => { let b = 0, i = 0; while (i < CHS.length - 1 && b + CHS[i][1] <= ab + 1e-9) { b += CHS[i][1]; i++; } return [i, b + CHS[i][1]]; };
+      const [i, hasta] = en((cola.length ? (Math.max(0, beat) % total) : Math.max(0, beat)) + off), sig = cola.length && hasta > off + total - 1e-9 ? en(off)[0] : i + 1;
       if (i === chI) return; chI = i;
       const box = (k, on) => { const c = CHS[k]; if (!c) return ''; const sv = chordMini(c[0], inst); return sv ? `<div class="chd${on ? ' on' : ''}"><b>${chordLabel(c[0])}</b>${sv}</div>` : ''; };
-      chEl.innerHTML = box(i, true) + box(i + 1, false); chEl.hidden = !chEl.innerHTML;
+      chEl.innerHTML = box(i, true) + box(sig, false); chEl.hidden = !chEl.innerHTML;
     }
     const conBola = () => bola && P.vista !== 'part', abre = () => { if (conBola()) { bola.enter([chip, countEl, chEl]); draw(); } };
     if (bola) { bolaCaras(); cleanup.push(() => bola.leave(true)); const vis = v => { P.vista = v; save(); $('#vBo').setAttribute('aria-pressed', v !== 'part'); $('#vPa').setAttribute('aria-pressed', v === 'part'); }; $('#vBo').onclick = () => vis('bola'); $('#vPa').onclick = () => vis('part'); }
-    const PPB = () => Math.max(70, Math.min(110, G.w / 7));
+    const PPB = () => Math.max(70, Math.min(110, G.w / 7), Math.min(100, 25 / junta)); // con semicorcheas, más ancho
     const COL = { ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', bad:'#ff4d6d', miss:'#8f7ca0', demo:'#8a7dff' };
 
     function draw() {
-      { const T0 = st || demo; chUpd(T0 ? (ac.currentTime - T0.t0) * bpm / 60 : -2); }
-      if (bola && bola.on) { const T = st || demo; bola.draw(T ? (ac.currentTime - T.t0) * bpm / 60 : -2); return; }
+      { const T0 = st || demo; chUpd(T0 ? (hora() - T0.t0) * bpm / 60 : -2); }
+      if (bola && bola.on) { const T = st || demo; bola.draw(T ? (hora() - T.t0) * bpm / 60 : -2); return; }
       if (soloTab) {
-        const { g, w } = G, T = st || demo, beat = T ? (ac.currentTime - T.t0) * bpm / 60 : 0, ph = Math.max(74, w * .2), r = Math.min(17, Math.max(12, H * .06)), top = Math.max(48, H * .24), sp = (H - top - r - 26) / (NS - 1), ppb = Math.max(62, Math.min(130, Math.max((w - ph) / 4, (2 * r + 3) / junta))), x0 = ph - beat * ppb;
-        tabDraw(g, w, { inst, notes, h:H, top, sp, r, ppb, x0, total, bb:BB, bar0:off / BB + 1, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res] });
-        notes.forEach(n => { const u = n.rt && n.lab ? (performance.now() - n.rt) / 900 : 1, p = u < 1 && pos(n.m); if (!p) return; const y = top + (p.s.num - 1) * sp - r - 10 - u * 14; g.globalAlpha = 1 - u * u; g.font = `800 ${n.lab.length > 2 ? 17 : 24}px Outfit, sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1b1024'; g.strokeText(tr(n.lab), x0 + n.b * ppb, y); g.fillStyle = COL[n.res] || '#fbf5ee'; g.fillText(tr(n.lab), x0 + n.b * ppb, y); g.globalAlpha = 1; });
+        const { g, w } = G, T = st || demo, beat = T ? (hora() - T.t0) * bpm / 60 : 0, ph = Math.max(74, w * .2), r = Math.min(17, Math.max(12, H * .06)), top = Math.max(48, H * .24), sp = (H - top - r - 26) / (NS - 1), ppb = Math.max(62, Math.min(130, Math.max((w - ph) / 4, (2 * r + 3) / junta))), x0 = ph - beat * ppb;
+        tabDraw(g, w, { inst, notes:todas(), ini:ini(), fin:fin(), h:H, top, sp, r, ppb, x0, total, bb:BB, bar0:off / BB + 1, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res] });
+        todas().forEach(n => { const u = n.rt && n.lab ? (performance.now() - n.rt) / 900 : 1, p = u < 1 && pos(n.m); if (!p) return; const y = top + (p.s.num - 1) * sp - r - 10 - u * 14; g.globalAlpha = 1 - u * u; g.font = `800 ${n.lab.length > 2 ? 17 : 24}px Outfit, sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1b1024'; g.strokeText(tr(n.lab), x0 + n.b * ppb, y); g.fillStyle = COL[n.res] || '#fbf5ee'; g.fillText(tr(n.lab), x0 + n.b * ppb, y); g.globalAlpha = 1; });
         return;
       }
       const { g, w } = G, ph = Math.max(110, w * .28), ppb = PPB();
-      const T = st || demo, beat = T ? (ac.currentTime - T.t0) * bpm / 60 : -2;
+      const T = st || demo, beat = T ? (hora() - T.t0) * bpm / 60 : -2;
       staffBase(g, w, inst);
       if (isFret(inst)) {
         g.fillStyle = '#2b1b3a'; g.fillRect(0, 150, w, H - 150);
@@ -3579,17 +3642,18 @@ const VIEWS = {
         for (let i = 0; i < NS; i++) { g.beginPath(); g.moveTo(0, 166 + i * 20); g.lineTo(w, 166 + i * 20); g.stroke(); }
       }
       g.strokeStyle = '#1b1024'; g.lineWidth = 1.2;
-      for (let b = 0; b <= total; b += BB) { const x = ph + (b - beat) * ppb - ppb * .35; if (x > 0 && x < w) { g.beginPath(); g.moveTo(x, BASE - 4 * GAP); g.lineTo(x, BASE); g.stroke(); } }
+      for (let b = ini(); b <= fin(); b += BB) { const x = ph + (b - beat) * ppb - ppb * .35; if (x > 0 && x < w) { g.beginPath(); g.moveTo(x, BASE - 4 * GAP); g.lineTo(x, BASE); g.stroke(); } }
       if (song && song.ch) {
         g.fillStyle = '#6d5a7c'; g.font = '700 14px Outfit, sans-serif'; g.textAlign = 'left';
-        let b = 0; song.ch.forEach(([name, len]) => { const bb = b - off; if (bb >= 0 && bb < total) { const x = ph + (bb - beat) * ppb - 6; if (x > 60 && x < w) g.fillText(chordLabel(name), x, 18); } b += len; });
+        for (let v = ini(); v < fin(); v += total) { let b = 0; song.ch.forEach(([name, len]) => { const bb = b - off; if (bb >= 0 && bb < total) { const x = ph + (bb + v - beat) * ppb - 6; if (x > 60 && x < w) g.fillText(chordLabel(name), x, 18); } b += len; }); }
       }
+      for (let v = ini(); v < fin(); v += total) sils.forEach(([b, d, a]) => { const x = ph + (b + v - beat) * ppb; if (x + (a || 0) * ppb > -20 && x < w + 20) silencio(g, x, d, a && (a - .7) * ppb); });
       g.fillStyle = '#ff6a3d'; g.fillRect(ph - 2, 0, 4, H);
-      notes.forEach(n => {
+      todas().forEach(n => {
         const x = ph + (n.b - beat) * ppb;
-        if (x < -20 || x > w + 20) return;
+        if (x + n.d * ppb < -20 || x > w + 20) return;
         const col = n.res ? COL[n.res] : '#1b1024';
-        noteGlyph(g, x, n.m, n.d, col, inst, nm(n.m), n.res ? col : '#6d5a7c');
+        n.fig.forEach(([db, d], k) => { noteGlyph(g, x + db * ppb, n.m, d, col, inst, k ? null : nm(n.m), n.res ? col : '#6d5a7c'); if (k) ligadura(g, x + n.fig[k - 1][0] * ppb, x + db * ppb, n.m, inst, col); });
         if (n.rt && n.lab) { const u = (performance.now() - n.rt) / 900; if (u < 1) { g.globalAlpha = 1 - u * u; g.fillStyle = n.res === 'ok' ? '#1a9e8f' : COL[n.res] || '#1b1024'; g.font = `800 ${n.lab.length > 2 ? 16 : 22}px Outfit, sans-serif`; g.textAlign = 'center'; const ly = Math.max(60, yOf(n.m, inst) - 30) - u * 16; g.lineWidth = 4; g.strokeStyle = '#fbf5ee'; g.strokeText(tr(n.lab), x, ly); g.fillText(tr(n.lab), x, ly); g.globalAlpha = 1; } }
         if (isFret(inst)) {
           const p = pos(n.m); if (!p) return;
@@ -3608,7 +3672,7 @@ const VIEWS = {
     const inputEl = isFret(inst) ? $('#fret') : $('#kb');
     function markNext() {
       inputEl.querySelectorAll('.next').forEach(e => e.classList.remove('next'));
-      const n = notes.find(n => !n.res); if (!n) return;
+      const n = notes.find(n => !n.res) || cola.find(n => !n.res); if (!n) return;
       if (isFret(inst)) { const p = pos(n.m); p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`)?.classList.add('next'); }
       else inputEl.querySelector(`[data-m="${n.m}"]`)?.classList.add('next');
     }
@@ -3626,19 +3690,23 @@ const VIEWS = {
 
     // Ventana de cada nota: más estrecha cuando las notas van muy seguidas
     function windows(sec) {
+      const N = notes.length, vuelta = bucle() && N ? total - notes[N - 1].b + notes[0].b : 99; // en bucle, tras la última viene la primera
       notes.forEach((n, i) => {
-        const gp = i ? n.b - notes[i - 1].b : 99, gn = i < notes.length - 1 ? notes[i + 1].b - n.b : 99;
+        const gp = i ? n.b - notes[i - 1].b : vuelta, gn = i < N - 1 ? notes[i + 1].b - n.b : vuelta;
         n.w = Math.min(.45, sec * .6, .55 * Math.min(gp, gn) * sec);
         n.okw = Math.min(.14, n.w * .6);
       });
     }
-    function judge(m, t) {
+    // La nota por tocar más cercana a ese momento
+    function cerca(t) {
+      let best = null, bd = 1e9; const sec = 60 / bpm;
+      [...notes, ...cola].forEach(n => { if (n.res) return; const dt = Math.abs(t - (st.t0 + n.b * sec)); if (dt < n.w && dt < bd) { bd = dt; best = n; } });
+      return best;
+    }
+    function judge(m, t, suave) {
       if (!st || !st.running) return;
-      const sec = 60 / bpm;
-      let best = null, bd = 1e9;
-      notes.forEach(n => { if (n.res) return; const dt = t - (st.t0 + n.b * sec); if (Math.abs(dt) < n.w && Math.abs(dt) < bd) { bd = Math.abs(dt); best = n; } });
-      if (!best) return;
-      const dt = t - (st.t0 + best.b * sec);
+      const best = cerca(t); if (!best || (suave && pcOf(m) !== pcOf(best.m))) return;
+      const dt = t - (st.t0 + best.b * 60 / bpm);
       best.rt = performance.now();
       if (pcOf(m) !== pcOf(best.m)) { best.res = 'bad'; best.lab = '✗'; showChip(`Tocaste ${nm(m)}; era ${nm(best.m)}${where(best.m)}`, 'bad'); }
       else if (Math.abs(dt) <= best.okw) { best.res = 'ok'; const pf = Math.abs(dt) <= best.okw * .4; best.lab = pf ? '¡Perfecto!' : '¡Bien!'; showChip(`${best.lab} ${nm(best.m)}`, 'ok'); }
@@ -3649,7 +3717,7 @@ const VIEWS = {
     }
     function tapNote(m) {
       tone(m, null, .5, inst, .3); flash(m);
-      if (mode === 'tap' || !Mic.on) judge(m, ac.currentTime);
+      if (mode === 'tap' || !Mic.on) judge(m, hora() - .03); // el toque en la pantalla tarda un poco en llegar
     }
     inputEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); if (b) { e.preventDefault(); tapNote(+b.dataset.m); } });
     if (inst === 'piano') {
@@ -3657,7 +3725,7 @@ const VIEWS = {
       addEventListener('keydown', kh); cleanup.push(() => removeEventListener('keydown', kh));
       try {
         navigator.requestMIDIAccess?.().then(acc => {
-          const on = e => { const [s, m, v] = e.data; if ((s & 0xf0) === 0x90 && v > 0) { ctx(); flash(m); judge(m, ac.currentTime); } };
+          const on = e => { const [s, m, v] = e.data; if ((s & 0xf0) === 0x90 && v > 0) { ctx(); flash(m); judge(m, hora()); } };
           acc.inputs.forEach(i => i.onmidimessage = on);
           cleanup.push(() => acc.inputs.forEach(i => i.onmidimessage = null));
           if (acc.inputs.size) $('#tip').textContent = 'Teclado MIDI conectado: toca en él.';
@@ -3669,15 +3737,19 @@ const VIEWS = {
       if (ev.kind === 'frame') {
         $('#lvl').style.width = Math.min(100, ev.rms / .15 * 100) + '%';
         if (ev.midi != null && ev.c > .8 && ev.rms > ev.thr) $('#heard').textContent = 'Oigo: ' + nm(ev.midi);
-      } else if (ev.kind === 'note' && mode === 'mic') judge(ev.m, ev.t - LAT);
+      } else if (ev.kind === 'note' && mode === 'mic') judge(ev.m, alTocar(ev.t), ev.soft);
     };
-    Mic.subs.add(micSub); cleanup.push(() => Mic.subs.delete(micSub));
+    const alTocar = t => t - retMic() - (st && st.aud ? 0 : ret);
+    Mic.want = t => { const n = st && st.running && mode === 'mic' && cerca(alTocar(t)); return n ? n.m : null; };
+    Mic.subs.add(micSub); cleanup.push(() => { Mic.subs.delete(micSub); Mic.want = null; });
 
+    // Mientras no elijas otra cosa, «Melodía» va puesta en táctil y quitada con el micrófono, que la oiría
+    const guiaSola = () => { if (!rehearse && P.guide === undefined) { R.guide = mode === 'tap'; $('#rGuide').checked = R.guide; } gWarn(); };
     const setMode = async md => {
       mode = md; P.mode = md; save(); app.querySelector('.pstack').dataset.mode = md;
       $('#mMic').setAttribute('aria-pressed', md === 'mic'); $('#mTap').setAttribute('aria-pressed', md === 'tap');
-      $('#mErr').innerHTML = ''; if ($('#gWarn')) gWarn();
-      if (md === 'mic' && !(await Mic.start()) && mode === 'mic' && app.contains(cv)) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); }
+      $('#mErr').innerHTML = ''; guiaSola();
+      if (md === 'mic' && !(await Mic.start()) && mode === 'mic' && app.contains(cv)) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); guiaSola(); }
     };
     $('#mMic').onclick = () => setMode('mic');
     $('#mTap').onclick = () => { setMode('tap'); Mic.stop(); };
@@ -3801,7 +3873,7 @@ const VIEWS = {
       if (audLoad) await audLoad; if (st || demo || !app.contains(cv)) return;
       const c = ctx(), sec = 60 / bpm, bus = c.createGain(), aud = useAud(); bus.connect(salida(c));
       notes.forEach(n => n.res = null);
-      demo = { t0: c.currentTime + 2 * sec, bus, raf:0, aud };
+      ret = retSal(); demo = { t0: c.currentTime + 2 * sec, bus, raf:0, aud };
       if (aud) audStart(c.currentTime, demo, 2);
       else {
         notes.forEach(n => tone(n.m, demo.t0 + n.b * sec, n.d * sec * .95, inst, .35, bus));
@@ -3811,8 +3883,8 @@ const VIEWS = {
       showChip('Escucha y mira dónde se toca', 'demo', 2000);
       const tick = () => {
         if (!demo) return;
-        const now = ac.currentTime; if (demo.aud) audFollow(demo, now, sec);
-        const beat = (now - demo.t0) / sec;
+        if (demo.aud) audFollow(demo, ac.currentTime, sec); ret += (retSal() - ret) * .05;
+        const now = hora(), beat = (now - demo.t0) / sec;
         notes.forEach(n => { if (!n.res && now >= demo.t0 + n.b * sec) { n.res = 'demo'; flash(n.m, Math.max(180, n.d * sec * 900)); markNext(); } });
         if (beat > total + .5) { stopDemo(); return; }
         draw(); demo.raf = requestAnimationFrame(tick);
@@ -3833,13 +3905,12 @@ const VIEWS = {
     function stop() {
       if (st) {
         st.running = false; clearTimeout(st.tm);
-        try { st.bus.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => st0.disconnect(), 100); } catch (e) {}
+        try { const b = st.bus; b.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => b.disconnect(), 100); } catch (e) {}
       }
       cancelAnimationFrame(raf); if (st && bola) bola.leave(); st = null;
       if (audEl) audEl.pause();
       document.body.classList.remove('playing', 'micmode'); awake(false);
     }
-    let st0 = null;
     cleanup.push(stop);
     // Al bloquear el móvil o salir de la app se para, y al volver la canción está lista para empezar de nuevo
     onHide.push(() => { stopDemo(); if (st) { stop(); go('practice', rehearse ? { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide, aud:R.audio } : { ...arg, bpm, mode, band:R.band, guide:R.guide }); } });
@@ -3863,14 +3934,15 @@ const VIEWS = {
       if (mode === 'mic' && !(await Mic.start()) && app.contains(cv)) await setMode('mic');
       if (audLoad) await audLoad; if (st || !app.contains(cv)) return; // dos toques seguidos o ya en otra pantalla
       const c = ctx(), sec = 60 / bpm;
-      notes.forEach(n => { n.res = null; }); markNext(); windows(sec);
-      const bus = c.createGain(); bus.connect(salida(c)); st0 = bus;
+      notes.forEach(n => { n.res = null; n.rt = 0; }); windows(sec); hechas = []; cola = bucle() ? copia(notes) : []; markNext();
+      const bus = c.createGain(); bus.connect(salida(c)); ret = retSal();
+      const cta = BB * (BB < 4 && BB * sec < 1.5 ? 2 : 1); // se cuenta un compás; si es corto y va deprisa, dos
       if (useAud()) {
         st = { t0: c.currentTime + 9, running:true, bus, pass:1, next:true, aud:true };
-        audStart(c.currentTime, st, 4);
+        audStart(c.currentTime, st, cta);
       } else {
-        st = { t0: c.currentTime + .3 + 4 * sec, running:true, bus, pass:1, next:false };
-        for (let i = 0; i < 4; i++) click(c.currentTime + .3 + i * sec, i === 0, .12, bus);
+        st = { t0: c.currentTime + .3 + cta * sec, running:true, bus, pass:1, next:false };
+        for (let i = 0; i < cta; i++) click(c.currentTime + .3 + i * sec, i % BB === 0, .12, bus);
         schedulePass(st.t0, bus);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
@@ -3879,27 +3951,28 @@ const VIEWS = {
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
       ['#rFrom', '#rTo', '#rBand', '#rGuide', '#rAud', '#rLoop'].forEach(s => { if ($(s)) $(s).disabled = true; });
+      const tarde = mode === 'mic' ? retMic() + .2 : 0, juzgadas = () => notes.every(n => n.res); // con el micrófono, una nota se reconoce un poco después de sonar
       const loop = () => {
         if (!st) return;
-        const now = ac.currentTime;
-        if (st.aud) audFollow(st, now, sec);
-        const beat = (now - st.t0) / sec;
+        if (st.aud) audFollow(st, ac.currentTime, sec); ret += (retSal() - ret) * .05;
+        const now = hora(), beat = (now - st.t0) / sec;
         countEl.textContent = beat < 0 ? String(Math.ceil(-beat)) : '';
-        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); live('miss'); markNext(); } });
+        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w + tarde) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); live('miss'); markNext(); } });
         if (R.loop && rehearse) {
           if (!st.next && beat > total / 2) { schedulePass(st.t0 + total * sec, st.bus); st.next = true; }
-          if (beat >= total) {
-            notes.forEach(n => { if (!n.res) n.res = 'miss'; });
+          if (beat >= total && juzgadas()) {
             const a = passAcc(); passes.push(a); st.lastRes = notes.map(n => n.res);
             fine = a >= 90 ? fine + 1 : 0;
             showChip(`Pasada ${st.pass}: ${a} %${passes.length > 1 ? (a > passes[passes.length - 2] ? ' · ¡mejor!' : '') : ''}`, a >= 90 ? 'ok' : a >= 60 ? 'late' : 'bad', 2200);
-            if (st.aud) { st.pass++; audStart(now, st, 4); } else if (slowly && fine >= 2 && bpm < full) {
+            if (st.aud) { st.pass++; notes.forEach(n => n.res = null); audStart(ac.currentTime, st, cta); } else if (slowly && fine >= 2 && bpm < full) {
               // Dos pasadas buenas seguidas: sube 5 y vuelve a contar
               fine = 0; stop(); bpm = Math.min(full, bpm + 5); upd(); $('#start').click(); showChip(`¡Subimos a ${bpm} ppm!`, 'ok', 2200); return;
-            } else { st.t0 += total * sec; st.pass++; st.next = false; }
-            notes.forEach(n => n.res = null); markNext();
+            } else { // la cola pasa a ser la pasada de ahora, con lo que ya se haya tocado de ella
+              st.t0 += total * sec; st.pass++; st.next = false; hechas = notes; notes = cola; [...hechas, ...notes].forEach(n => { n.b -= total; }); cola = copia(notes);
+            }
+            markNext();
           }
-        } else if (beat > total + 1) { const r = notes.map(n => n.res); if (rehearse) passes.push(passAcc()); stop(); results(r); return; }
+        } else if (beat > total + 1 && juzgadas()) { const r = notes.map(n => n.res); if (rehearse) passes.push(passAcc()); stop(); results(r); return; }
         draw();
         raf = requestAnimationFrame(loop);
       };
@@ -7743,7 +7816,7 @@ VIEWS.calib = arg => {
     <div class="row"><button class="sec" id="cGo">Ir al afinador</button><button id="cSkip">Omitir</button></div>
   </div>`;
   const $ = q => app.querySelector(q), res = $('#cRes');
-  let dev = audioDevs(), busy = false, lastRms = 0, frames = null;
+  let dev = audioDevs(), busy = false, lastRms = 0, frames = null, oida = null;
   const say = (t, cls) => { res.textContent = tr(t); res.className = 'note' + (cls ? ' ' + cls : ''); };
   const paintDev = () => {
     dev = audioDevs() || dev;
@@ -7759,11 +7832,12 @@ VIEWS.calib = arg => {
   vol.onchange = () => tone(69, null, .6, 'piano', .5);
   $('#cUp').onclick = () => { try { AndroidApp.volUp(); } catch (e) {} setTimeout(paintDev, 250); };
   const sub = ev => {
+    if (ev.kind === 'note' && oida === 0 && pcOf(ev.m) === 9) oida = ev.t;
     if (ev.kind !== 'frame') return;
     lastRms = ev.rms; $('#cLvl').style.width = Math.min(100, ev.rms / .12 * 100) + '%';
     if (frames) frames.push(ev);
   };
-  Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
+  Mic.rango = RANGO.piano; Mic.subs.add(sub); cleanup.push(() => { Mic.subs.delete(sub); Mic.rango = null; });
   const poll = setInterval(() => { if (!res.isConnected) return clearInterval(poll); paintDev(); }, 1000); cleanup.push(() => clearInterval(poll));
   const startMic = async () => { const v = await Mic.start(); if (!res.isConnected) return false; if (v) { $('#mErr').innerHTML = ''; paintDev(); return true; } $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; return false; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -7773,8 +7847,8 @@ VIEWS.calib = arg => {
     // 1) ruido de fondo; 2) la nota de prueba (La 440) por el altavoz
     say('Escuchando… no hagas ruido'); frames = []; await wait(700);
     const quiet = frames.slice(); const noise = quiet.length ? quiet.reduce((a, f) => a + f.rms, 0) / quiet.length : 0;
-    say('Suena la nota…'); frames = []; tone(69, null, 1.3, 'piano', .6); await wait(1300);
-    const loud = frames.slice(250 / 16 | 0); frames = null;
+    say('Suena la nota…'); frames = []; const t0 = ctx().currentTime + .1; oida = 0; tone(69, t0, 1.3, 'piano', .6); await wait(1400);
+    const loud = frames.slice(350 / 16 | 0), tarda = oida ? oida - t0 - .02 : 0; frames = oida = null; // .02 es lo que tarda en arrancar la propia nota
     if (!res.isConnected) return;
     const lv = loud.length ? loud.reduce((a, f) => a + f.rms, 0) / loud.length : 0;
     const hit = loud.filter(f => f.midi != null && f.c > .8 && pcOf(Math.round(f.midi)) === 9).length / Math.max(1, loud.length);
@@ -7787,7 +7861,8 @@ VIEWS.calib = arg => {
     else if (lv > noise * 2.5 && lv > .01) say('Oigo sonido, pero no la nota con claridad: hay ruido alrededor. Busca un sitio más tranquilo.', 'err');
     else say(v < 40 ? 'No oigo la nota: sube el volumen del móvil y vuelve a probar.' : 'No oigo la nota. Mira que no tapes el micrófono con la mano.', 'err');
     res.textContent += ' · ' + tr(nz);
-    P.calib = { t:Date.now(), out:dev && dev.out, ok:ok ? 1 : 0 }; save();
+    // Con el altavoz se sabe cuánto tarda el micrófono, y con eso se corrige si una nota llega pronto o tarde al tocar
+    P.calib = { ...P.calib, t:Date.now(), out:dev && dev.out, ok:ok ? 1 : 0 }; if (ok && !head && tarda > .005 && tarda < .6) P.calib.ent = Math.round(Math.max(0, Math.min(.35, tarda - retSal())) * 1000) / 1000; save();
     busy = false; $('#cTest').disabled = false;
   };
   const leave = () => { if (!P.calib) { P.calib = { t:Date.now(), out:dev && dev.out, ok:0 }; save(); } go('tuner', { ...back, cal:1 }); };
@@ -7873,7 +7948,7 @@ Object.assign(I18N.ca, { 'El volumen del móvil está bajo. Súbelo con los boto
 const BCOL = ['', '#ff7fa8', '#ffd23a', '#ff9d52', '#8fb8ff', '#f4e3c8', '#c39bff'];
 const BOLAS = {}; let bolaCar = null;
 const bolaCaras = () => bolaCar || (bolaCar = Promise.all([['n', 'calma'], ['ok', 'bien'], ['bad', 'uy'], ['big', 'fiesta']].map(async ([k, m]) => { BOLAS[k] = await svgImg(lolaSVG(m, { head:1 }).replace('<svg ', '<svg width="240" height="240" ')); })));
-// o: { inst, notes(), total(), bpb, chords, off(), onExit(), onTap(cuerda) }
+// o: { inst, notes(), todas(), ini(), fin(), total(), bpb, chords, off(), onExit(), onTap(cuerda) }
 function bolaView(o) {
   const NS = strsOf(o.inst).length, dl = Array.from({ length:44 }, (_, k) => [((k * 7919 + 13) % 997) / 997, ((k * 6271 + 37) % 991) / 991, 1 + k % 3]);
   let el = null, cv = null, g = null, W = 0, H = 0, bg = null, out = 0, face = 'n', faceT = 0, fx = [], combo = 0, best = 0, seen = new Map(), back = [], vib = {};
@@ -7887,7 +7962,7 @@ function bolaView(o) {
   const hor = () => Math.round(H * (NS > 4 ? .31 : .38)), bot = () => H - 46;
   const ys = n => { const a = hor() + (bot() - hor()) * .1, b = bot() - (bot() - hor()) * .11, u = (n - 1) / (NS - 1); return a + (b - a) * (u * .82 + u * u * .18); };
   const kx = y => .8 + .34 * (y - hor()) / Math.max(1, bot() - hor());
-  const phx = () => Math.round(W * .27);
+  const phx = () => Math.round(o.chords && CHORD_SH[o.inst] ? Math.max(W * .27, 258) : W * .27); // que los diagramas de acordes no tapen a Lola
   const ppb = () => { let m = 9; const N = o.notes(); for (let i = 1; i < N.length; i++) { const d = N[i].b - N[i - 1].b; if (d > .01) m = Math.min(m, d); } return Math.max(W / 6.2, Math.min(W / 3.2, 50 / m)); };
   const V = {
     nat:false, slow:false, get on() { return !!el; },
@@ -7906,7 +7981,7 @@ function bolaView(o) {
     // La salida espera un poco: al subir de velocidad en bucle se vuelve a entrar enseguida
     leave(now) { clearTimeout(out); if (!el) return; const f = () => { if (!el) return; back.forEach(([n, p, s]) => { try { p.insertBefore(n, s && s.parentNode === p ? s : null); } catch (e) {} }); el.remove(); el = null; removeEventListener('resize', size); document.body.classList.remove('enbola'); barColor('#1b1024'); try { if (V.nat) AndroidApp.orient('auto'); } catch (e) {} }; if (now) f(); else out = setTimeout(f, 260); },
     draw(beat) {
-      if (!el || !g) return; const now = performance.now(), N = o.notes(), tot = o.total(), hy = hor(), by = bot(), px = phx(), P1 = ppb(), X = (b, y) => px + (b - beat) * P1 * kx(y);
+      if (!el || !g) return; const now = performance.now(), N = o.notes(), TN = o.todas(), T0 = o.ini(), T1 = o.fin(), tot = o.total(), hy = hor(), by = bot(), px = phx(), P1 = ppb(), X = (b, y) => px + (b - beat) * P1 * kx(y);
       // Fondo
       if (!bg) { bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const q = bg.getContext('2d'), d = cv.width / W; q.scale(d, d);
         let a = q.createLinearGradient(0, 0, 0, hy); a.addColorStop(0, '#170a33'); a.addColorStop(.6, '#46218c'); a.addColorStop(1, '#c2498f'); q.fillStyle = a; q.fillRect(0, 0, W, hy + 2);
@@ -7917,17 +7992,17 @@ function bolaView(o) {
       // Montes que pasan despacio
       [['#6b2f8f', .16, 26, 210], ['#431f74', .32, 15, 150]].forEach(([c, v, h, l]) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, hy); for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, hy - h * (.55 + .45 * Math.sin((x + beat * P1 * v) / l * 6.283)) - h * .25 * Math.sin((x + beat * P1 * v) / l * 14)); g.lineTo(W, hy); g.fill(); });
       // Tiempos y compases
-      for (let b = Math.floor(beat - px / P1 * 1.4); b <= beat + (W - px) / P1 * 1.4 + 1; b++) { if (b < 0 || b > tot) continue; const m = b % o.bpb === 0; g.strokeStyle = m ? '#ffffff66' : '#ffffff1c'; g.lineWidth = m ? 3 : 1.5; g.beginPath(); g.moveTo(X(b, hy), hy); g.lineTo(X(b, by), by); g.stroke(); if (m && b < tot) { g.fillStyle = '#ffffff88'; g.font = '700 12px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(String((b + o.off()) / o.bpb + 1), X(b, by) + 6, by - 5); } }
+      for (let b = Math.floor(beat - px / P1 * 1.4); b <= beat + (W - px) / P1 * 1.4 + 1; b++) { if (b < T0 || b > T1) continue; const m = b % o.bpb === 0; g.strokeStyle = m ? '#ffffff66' : '#ffffff1c'; g.lineWidth = m ? 3 : 1.5; g.beginPath(); g.moveTo(X(b, hy), hy); g.lineTo(X(b, by), by); g.stroke(); if (m && b < T1) { g.fillStyle = '#ffffff88'; g.font = '700 12px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(String(((b + tot) % tot + o.off()) / o.bpb + 1), X(b, by) + 6, by - 5); } }
       // Acordes que acompañan
-      if (o.chords) { let b = -o.off(); o.chords.forEach(([n, len]) => { const x = px + (b - beat) * P1 * .8; if (b >= 0 && b < tot && x > -60 && x < W + 60) { const t = chordLabel(n), act = beat >= b && beat < b + len; g.font = '800 17px Outfit, sans-serif'; const w = g.measureText(t).width + 22; g.fillStyle = act ? '#ffd23a' : '#ffffff26'; rrect(g, x, 50, w, 28, 14); g.fill(); g.fillStyle = act ? '#1b1024' : '#fff'; g.textAlign = 'left'; g.fillText(t, x + 11, 70); } b += len; }); }
+      if (o.chords) for (let v = T0; v < T1; v += tot) { let b = -o.off(); o.chords.forEach(([n, len]) => { const x = px + (b + v - beat) * P1 * .8; if (b >= 0 && b < tot && x > -60 && x < W + 60) { const t = chordLabel(n), act = beat >= b + v && beat < b + v + len; g.font = '800 17px Outfit, sans-serif'; const w = g.measureText(t).width + 22; g.fillStyle = act ? '#ffd23a' : '#ffffff26'; rrect(g, x, 50, w, 28, 14); g.fill(); g.fillStyle = act ? '#1b1024' : '#fff'; g.textAlign = 'left'; g.fillText(t, x + 11, 70); } b += len; }); }
       // Línea de tocar
       let a = g.createLinearGradient(0, hy, 0, by); a.addColorStop(0, '#ff6a3d00'); a.addColorStop(.25, '#ff6a3d'); a.addColorStop(1, '#ff6a3d'); g.fillStyle = a; g.fillRect(px - 2.5, hy, 5, by - hy);
       // Cuerdas
       for (let n = 1; n <= NS; n++) { const y = ys(n), th = 2 + (n - 1) * (NS > 4 ? .75 : 1.3), v = vib[n] ? Math.max(0, 1 - (now - vib[n]) / 500) : 0, dy = v ? Math.sin(now / 9) * 3 * v : 0; g.fillStyle = '#00000055'; g.fillRect(0, y + th / 2 + 1, W, 3); g.fillStyle = BCOL[n]; g.globalAlpha = .55 + .45 * v; g.fillRect(0, y - th / 2 + dy, W, th); g.globalAlpha = 1; g.fillStyle = '#ffffff66'; g.fillRect(0, y - th / 2 + dy, W, Math.max(1, th * .3)); }
       // Notas
       const hh = Math.min(46, (ys(2) - ys(1)) * .92 + 4); let next = null;
-      N.forEach(n => { if (!next && n.b >= beat - .02) next = n; });
-      for (let i = N.length - 1; i >= 0; i--) { const n = N[i], p = pos(n.m); if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
+      TN.forEach(n => { if (!next && n.b >= beat - .02) next = n; });
+      for (let i = TN.length - 1; i >= 0; i--) { const n = TN[i], p = pos(n.m); if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
         const col = n.res ? ({ ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', bad:'#ff4d6d', miss:'#7a6a8c', demo:'#a89bff' })[n.res] : BCOL[p.s.num], h2 = hh / 2; g.globalAlpha = n.res === 'miss' ? .6 : 1;
         g.fillStyle = '#00000050'; rrect(g, x - h2, y - h2 + 5, w, hh, h2); g.fill(); g.fillStyle = col; rrect(g, x - h2, y - h2, w, hh, h2); g.fill(); g.fillStyle = '#ffffff38'; rrect(g, x - h2 + 5, y - h2 + 4, Math.max(8, w - 10), hh * .28, hh * .14); g.fill();
         if (n === next) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x - h2, y - h2, w, hh, h2); g.stroke(); }
@@ -7939,9 +8014,9 @@ function bolaView(o) {
       a = g.createLinearGradient(0, 0, 54, 0); a.addColorStop(0, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, 54, by - hy);
       strsOf(o.inst).forEach(s => { g.fillStyle = BCOL[s.num]; g.font = '800 15px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(nm(s.m), 10, ys(s.num) + 5); });
       // La bola: cae justo en cada nota
-      const pts = []; let L = null; N.forEach(n => { const p = pos(n.m); if (p && !(L && n.b - L.b < .01)) { L = { b:n.b, y:ys(p.s.num) }; pts.push(L); } });
+      const pts = []; let L = null; TN.forEach(n => { const p = pos(n.m); if (p && !(L && n.b - L.b < .01)) { L = { b:n.b, y:ys(p.s.num) }; pts.push(L); } });
       if (pts.length) {
-        const f = pts[0], z = pts[pts.length - 1]; for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); pts.push({ b:Math.max(tot, z.b + 1), y:z.y }, { b:Math.max(tot, z.b + 1) + 1, y:z.y });
+        const f = pts[0], z = pts[pts.length - 1]; for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); pts.push({ b:Math.max(T1, z.b + 1), y:z.y }, { b:Math.max(T1, z.b + 1) + 1, y:z.y });
         const R = Math.max(19, Math.min(29, H * (NS > 4 ? .062 : .075))), at = b => { let i = 0; while (i < pts.length - 2 && pts[i + 1].b <= b) i++; const p = pts[i], q = pts[i + 1], d = q.b - p.b, u = Math.max(0, Math.min(1, (b - p.b) / d)), y = p.y + (q.y - p.y) * u, h = Math.min(Math.min(p.y, q.y) - hh * .42 - R * 2.1 - 4, 34 + Math.min(d, 2) * H * .17); return { y:y - Math.max(10, h) * 4 * u * (1 - u), g:y, u, d }; };
         for (let k = -14; k <= 46; k++) { const b = Math.round(beat * 14) / 14 + k / 14; if (b < pts[0].b) continue; const q = at(b), x = px + (b - beat) * P1 * kx(q.g); if (x < 0 || x > W) continue; g.fillStyle = k < 0 ? '#ffd23a' : '#fff'; g.globalAlpha = k < 0 ? .5 + k / 30 : Math.max(0, .75 - k / 62); g.beginPath(); g.arc(x, q.y - hh * .42 - R * .5, k < 0 ? 3.2 + k * .12 : 2.3, 0, 7); g.fill(); } g.globalAlpha = 1;
         const q = at(beat), low = Math.min(q.u, 1 - q.u) * q.d, sq = low < .09 ? 1 - .28 * (1 - low / .09) : 1 + .06 * Math.sin(q.u * 3.14);
