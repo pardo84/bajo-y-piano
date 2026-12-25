@@ -75,17 +75,26 @@ Hace falta Java 17 o superior y, del SDK de Android, `platforms;android-35` y `b
 ```bash
 node tests/pitch.test.js
 node tests/chess.test.js
+node tests/bajo.test.mjs
 ```
 
 La primera comprueba que la detección de notas reconoce bien tonos de bajo (Mi1 a Mi3) y de piano
 (Do3 a Do6). La segunda comprueba las reglas del ajedrez contando todas las jugadas posibles en
 posiciones de referencia, que cada problema de los 10 niveles tenga solución y que el móvil sepa dar mate.
+La tercera separa el bajo de una canción sintética y comprueba sus notas, el tempo y que no escriba nada
+donde el bajo calla.
 
 ## Créditos
 
 El vaivén en zigzag de los botones de «Mi camino» está adaptado de
 [sanidhyy/duolingo-clone](https://github.com/sanidhyy/duolingo-clone) (licencia MIT,
 © 2024 Sanidhya Kumar Verma). Los dibujos, colores y el resto del camino son de esta app.
+
+Al importar una canción en el curso de bajo, la app separa el bajo de los demás instrumentos en el propio
+móvil con la red del bajo de [Spleeter](https://github.com/deezer/spleeter) (licencia MIT, © 2019 Deezer SA:
+[licencia-spleeter.txt](licencia-spleeter.txt)). Sus pesos están en `bajo.bin`, que escribe
+`tools/bajo/pesos.py`; el motor es `tools/bajo/bajo.c` y `tools/bajo/compila.sh` lo guarda en `index.html`.
+Las redes pequeñas que escriben la tablatura están entrenadas con canciones propias.
 
 ## Licencias
 

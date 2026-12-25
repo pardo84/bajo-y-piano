@@ -31,7 +31,7 @@ open('res/values/repo.xml', 'w', encoding='utf-8').write(
 PY
 
 rm -rf build && mkdir -p build/classes build/dex build/gen assets
-cp ../index.html assets/index.html
+cp ../index.html ../bajo.bin ../licencia-spleeter.txt assets/
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets --java build/gen \
   --min-sdk-version 26 --target-sdk-version 35 --version-code "$VERSION_CODE" \
