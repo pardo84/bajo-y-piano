@@ -285,6 +285,10 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> startActivity(Intent.createChooser(it, null)));
             }
             @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
+            // Pantalla encendida mientras se toca una canción
+            @JavascriptInterface public void keepOn(boolean on) {
+                runOnUiThread(() -> { if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+            }
             @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
             // Vibración al conseguir premios: "espera,vibra,espera,vibra..." en milisegundos
             @JavascriptInterface public void vibrate(String pattern) {
@@ -573,8 +577,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); web.onPause(); }
+    protected void onPause() {
+        super.onPause();
+        // Al bloquear el móvil o salir de la app, nada debe seguir sonando
+        web.evaluateJavascript("window.__appHide && __appHide()", null);
+        if (tts != null) tts.stop();
+        web.onPause();
+    }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); if (updater != null) updater.onResume(); }
+    protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.__appShow && __appShow()", null); if (updater != null) updater.onResume(); }
 }

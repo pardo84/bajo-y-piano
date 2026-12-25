@@ -1877,7 +1877,7 @@ let VQ = [], VC = null, VT = 0, VID = 0;
 const canTalk = () => !!(window.AndroidApp && (AndroidApp.speakAs || AndroidApp.speak)) || 'speechSynthesis' in window;
 function vcut() { try { window.AndroidApp && AndroidApp.stopSpeak && AndroidApp.stopSpeak(); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
 function vnext() {
-  clearTimeout(VT); VC = VQ.shift() || null; if (!VC) return;
+  clearTimeout(VT); if (SND_OFF) { VQ = []; VC = null; return; } VC = VQ.shift() || null; if (!VC) return;
   const it = VC, lg = it.l || (it.en ? 'en' : LANG), vs = it.en ? { p:1, r:.85 } : it.clear ? { p:1, r:it.r } : VSTYLES[vstyle()], est = 500 + it.t.length * 75 / vs.r;
   if (it.start) it.start();
   // Si el navegador no deja hablar, el texto se queda quieto y se pasa a mano
@@ -2112,19 +2112,56 @@ save();
 let ac = null;
 function ctx() {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
+  if (ac.state === 'suspended' && !SND_OFF) ac.resume();
   return ac;
+}
+// ----- Silencio al salir de una pantalla o al bloquear el móvil -----
+let SND_OFF = false, onHide = [], micWas = false, alVolver = []; // onHide: lo que cada pantalla para cuando la app deja de verse
+// Lo que llega con la app oculta (la respuesta de la ventana de voz de Google) espera a que se vuelva a ver
+const alVer = f => { if (SND_OFF) alVolver.push(f); else f(); };
+const MEDIA = new Set(), mplay = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function () { if (SND_OFF) return Promise.reject(new Error('oculta')); MEDIA.add(this); return mplay.call(this); };
+// Calla todo lo que ya estaba programado. Con «cola», deja acabar un sonido corto (el del acierto, por ejemplo)
+function audioCut(cola) {
+  MEDIA.forEach(m => { try { m.pause(); } catch (e) {} }); MEDIA.clear();
+  if (!ac || !ac.__out) return;
+  const m = ac.__mv, w = ac.__w; ac.__out = ac.__mv = null;
+  if (!cola) { try { w.disconnect(); } catch (e) {} return; }
+  m.gain.setTargetAtTime(0, ac.currentTime + .35, .08); setTimeout(() => { try { w.disconnect(); } catch (e) {} }, 1000);
+}
+function appHide() {
+  if (SND_OFF) return; SND_OFF = true;
+  onHide.slice().forEach(f => { try { f(); } catch (e) {} });
+  micWas = Mic.on; if (micWas) Mic.stop();
+  hush(); audioCut(); if (ac && ac.state === 'running') ac.suspend().catch(() => {});
+}
+function appShow() {
+  if (!SND_OFF || document.hidden) return; SND_OFF = false;
+  if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  if (micWas && MIC_VIEWS.includes(VIEW)) Mic.start(); micWas = false;
+  const L = alVolver; alVolver = []; L.forEach(f => { try { f(); } catch (e) {} });
+}
+window.__appHide = appHide; window.__appShow = () => { SND_OFF && setTimeout(appShow, 50); };
+document.addEventListener('visibilitychange', () => document.hidden ? appHide() : appShow());
+window.addEventListener('pagehide', appHide); window.addEventListener('pageshow', appShow);
+// Pantalla encendida mientras suena una canción: con el micrófono nadie toca la pantalla y el móvil se bloquearía solo
+let wakeL = null;
+function awake(on) {
+  try { if (window.AndroidApp && AndroidApp.keepOn) { AndroidApp.keepOn(on); return; } } catch (e) {}
+  if (!on) { if (wakeL) wakeL.then(l => l && l.release()).catch(() => {}); wakeL = null; }
+  else if (!wakeL && navigator.wakeLock) wakeL = navigator.wakeLock.request('screen').catch(() => null);
 }
 // Todo el sonido sale por aquí: un compresor sube lo flojo y un tope evita que distorsione
 // Volumen propio de la app (0,1 a 1), elegido en «Ajustes de sonido»
 const appVolF = () => { const v = typeof P === 'object' && P && P.appVol; return v > 0 ? Math.min(100, v) / 100 : 1; };
 function setAppVol(v) { P.appVol = v; save(); if (ac && ac.__mv) ac.__mv.gain.value = 1.15 * appVolF(); }
 function salida(c) {
+  if (SND_OFF) return c.createGain(); // con la app oculta, el sonido no va a ninguna parte
   if (c.__out) return c.__out;
   const i = c.createGain(), k = c.createDynamicsCompressor(), m = c.createGain(), w = c.createWaveShaper(), n = 1025, v = new Float32Array(n);
   for (let q = 0; q < n; q++) { const x = q / (n - 1) * 2 - 1, a = Math.abs(x); v[q] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); }
   k.threshold.value = -16; k.knee.value = 12; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; m.gain.value = 1.15; w.curve = v;
-  c.__mv = m; m.gain.value = 1.15 * appVolF();
+  c.__mv = m; c.__w = w; m.gain.value = 1.15 * appVolF();
   i.connect(k); k.connect(m); m.connect(w); w.connect(c.destination); return c.__out = i;
 }
 // El altavoz de un móvil casi no da graves: se refuerzan los armónicos que sí se oyen, y el oído reconoce igual la nota
@@ -2799,7 +2836,7 @@ new MutationObserver(landApply).observe(document.body, { attributes:true, attrib
 function go(view, arg) {
   view = lGo(tGo(view), arg);
   if (view === 'tuner' && !(arg && arg.cal) && calibNeed()) view = 'calib';
-  cleanup.forEach(f => f()); cleanup = []; hush(); VIEW = view; LEAVE = null;
+  cleanup.forEach(f => f()); cleanup = []; onHide = []; hush(); audioCut(true); VIEW = view; LEAVE = null;
   FLAT = false;
   window.scrollTo(0, 0);
   backBtn.hidden = view === 'home' || TLOCK;
@@ -2811,6 +2848,7 @@ function go(view, arg) {
   pb.hidden = view === 'profiles' || view === 'profEdit';
   if (Mic.on && !MIC_VIEWS.includes(view)) Mic.stop();
   document.getElementById('micState').hidden = !Mic.on;
+  awake(['tuner', 'calib', 'mic'].includes(view));
   VIEWS[view](arg || {});
   cbarMid();
   if (view === 'home') { licBar(); setTimeout(aviAsk, document.getElementById('intro') ? 3400 : 900); }
@@ -3576,10 +3614,12 @@ const VIEWS = {
       }
       cancelAnimationFrame(raf); if (st && bola) bola.leave(); st = null;
       if (audEl) audEl.pause();
-      document.body.classList.remove('playing', 'micmode');
+      document.body.classList.remove('playing', 'micmode'); awake(false);
     }
     let st0 = null;
     cleanup.push(stop);
+    // Al bloquear el móvil o salir de la app se para, y al volver la canción está lista para empezar de nuevo
+    onHide.push(() => { stopDemo(); clearTimeout(lisT); if (st) { stop(); go('practice', rehearse ? { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide, aud:R.audio } : { ...arg, bpm, mode, band:R.band, guide:R.guide }); } });
     const passAcc = () => { const ok = notes.filter(n => n.res === 'ok').length, t = notes.filter(n => n.res === 'early' || n.res === 'late').length; return Math.round((ok + t * .5) / Math.max(1, notes.length) * 100); };
     $('#start').onclick = async () => {
       if (st) {
@@ -3611,7 +3651,7 @@ const VIEWS = {
         schedulePass(st.t0, bus);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
-      document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); abre();
+      awake(true); document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); abre();
       if (matchMedia('(orientation:landscape) and (max-height:560px)').matches) requestAnimationFrame(() => { $('.stage').scrollIntoView({ block:'start' }); resize(); });
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
@@ -4536,7 +4576,8 @@ function listenIn(lang, cb, o) {
     // Si falla el servicio de voz del móvil, se prueba otra vez y luego con la ventana de voz de Google
     const run = (lg, way) => {
       if (dead) return; n++;
-      window.__sr = r => {
+      const llega = window.__sr = r => {
+        if (SND_OFF) { alVer(() => { if (window.__sr === llega) llega(r); }); return; }
         if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { r = { err:'json' }; } }
         if (r.ready) return cb({ ready:true }); window.__sr = null;
         if (r.ok && r.alts && r.alts.filter(Boolean).length) return cb({ alts:r.alts.filter(Boolean) });
