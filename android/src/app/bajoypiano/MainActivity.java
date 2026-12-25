@@ -127,8 +127,8 @@ public class MainActivity extends Activity {
                 });
             }
 
-            // Selector de archivos: audio para «Elegir audio» y cualquier archivo para «Cargar copia»
-            // (muchos móviles no reconocen el tipo de los .json; la página comprueba el contenido)
+            // Selector de archivos: audio para «Elegir audio» y cualquier archivo para «Elegir partitura» y «Cargar copia»
+            // (muchos móviles no reconocen el tipo de los .gp5 ni de los .json; la página comprueba el contenido)
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (archivos != null) archivos.onReceiveValue(null);
@@ -137,9 +137,9 @@ public class MainActivity extends Activity {
                     Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                     String acepta = params != null && params.getAcceptTypes() != null ? String.join(",", params.getAcceptTypes()) : "";
-                    boolean copia = acepta.contains("json");
-                    i.setType(copia ? "*/*" : "audio/*");
-                    startActivityForResult(Intent.createChooser(i, copia ? "Elige la copia" : "Elige la canción"), REQ_FILE);
+                    boolean copia = acepta.contains("json"), partitura = acepta.contains(".gp");
+                    i.setType(copia || partitura ? "*/*" : "audio/*");
+                    startActivityForResult(Intent.createChooser(i, copia ? "Elige la copia" : partitura ? "Elige la partitura" : "Elige la canción"), REQ_FILE);
                 } catch (Exception e) {
                     archivos = null;
                     return false;

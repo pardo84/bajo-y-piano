@@ -67,8 +67,8 @@ p{margin:0}
 .item.now .num{background:var(--paper)}
 .item .st{margin-left:auto;font-weight:600;white-space:nowrap}
 .item[disabled]{opacity:1;cursor:default}
-label[hidden]{display:none!important}.ied{max-width:760px;gap:7px}.ein{min-height:46px;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}textarea.ein{padding:10px 14px}.ied .card .ein{background:var(--bg)}.ied .ein{min-height:42px}.ied>.row{gap:6px 10px}.ied>.card{gap:8px;padding:10px 12px}
-.eaud{flex-wrap:nowrap;gap:8px}.eaud>span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.3}.eaud #eAudDel{min-width:44px;padding:0}.efs{gap:10px;align-items:flex-end}.efld{display:flex;flex-direction:column;gap:4px}.efld>.ein{width:110px}.efld .tempo .ein{width:78px;min-height:40px;padding:0 4px;text-align:center;border-color:transparent}
+label[hidden]{display:none!important}.ied{max-width:760px;gap:6px}.ein{min-height:46px;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}textarea.ein{padding:10px 14px}.ied .card .ein{background:var(--bg)}.ied .ein{min-height:42px}.ied>.row{gap:6px 10px}.ied>.card{gap:6px;padding:9px 12px}
+.efil{display:grid;grid-template-columns:1fr 1fr;gap:8px}.etil{display:flex;gap:4px;min-width:0}.etil .sec{flex:1;min-width:0;padding:0 8px}.etil .sec.con{font-size:13px;font-weight:600;border-style:dashed}.etil .sec span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.25}.etil>button:last-child:not(.sec){min-width:36px;padding:0}.epis{display:flex;gap:8px}.epis .ein{flex:1 1 0;min-width:0;padding:0 8px;text-overflow:ellipsis}.efs{gap:10px;align-items:flex-end}.efs.sola .efld{flex-direction:row;align-items:center;gap:10px}.efld{display:flex;flex-direction:column;gap:4px}.efld>.ein{width:110px}.efld .tempo .ein{width:78px;min-height:40px;padding:0 4px;text-align:center;border-color:transparent}
 .emas{padding:0 12px!important}.emas summary{min-height:42px;display:flex;align-items:center;cursor:pointer;font-weight:600}.emas summary::before{content:"›";margin-right:10px;font-size:22px;line-height:1;transition:transform .15s}.emas[open] summary::before{transform:rotate(90deg)}.emas[open]{padding-bottom:12px!important}
 .tabx{border-radius:16px;overflow:hidden;background:#2b1b3a;border:2px solid var(--line)}.tabsc{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}.tabsc canvas{position:sticky;left:0;display:block;touch-action:pan-x pan-y}.tabt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-height:44px}.tabt>span{flex:1}.tabt>i{flex-basis:100%;height:0;margin-top:-8px}.tabt>button,#pEdit{width:46px;min-height:44px;padding:0;display:grid;place-items:center;flex:none}.tstr{flex:1;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}.tstr button{min-height:36px;min-width:0;padding:0 2px}.ied>div:empty{display:none}.tabt .tempo button{width:40px}.tabt .tempo .spd{min-width:48px;padding:2px 0}.tabt .tempo .spd small{white-space:nowrap}.r3{flex-wrap:nowrap;gap:8px}.r3>button{padding-left:12px;padding-right:12px}.stab .count{color:#fff}body.playing #pEdit{display:none}
 .paper{background:var(--paper);border-radius:18px;padding:8px;color:var(--dk)}
@@ -911,17 +911,69 @@ const INSTS = {
 const INST_ORDER = ['bajo', 'guitarra', 'ukelele', 'piano'];
 const instOf = i => INSTS[i] || INSTS.bajo;
 const isFret = i => instOf(i).fret;
-const strsOf = i => instOf(i).str;
+// AFIN: afinación de la canción que se está tocando, si no es la normal del instrumento
+let AFIN = null;
+const strsOf = i => AFIN && AFIN.i === i ? AFIN.str : instOf(i).str;
+// Cuerdas a partir de sus notas al aire, de la más grave a la más aguda
+const cuerdasDe = L => L.map((m, k) => ({ n:NAMES_B[pcOf(m)], m, num:L.length - k, en:['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'][pcOf(m)] }));
 const STR = INSTS.bajo.str;
 // Nombre de una cuerda (en la guitarra hay dos Mi)
 const strName = (s, i) => i === 'guitarra' && s.n === 'Mi' ? (s.num === 1 ? 'Mi aguda' : 'Mi grave') : s.n;
 // Dónde se toca una nota: la cuerda con el traste más bajo
+const trastes = i => i === 'ukelele' ? 17 : 24;
 function fretPos(m, i) {
-  let best = null;
-  for (const s of strsOf(i || 'bajo')) { const f = m - s.m; if (f >= 0 && f <= 12 && (!best || f < best.f)) best = { s, f }; }
+  let best = null; const mx = trastes(i);
+  for (const s of strsOf(i || 'bajo')) { const f = m - s.m; if (f >= 0 && f <= mx && (!best || f < best.f)) best = { s, f }; }
   return best;
 }
-const bassPos = m => fretPos(m, 'bajo');
+// Lo mismo con una nota de una canción: si dice su cuerda (s), en esa
+function sitioDe(n, i) {
+  if (n.s) { const s = strsOf(i).find(q => q.num === n.s), f = s ? n.m - s.m : -1; if (f >= 0 && f <= trastes(i)) return { s, f }; }
+  return fretPos(n.m, i);
+}
+// Todos los sitios de un golpe: los de un acorde (ac) o el de la nota
+const lugares = (n, i) => n.ac ? n.ac.map(x => sitioDe(x, i)).filter(Boolean) : [sitioDe(n, i)].filter(Boolean);
+// Reparte las notas de un acorde entre las cuerdas, con la mano lo más recogida posible. Lo que no se puede tocar a la vez se queda fuera
+const DIGI = new Map();
+function digita(ms, i) {
+  const S = strsOf(i), k = i + S.map(s => s.m) + ':' + ms; if (DIGI.has(k)) return DIGI.get(k);
+  let best = null, pun = 1e9; const mx = trastes(i), M = [...new Set(ms)].sort((a, b) => a - b);
+  const prueba = (j, usa, L) => {
+    if (j === M.length) {
+      const F = L.map(x => x.f).filter(f => f), an = F.length ? Math.max(...F) - Math.min(...F) : 0, p = (M.length - L.length) * 40 + an * 3 + (an > 4 ? 60 : 0) + F.reduce((a, f) => a + f, 0) * .3; if (p < pun) { pun = p; best = L.slice(); } return;
+    }
+    S.forEach(s => { const f = M[j] - s.m; if (usa & 1 << s.num || f < 0 || f > mx) return; L.push({ m:M[j], s:s.num, f }); prueba(j + 1, usa | 1 << s.num, L); L.pop(); });
+    prueba(j + 1, usa, L);
+  };
+  if (M.length < 9) prueba(0, 0, []); best = best || []; if (DIGI.size > 2000) DIGI.clear(); DIGI.set(k, best); return best;
+}
+// En un instrumento con trastes, las notas que van a la vez son un solo golpe: ac lleva todas las del acorde
+function enGolpes(N, i) {
+  if (!isFret(i)) return N; const out = [];
+  N.forEach(n => { const u = out[out.length - 1]; if (u && n.m != null && u.m != null && n.b - u.b < .01) (u.ac = u.ac || [{ m:u.m, s:u.s, d:u.d }]).push({ m:n.m, s:n.s, d:n.d }); else out.push({ ...n }); });
+  out.forEach(n => {
+    if (!n.ac) return; const A = n.ac, ocupa = A.map(x => x.s).filter(Boolean);
+    if (ocupa.length < A.length || new Set(ocupa).size < A.length) { const d = Math.max(...A.map(x => x.d)); n.ac = digita(A.map(x => x.m), i).map(x => ({ m:x.m, s:x.s, d:(A.find(y => y.m === x.m) || { d }).d })); }
+    n.ac.sort((a, b) => a.m - b.m); if (n.ac.length) { n.m = n.ac[0].m; n.s = n.ac[0].s; n.d = Math.max(...n.ac.map(x => x.d)); } if (n.ac.length < 2) delete n.ac;
+  });
+  return out;
+}
+// Los compases de una pieza. comp: [[tiempo en que empieza, lo que dura, cada cuánto se marca]…], uno cada vez que cambia; sin él, todos de «bar» tiempos.
+// ini(i): en qué tiempo empieza el compás i (desde 0); lar(i): lo que dura; pulso(i): cada cuánto se marca; de(b): en qué compás cae el tiempo b
+function compases(comp, bar, fin) {
+  const C = comp && comp.length ? comp : [[0, bar || 4, 1]], V = []; let b = 0, k = 0;
+  do { while (C[k + 1] && C[k + 1][0] <= b + .01) k++; const z = C[k + 1], l = z && b + C[k][1] > z[0] + .01 ? z[0] - b : C[k][1]; V.push([b, l, C[k][2] || 1]); b += l; } while (b < fin - .01 && V.length < 5000);
+  const n = V.length, u = V[n - 1], en = i => i < n ? V[Math.max(0, i)] : [b + (i - n) * u[1], u[1], u[2]];
+  return { n, fin:b, ini:i => en(i)[0], lar:i => en(i)[1], pulso:i => en(i)[2], de(x) { if (x >= b - 1e-6) return n + Math.floor((x - b + 1e-6) / u[1]); let lo = 0, hi = n - 1; while (lo < hi) { const m = lo + hi + 1 >> 1; if (V[m][0] <= x + 1e-6) lo = m; else hi = m - 1; } return lo; } };
+}
+// Compases y pulsos de un tramo que empieza en el tiempo «off» y dura «total», entre b0 y b1: f(tiempo, número de compás, o 0 en los demás pulsos).
+// En bucle el tramo se repite: ini y fin dicen de dónde a dónde
+function rayas({ co, off, total, ini, fin }, b0, b1, f) {
+  for (let v = ini || 0; v < (fin || total) - .01; v += total) for (let i = co.de(off); ; i++) {
+    const a = co.ini(i) - off + v, l = co.lar(i), p = co.pulso(i); if (a >= v + total - .01 || a > b1) break; if (a + l < b0) continue;
+    f(a, i + 1); for (let q = p; q < l - .01; q += p) f(a + q, 0);
+  }
+}
 // "E1 E1*2 r*1" -> notas con su pulso
 function seq(str) {
   let b = 0; const out = [];
@@ -2323,18 +2375,34 @@ function click(when, strong, vol, dest) {
   o.connect(g); g.connect(dest || salida(c)); o.start(when); o.stop(when + .05);
 }
 let NOISE = null;
+// kind: 'k', el bombo; un número, un timbal de esa frecuencia; las demás, abajo
 function drum(kind, when, dest) {
   const c = ctx(), g = c.createGain(); g.connect(dest || salida(c));
-  if (kind === 'k') {
-    const o = c.createOscillator(); o.frequency.setValueAtTime(210, when); o.frequency.exponentialRampToValueAtTime(45, when + .12);
-    g.gain.setValueAtTime(.7, when); g.gain.exponentialRampToValueAtTime(.001, when + .2); o.connect(g); o.start(when); o.stop(when + .22);
+  if (kind === 'k' || kind > 0) {
+    const o = c.createOscillator(), k = kind === 'k', L = k ? .2 : .26; o.frequency.setValueAtTime(k ? 210 : kind * 1.6, when); o.frequency.exponentialRampToValueAtTime(k ? 45 : kind, when + .12);
+    g.gain.setValueAtTime(k ? .7 : .4, when); g.gain.exponentialRampToValueAtTime(.001, when + L); o.connect(g); o.start(when); o.stop(when + L + .02);
     return;
   }
   if (!NOISE) { NOISE = c.createBuffer(1, Math.floor(c.sampleRate * .3), c.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const sn = kind === 's' || kind === 'g', s = c.createBufferSource(), f = c.createBiquadFilter(), len = kind === 's' ? .16 : kind === 'g' ? .08 : .035;
-  s.buffer = NOISE; f.type = sn ? 'bandpass' : 'highpass'; f.frequency.value = sn ? 1800 : 7000;
-  g.gain.setValueAtTime(kind === 's' ? .5 : kind === 'g' ? .13 : .12, when); g.gain.exponentialRampToValueAtTime(.001, when + len);
+  // s caja, g caja suave, h platillo cerrado, o abierto, c platillo grande, r ride, p palma o aro
+  const [len, vol, fr] = { s:[.16, .5, 1800], g:[.08, .13, 1800], h:[.035, .12, 7000], o:[.28, .11, 7000], c:[.95, .2, 4500], r:[.32, .08, 6000], p:[.06, .3, 1400] }[kind], sn = fr < 2000, s = c.createBufferSource(), f = c.createBiquadFilter();
+  s.buffer = NOISE; s.loop = len > .25; f.type = sn ? 'bandpass' : 'highpass'; f.frequency.value = fr;
+  g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(.001, when + len);
   s.connect(f); f.connect(g); s.start(when); s.stop(when + len + .02);
+}
+// Los golpes de batería de una partitura (números del estándar MIDI), con las piezas de arriba
+const GOLPE = { 35:'k', 36:'k', 37:'p', 38:'s', 39:'p', 40:'s', 41:82, 42:'h', 43:98, 44:'h', 45:118, 46:'o', 47:142, 48:170, 49:'c', 50:205, 51:'r', 52:'c', 53:'r', 54:'h', 55:'o', 56:560, 57:'c', 58:'g', 59:'r', 60:420, 61:310, 62:330, 63:300, 64:220, 65:380, 66:260, 67:900, 68:680, 69:'h', 70:'h', 75:'p', 76:900, 77:680, 80:'h', 81:'o', 82:'h' };
+// Una voz sencilla para cada familia de instrumentos: [cómo bajan los armónicos, cuánto suenan los pares, ataque, a cuánto se queda (0: se apaga sola), en cuántos segundos, volumen]
+const VOCES = [[1.25, 1, .004, 0, .7, 1], [2.2, .5, .003, 0, .35, .8], [1.1, 1, .02, .9, .1, .55], [1, .8, .004, 0, .6, 1], [.95, 1, .006, 0, 1.1, 1.25], [1.3, 1, .07, .8, .2, .75], [1.35, 1, .08, .85, .2, .7], [.9, 1, .03, .75, .12, .75], [1.05, .5, .03, .8, .12, .8], [2, .7, .04, .9, .1, .9], [.9, .7, .012, .8, .12, .65], [1.4, 1, .12, .9, .3, .6], [1.4, 1, .1, .8, .3, .5], [1, .7, .004, 0, .4, .9], [1.6, .6, .003, 0, .16, .9], [1.8, 1, .05, .5, .3, .3], [.75, 1, .008, .75, .25, .7]], VOZW = {};
+function voz(v, m, t, d, vol, dest) {
+  const c = ctx(), V = VOCES[v] || VOCES[0], q = Math.round(m / 4), k = v + ':' + q; let W = VOZW[k];
+  if (!W || W.c !== c) {
+    const f = hz(q * 4), N = Math.max(4, Math.min(20, Math.floor(5000 / f))), re = new Float32Array(N + 1), im = new Float32Array(N + 1); let e = 0;
+    for (let h = 1; h <= N; h++) { const x = f * h, a = Math.pow(h, -V[0]) * (h % 2 ? 1 : V[1]) * (x < 350 ? Math.pow(x / 350, .55) : x > 2600 ? 2600 / x : 1); im[h] = h % 4 > 1 ? -a : a; e += a * a / 2; }
+    W = VOZW[k] = { c, w:c.createPeriodicWave(re, im, { disableNormalization:true }), g:.29 / Math.sqrt(e) };
+  }
+  const o = c.createOscillator(), g = c.createGain(), x = vol / .35 * V[5] * W.g; d = Math.max(.08, Math.min(d, 12)); o.setPeriodicWave(W.w); o.frequency.value = hz(m); o.connect(g); g.connect(dest);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(x, t + V[2]); g.gain.setTargetAtTime(x * V[3], t + V[2], V[4]); g.gain.setTargetAtTime(0, t + Math.max(d, V[2] + .01), .05); o.start(t); o.stop(t + d + .35);
 }
 // Batería por estilo: posiciones en semicorcheas (0-15) dentro del compás
 const EIGHTHS = [0, 2, 4, 6, 8, 10, 12, 14];
@@ -2348,15 +2416,22 @@ const DRUMS = {
 };
 const CH_PC = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
 function chordTones(name) {
-  const m = /^([A-G])(#|b)?(m7|m|7)?$/.exec(name); if (!m) return [];
-  const root = 48 + ((CH_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)) + 12) % 12;
-  const iv = m[3] === 'm' ? [0, 3, 7] : m[3] === '7' ? [0, 4, 7, 10] : m[3] === 'm7' ? [0, 3, 7, 10] : [0, 4, 7];
-  return iv.map(x => root + x);
+  const m = /^([A-G])(#|b)?([^/]*)(?:\/([A-G])(#|b)?)?$/.exec(name); if (!m || !ACOT[m[3]]) return [];
+  const pc = (l, a) => (CH_PC[l] + (a === '#' ? 1 : a === 'b' ? -1 : 0) + 12) % 12, root = 48 + pc(m[1], m[2]);
+  return (m[4] ? [36 + pc(m[4], m[5])] : []).concat(ACOT[m[3]].map(x => root + x));
+}
+// El nombre de un acorde a partir de sus notas: «Sol», «Lam7», «Mi5»; si no es de los corrientes, las notas una a una
+function acNom(ms) {
+  const bajo = pcOf(Math.min(...ms)), PC = [bajo, ...new Set(ms.map(pcOf).filter(p => p !== bajo))]; if (PC.length < 2) return nm(bajo);
+  for (const sin of [false, true]) for (const r of PC) for (const t of ['', 'm', '5', '7', 'm7', 'maj7', 'sus4', 'sus2', '6', 'm6', 'add9', '7sus4', 'dim', 'aug', '9', 'm9', 'maj9', 'm7b5', 'dim7', 'mmaj7']) {
+    const A = [...new Set(ACOT[t].map(x => x % 12))].filter(x => !sin || x !== 7), I = PC.map(p => (p - r + 12) % 12); if (A.length === I.length && A.length > (sin ? 2 : 1) && I.every(x => A.includes(x))) return nm(r) + t + (r === bajo ? '' : '/' + nm(bajo));
+  }
+  return PC.map(nm).join('+');
 }
 const ES_N = ['Do','Re','Mi','Fa','Sol','La','Si'], EN_N = ['C','D','E','F','G','A','B'];
 function chordLabel(name) {
-  const m = /^([A-G])(#|b)?(m7|m|7)?$/.exec(name); if (!m) return name;
-  return ES_N[EN_N.indexOf(m[1])] + (m[2] === '#' ? '♯' : m[2] === 'b' ? '♭' : '') + (m[3] || '');
+  const m = /^([A-G])(#|b)?(.*)$/.exec(name); if (!m) return name;
+  return ES_N[EN_N.indexOf(m[1])] + (m[2] === '#' ? '♯' : m[2] === 'b' ? '♭' : '') + m[3].replace(/\/([A-G])(#|b)?$/, (_, l, a) => '/' + ES_N[EN_N.indexOf(l)] + (a === '#' ? '♯' : a ? '♭' : ''));
 }
 // Diagramas de acordes (guitarra de la 6.ª a la 1.ª cuerda; ukelele Sol Do Mi La). x = no se toca
 const CHORD_SH = {
@@ -2381,34 +2456,46 @@ function chordMini(name, inst) {
     else g += `<circle cx="${x}" cy="${y0 + (f - base + .5) * dy}" r="4.6" fill="${cols[i]}" stroke="#1b1024" stroke-width="1"/>`; });
   return g + '</svg>';
 }
-// Notas escritas en español: "Mi1 La1*2 - | Sib1*.5"
+// Notas escritas en español: "Mi1 La1*2 - | Sib1*.5 Mi2+Si2*1/3". Con @ se dice la cuerda (La1@4), con + las que suenan a la vez, con ~ lo que
+// falta para la siguiente si no es lo que dura la nota (Do3*4~1), y detrás de / va la mano izquierda, desde el principio
 function parseES(src) {
-  const out = []; let b = 0;
-  const toks = String(src || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean);
-  for (const tok of toks) {
-    const [p, d0] = tok.split('*'); const d = d0 === undefined ? 1 : parseFloat(d0);
-    if (!(d > 0 && d <= 16)) return { n: out, err: `No entiendo la duración en «${tok}». Usa por ejemplo *2, *.5 o nada para una negra.` };
-    if (p === '-') { b += d; continue; }
-    let mm = /^(do|re|mi|fa|sol|la|si)(#|♯|b|♭)?(\d)$/i.exec(p), pc;
-    if (mm) pc = [0, 2, 4, 5, 7, 9, 11][ES_N.map(x => x.toLowerCase()).indexOf(mm[1].toLowerCase())];
-    else if ((mm = /^([A-G])(#|♯|b|♭)?(\d)$/.exec(p))) pc = CH_PC[mm[1]];
-    else return { n: out, err: `No entiendo la nota «${tok}». Escríbela así: Mi1, La1*2, Sib1, Do4.` };
-    const acc = mm[2] === '#' || mm[2] === '♯' ? 1 : mm[2] === 'b' || mm[2] === '♭' ? -1 : 0;
-    out.push({ m: 12 * (+mm[3] + 1) + pc + acc, b, d });
-    b += d;
-  }
-  return { n: out, err: null };
-}
-function parseChordsES(src) {
-  const ch = [];
+  const out = [], nota = p => { const mm = /^(do|re|mi|fa|sol|la|si|[A-G])(#|♯|b|♭)?(\d)(?:@(\d))?$/i.exec(p); if (!mm || (mm[1].length < 2 && !/[A-G]/.test(mm[1]))) return null;
+    const pc = mm[1].length < 2 ? CH_PC[mm[1]] : [0, 2, 4, 5, 7, 9, 11][ES_N.map(x => x.toLowerCase()).indexOf(mm[1].toLowerCase())]; return { m:12 * (+mm[3] + 1) + pc + (/[#♯]/.test(mm[2]) ? 1 : mm[2] ? -1 : 0), ...(mm[4] ? { s:+mm[4] } : {}) }; };
+  const num = x => { const [a, b] = x.split('/'); return b === undefined ? parseFloat(a) : parseFloat(a) / parseFloat(b); }; let b = 0, h = 1;
   for (const tok of String(src || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean)) {
-    let mm = /^(do|re|mi|fa|sol|la|si)(#|♯|b|♭)?(m7|m|7)?$/i.exec(tok), L;
-    if (mm) L = EN_N[ES_N.map(x => x.toLowerCase()).indexOf(mm[1].toLowerCase())];
-    else if ((mm = /^([A-G])(#|♯|b|♭)?(m7|m|7)?$/.exec(tok))) L = mm[1];
-    else return { ch: null, err: `No entiendo el acorde «${tok}». Escríbelo así: Mib, Dom, La7.` };
-    ch.push([L + (mm[2] === '#' || mm[2] === '♯' ? '#' : mm[2] ? 'b' : '') + (mm[3] || ''), 4]);
+    if (tok === '/') { b = 0; h++; continue; }
+    const [, p, d0, s0] = /^([^*~]*)(?:\*([^~]*))?(?:~(.*))?$/.exec(tok) || [, tok], d = d0 === undefined ? 1 : num(d0), paso = s0 === undefined ? d : num(s0);
+    if (!(d > 0 && paso >= 0 && Math.max(d, paso) <= (p === '-' ? 9999 : 128))) return { n: out, err: `No entiendo la duración en «${tok}». Usa por ejemplo *2, *.5 o nada para una negra.` };
+    if (p === '-') { b += paso; continue; }
+    const L = p.split('+').map(nota); if (L.includes(null)) return { n: out, err: `No entiendo la nota «${tok}». Escríbela así: Mi1, La1*2, Sib1, Do4.` };
+    L.forEach(n => out.push({ m:n.m, b, d, ...(n.s ? { s:n.s } : {}), ...(h > 1 ? { h } : {}) })); b += paso;
+  }
+  if (h > 1) out.sort((x, y) => x.b - y.b); return { n: out, err: null };
+}
+// Un acorde por compás, o los tiempos que diga: "Sol Re*2 Mim7*2 - Do/Sol"
+const ACOT = { '':[0, 4, 7], m:[0, 3, 7], 7:[0, 4, 7, 10], m7:[0, 3, 7, 10], maj7:[0, 4, 7, 11], 5:[0, 7], sus4:[0, 5, 7], sus2:[0, 2, 7], '7sus4':[0, 5, 7, 10], dim:[0, 3, 6], aug:[0, 4, 8], 6:[0, 4, 7, 9], m6:[0, 3, 7, 9], add9:[0, 4, 7, 14], 9:[0, 4, 7, 10, 14], m9:[0, 3, 7, 10, 14], dim7:[0, 3, 6, 9], m7b5:[0, 3, 6, 10], mmaj7:[0, 3, 7, 11], maj9:[0, 4, 7, 11, 14] };
+// Las otras formas de escribir el tipo de un acorde, a la nuestra. null: no se conoce
+function acTipo(x) {
+  x = x.replace(/[()\s]/g, '').replace(/♭/g, 'b').replace(/♯/g, '#').replace(/^(M7|Maj7|MAJ7|Δ7?|j7|maj)$/, 'maj7').replace(/^(min|mi|-)(?!aj)/, 'm').replace(/^M(aj)?$/, '').replace(/^mM7$|^mMaj7$/, 'mmaj7').replace(/^(º|°|o)(7?)$/, 'dim$2').replace(/^(ø7?|m7-5|m7b5)$/, 'm7b5').replace(/^\+$/, 'aug').replace(/^sus$/, 'sus4').replace(/^7sus$/, '7sus4').replace(/^2$/, 'sus2').replace(/^4$/, 'sus4').replace(/^(add2|\/9)$/, 'add9').replace(/^m7(b9|11|b13).*$|^m1[13]$/, 'm7').replace(/^(7[b#]\d+|1[13]|7alt|7\+|7#5).*$/, '7').replace(/^maj(11|13).*$/, 'maj7').replace(/^(6\/9|69)$/, '6');
+  return ACOT[x] ? x : null;
+}
+function parseChordsES(src, co) {
+  const ch = []; let b = 0;
+  for (const tok of String(src || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean)) {
+    const [p, d0] = tok.split('*'), d = d0 === undefined ? co ? co.lar(co.de(b)) : 4 : d0.includes('/') ? d0.split('/')[0] / d0.split('/')[1] : parseFloat(d0), raiz = x => { const k = ES_N.map(y => y.toLowerCase()).indexOf(x.toLowerCase()); return k >= 0 ? EN_N[k] : EN_N.includes(x) ? x : null; };
+    let nom = p === '-' ? '' : null; const mm = nom == null && /^(do|re|mi|fa|sol|la|si|[A-G])(#|♯|b|♭)?([^/]*)(?:\/(do|re|mi|fa|sol|la|si|[A-G])(#|♯|b|♭)?)?$/i.exec(p), so = a => /[#♯]/.test(a) ? '#' : a ? 'b' : '';
+    if (mm && raiz(mm[1]) && acTipo(mm[3]) != null) nom = raiz(mm[1]) + so(mm[2]) + acTipo(mm[3]) + (mm[4] && raiz(mm[4]) ? '/' + raiz(mm[4]) + so(mm[5]) : '');
+    if (nom == null || !(d > 0 && d <= 256)) return { ch: null, err: `No entiendo el acorde «${tok}». Escríbelo así: Mib, Dom, La7.` };
+    ch.push([nom, d]); b += d;
   }
   return { ch: ch.length ? ch : null, err: null };
+}
+// Al revés: de [[nombre, tiempos]…] al texto que se guarda
+const escribeCh = (ch, co) => { let b = 0; return ch.map(([n, d]) => { const l = co.lar(co.de(b)); b += d; const m = /^([A-G])(#|b)?([^/]*)(?:\/([A-G])(#|b)?)?$/.exec(n), e = x => ES_N[EN_N.indexOf(x)]; return (m ? e(m[1]) + (m[2] || '') + m[3] + (m[4] ? '/' + e(m[4]) + (m[5] || '') : '') : '-') + (Math.abs(d - l) < .01 ? '' : '*' + duTxt(d)); }).join(' '); };
+// Una duración en texto: decimales si es exacta (.5) y, si no, fracción (1/3)
+function duTxt(d) {
+  const r = Math.round(d * 1e4) / 1e4; if (Math.abs(d * 1e4 - Math.round(d * 1e4)) < 1e-4) return String(r).replace(/^0\./, '.');
+  for (const q of [3, 6, 7, 9, 12, 14, 24, 28, 48, 96]) if (Math.abs(d * q - Math.round(d * q)) < 1e-4) return Math.round(d * q) + '/' + q; return String(Math.round(d * 1e5) / 1e5).replace(/^0\./, '.');
 }
 
 // ===== Audio propio: se guarda solo en este dispositivo (IndexedDB) =====
@@ -2666,6 +2753,373 @@ function playList(ms, inst, gap) {
   ms.forEach(m => { tone(m, t, gap || .5, inst); t += gap || .55; });
 }
 
+// Textos en catalán de las partituras
+Object.assign(I18N.ca, {"Elegir partitura":"Triar partitura","Quitar la partitura":"Treure la partitura","Cambiar el audio":"Canviar l'àudio","Cambiar la partitura":"Canviar la partitura","Pista de la partitura":"Pista de la partitura","Afinación":"Afinació","De un MP3 separo el bajo y lo escribo. De una partitura (Guitar Pro, MusicXML o MIDI) lo cojo tal cual. Se guarda solo aquí.":"D'un MP3 separo el baix i l'escric. D'una partitura (Guitar Pro, MusicXML o MIDI) l'agafo tal com és. Es desa només aquí.","Un MP3 sonará mientras tocas. De una partitura (Guitar Pro, MusicXML o MIDI) salen las notas y la banda. Se guarda solo aquí.":"Un MP3 sonarà mentre toques. D'una partitura (Guitar Pro, MusicXML o MIDI) surten les notes i la banda. Es desa només aquí.","separa compases. Detrás de":"separa compassos. Darrere de","separa compases. Las que van a la vez se unen con":"separa compassos. Les que van alhora s'uneixen amb",". Detrás de":". Darrere de","puedes decir la cuerda. En el bajo, la cuerda Mi al aire es":"pots dir la corda. Al baix, la corda Mi a l'aire és","puedes decir la cuerda. En la guitarra, la 6ª cuerda es":"pots dir la corda. A la guitarra, la 6a corda és","puedes decir la cuerda. En el ukelele, la cuerda Do es":"pots dir la corda. A l'ukulele, la corda Do és","va la mano izquierda. En el piano, el Do central es":"va la mà esquerra. Al piano, el Do central és","Un PDF o una foto no los puedo leer. Busca la canción en Guitar Pro, MusicXML o MIDI.":"Un PDF o una foto no els puc llegir. Busca la cançó en Guitar Pro, MusicXML o MIDI.","Este archivo es demasiado grande para ser una partitura.":"Aquest arxiu és massa gran per ser una partitura.","Leyendo la partitura…":"Llegint la partitura…","Este Guitar Pro es demasiado antiguo. Guárdalo como GP5, MusicXML o MIDI con otro programa.":"Aquest Guitar Pro és massa antic. Desa'l com a GP5, MusicXML o MIDI amb un altre programa.","Este archivo no tiene notas.":"Aquest arxiu no té notes.","No reconozco este archivo. Valen Guitar Pro (.gp, .gp5…), MusicXML (.mxl, .xml) y MIDI (.mid).":"No reconec aquest arxiu. Valen Guitar Pro (.gp, .gp5…), MusicXML (.mxl, .xml) i MIDI (.mid).","Este archivo está incompleto o dañado. Prueba a descargarlo otra vez.":"Aquest arxiu està incomplet o malmès. Prova de baixar-lo un altre cop.","Partitura recuperada: las notas se quedan como estaban. Recuerda guardar.":"Partitura recuperada: les notes es queden com estaven. Recorda desar.","Las dos manos":"Les dues mans","Mano derecha":"Mà dreta","Mano izquierda":"Mà esquerra","Qué mano tocas":"Quina mà toques","Mano":"Mà","La otra mano":"L'altra mà","Normal":"Normal","Del archivo":"De l'arxiu","«{}»: {} notas a {} ppm.":"«{}»: {} notes a {} ppm.","No veo una pista de bajo: he cogido la más grave.":"No veig cap pista de baix: he agafat la més greu.","No veo una pista de guitarra: he cogido la melodía.":"No veig cap pista de guitarra: he agafat la melodia.","No veo una pista de ukelele: he cogido la melodía.":"No veig cap pista d'ukulele: he agafat la melodia.","No veo una pista de piano: he cogido la melodía.":"No veig cap pista de piano: he agafat la melodia.","Afina tu instrumento como dice el archivo.":"Afina el teu instrument com diu l'arxiu.","Subida {} semitonos para tu afinación normal.":"Pujada {} semitons per a la teva afinació normal.","Bajada {} semitonos para tu afinación normal.":"Abaixada {} semitons per a la teva afinació normal.","Subida medio tono para tu afinación normal.":"Pujada mig to per a la teva afinació normal.","Bajada medio tono para tu afinación normal.":"Abaixada mig to per a la teva afinació normal.","{} notas no cabían: van en otra octava.":"{} notes no hi cabien: van en una altra octava.","Una nota no cabía: va en otra octava.":"Una nota no hi cabia: va en una altra octava.","La partitura ya no acompaña, pero las notas se quedan.":"La partitura ja no acompanya, però les notes es queden.","No encuentro la partitura guardada en este móvil. Elígela otra vez para oír los demás instrumentos.":"No trobo la partitura desada en aquest mòbil. Torna-la a triar per sentir la resta d'instruments.","No encuentro la partitura de esta canción en este móvil. Vuelve a elegirla con el lápiz para oír los demás instrumentos.":"No trobo la partitura d'aquesta cançó en aquest mòbil. Torna-la a triar amb el llapis per sentir la resta d'instruments.","Pulsa «Escuchar» y ajusta el tempo y el segundo en que empieza hasta que el audio y las notas vayan a la vez.":"Prem «Escoltar» i ajusta el tempo i el segon en què comença fins que l'àudio i les notes vagin alhora.","Mi canción · con partitura":"La meva cançó · amb partitura","Los demás instrumentos":"La resta d'instruments","Banda":"Banda","Percusión":"Percussió","Órgano":"Orgue","Cuerdas":"Cordes","Conjunto":"Conjunt","Metal":"Metall","Viento":"Vent","Flauta":"Flauta","Sintetizador":"Sintetitzador","Efectos":"Efectes","Batería":"Bateria","Pista {}":"Pista {}"});
+// ===== Partituras: MIDI, MusicXML y Guitar Pro =====
+// leePartitura(bytes) devuelve { t, autor, bpm, tempos:[[b, ppm]], comp:[[b, tiempos, pulso]], total, acordes:[[b, nombre]], bemoles, pistas:[{ n, prog, bat, cuerdas, capo, notas:[{ b, d, m, s, f, h }] }] }.
+// b y d van en negras desde el principio, con las repeticiones ya puestas en fila; s y f son la cuerda (1 = la más aguda) y el traste, si el archivo los dice;
+// h: 2 es la mano izquierda; cuerdas, la nota de cada cuerda al aire de la más grave a la más aguda; pulso, cada cuánto se marca el compás.
+// En las pistas de batería (bat), m es el número del golpe
+const pErr = q => new Error('partitura:' + q);
+// Un armónico natural no suena como el traste que se roza: semitonos sobre la cuerda al aire
+const pArmo = { 3:31, 4:28, 5:24, 9:28, 16:28 };
+function pTexto(B) {
+  const cod = B[0] === 0xff && B[1] === 0xfe ? 'utf-16le' : B[0] === 0xfe && B[1] === 0xff ? 'utf-16be' : !B[0] && B[1] === 60 ? 'utf-16be' : B[0] === 60 && !B[1] ? 'utf-16le' : /encoding\s*=\s*["'](iso-8859|latin|windows-125)/i.test(String.fromCharCode(...B.subarray(0, 90))) ? 'windows-1252' : 'utf-8';
+  return new TextDecoder(cod).decode(B);
+}
+// Descomprime los datos de un ZIP («deflate»)
+function infla(B, tam) {
+  let out = new Uint8Array(Math.min(tam || B.length * 4, 4e6)), n = 0, p = 0, bit = 0, nb = 0;
+  const cabe = k => { if (n + k > out.length) { if (n > 8e7) throw pErr('grande'); const x = new Uint8Array(Math.max(out.length * 2, n + k)); x.set(out); out = x; } };
+  const lee = k => { while (nb < k) { if (p >= B.length) throw pErr('roto'); bit |= B[p++] << nb; nb += 8; } const v = bit & ((1 << k) - 1); bit >>>= k; nb -= k; return v; };
+  const arbol = L => { const c = new Uint16Array(17), o = new Uint16Array(17), s = new Uint16Array(L.length); for (const x of L) c[x]++; c[0] = 0; for (let i = 1; i < 17; i++) o[i] = o[i - 1] + c[i - 1]; L.forEach((x, i) => { if (x) s[o[x]++] = i; }); return { c, s }; };
+  const sim = h => { let v = 0, a = 0, i = 0; for (let l = 1; l < 16; l++) { v |= lee(1); const k = h.c[l]; if (v - a < k) return h.s[i + v - a]; i += k; a = (a + k) << 1; v <<= 1; } throw pErr('roto'); };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  for (let fin = 0; !fin;) {
+    fin = lee(1); const t = lee(2); let L, D;
+    if (!t) { bit = nb = 0; const k = B[p] | B[p + 1] << 8; p += 4; if (p + k > B.length) throw pErr('roto'); cabe(k); out.set(B.subarray(p, p + k), n); n += k; p += k; continue; }
+    if (t === 1) { L = arbol(Array.from({ length:288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); D = arbol(Array(30).fill(5)); }
+    else {
+      const nl = lee(5) + 257, nd = lee(5) + 1, nc = lee(4) + 4, C = Array(19).fill(0), A = []; for (let i = 0; i < nc; i++) C[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = lee(3);
+      const h = arbol(C); while (A.length < nl + nd) { const s = sim(h); if (s < 16) A.push(s); else { const v = s === 16 ? A[A.length - 1] : 0; for (let k = s === 16 ? 3 + lee(2) : s === 17 ? 3 + lee(3) : 11 + lee(7); k--;) A.push(v); } }
+      L = arbol(A.slice(0, nl)); D = arbol(A.slice(nl, nl + nd));
+    }
+    for (;;) { let s = sim(L); if (s < 256) { cabe(1); out[n++] = s; continue; } if (s === 256) break; s -= 257; const k = LB[s] + lee(LX[s]), d = sim(D), o = DB[d] + lee(d < 4 ? 0 : (d >> 1) - 1); if (o > n) throw pErr('roto'); cabe(k); for (let i = 0; i < k; i++, n++) out[n] = out[n - o]; }
+  }
+  return out.subarray(0, n);
+}
+// Archivos de un ZIP: { nombre: () => bytes }
+function abreZip(B) {
+  const V = new DataView(B.buffer, B.byteOffset, B.byteLength), F = {}, u2 = q => V.getUint16(q, true), u4 = q => V.getUint32(q, true); let e = B.length - 22; while (e >= 0 && u4(e) !== 0x06054b50) e--; if (e < 0) throw pErr('roto');
+  for (let p = u4(e + 16), k = u2(e + 10); k-- && p + 46 <= B.length;) { const met = u2(p + 10), com = u4(p + 20), tam = u4(p + 24), ln = u2(p + 28), o = u4(p + 42), nom = new TextDecoder().decode(B.subarray(p + 46, p + 46 + ln)); F[nom] = () => { const i = o + 30 + u2(o + 26) + u2(o + 28), d = B.subarray(i, i + com); return met ? infla(d, tam) : d; }; p += 46 + ln + u2(p + 30) + u2(p + 32); }
+  return F;
+}
+// XML a objetos { n: etiqueta, a: atributos, h: hijos, t: texto }
+function leeXML(t) {
+  const raiz = { n:'', a:{}, h:[], t:'' }, P = [raiz], N = t.length, tras = (s, d) => { const x = t.indexOf(s, d); return x < 0 ? N : x + s.length; };
+  const ent = s => s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (_, e) => e[0] === '#' ? String.fromCodePoint(Math.min(0x10ffff, /x/i.test(e[1]) ? parseInt(e.slice(2), 16) : +e.slice(1))) : { lt:'<', gt:'>', amp:'&', quot:'"', apos:"'" }[e] || '');
+  const at = /\s*([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
+  for (let i = 0; i < N;) {
+    let a = t.indexOf('<', i); if (a < 0) a = N; const c = P[P.length - 1]; if (a > i) c.t += ent(t.slice(i, a)); if (a >= N) break;
+    if (t.startsWith('<!--', a)) i = tras('-->', a); else if (t.startsWith('<![CDATA[', a)) { i = tras(']]>', a); c.t += t.slice(a + 9, i - 3); } else if (t[a + 1] === '?') i = tras('?>', a);
+    else if (t[a + 1] === '!') { const f = t.indexOf('>', a), q = t.indexOf('[', a); i = q > 0 && q < f ? tras('>', tras(']', q)) : tras('>', a); }
+    else if (t[a + 1] === '/') { i = tras('>', a); const n = t.slice(a + 2, i - 1).trim(); for (let k = P.length - 1; k > 0; k--) if (P[k].n === n) { P.length = k; break; } }
+    else { let b = a + 1; while (b < N && !/[\s/>]/.test(t[b])) b++; const e = { n:t.slice(a + 1, b), a:{}, h:[], t:'' }; at.lastIndex = b; for (let m; (m = at.exec(t)); b = at.lastIndex) e.a[m[1]] = ent(m[2] ?? m[3]); i = tras('>', b); c.h.push(e); if (t[i - 2] !== '/') P.push(e); }
+  }
+  return raiz;
+}
+const xH = (e, n) => { for (const k of n.split('/')) { if (!e) return; e = e.h.find(x => x.n === k); } return e; }, xHH = (e, n) => e ? e.h.filter(x => x.n === n) : [], xT = (e, n) => { const x = n && e ? xH(e, n) : e; return x ? x.t.trim() : ''; }, xN = (e, n, v) => { const x = parseFloat(xT(e, n)); return isFinite(x) ? x : v; };
+
+// En qué orden suenan los compases, con repeticiones, casillas y saltos (D.C., D.S., coda, fine).
+// C[i]: { ini: abre repetición; fin: veces que suena en total; alt: casillas, un bit por vuelta; marca: [Segno, SegnoSegno, Coda, DoubleCoda, Fine]; salto: 'DaCapo', 'DaSegnoAlCoda'… }
+function pOrden(C) {
+  // A veces solo lleva la casilla su primer compás: llega hasta donde se cierra la repetición
+  C.forEach((c, i) => { if (!c.alt || c.fin) return; let j = i + 1; while (j < C.length && !C[j].alt && !C[j].ini && !C[j].fin) j++; if (j < C.length && C[j].fin && !C[j].alt && !C[j].ini) for (let k = i + 1; k <= j; k++) C[k].alt = c.alt; });
+  const out = [], hechos = new Set(), donde = m => C.findIndex(c => (c.marca || []).includes(m)); let i = 0, abre = 0, v = 1, hasta = '';
+  // Las casillas seguidas a la i: qué vueltas hay (bits) y cuántas veces suena la repetición
+  const grupo = k => { let x = 0, f = 0, j = k; while (j > abre && C[j - 1].alt) j--; for (const a = j; j < C.length && C[j].alt && (j === a || !C[j].ini); j++) { x |= C[j].alt; f = Math.max(f, C[j].fin || 0); } return { x, n:Math.min(24, Math.max(f, 32 - Math.clz32(x))) }; };
+  while (i < C.length && out.length < 2500) {
+    const c = C[i], g = c.alt ? grupo(i) : null; if (c.ini && i !== abre) { abre = i; v = 1; }
+    if (!c.alt && i && C[i - 1].alt && i > abre && (v > 1 || hasta)) { abre = i; v = 1; }
+    if (g && (hasta ? !(c.alt >> (31 - Math.clz32(g.x)) & 1) : !(c.alt >> (v - 1) & 1) && (v > 1 || g.x & 1))) { i++; continue; }
+    out.push(i);
+    if (hasta && hasta !== 'fin' && (c.salto || []).includes(hasta === 'Coda' ? 'DaCoda' : 'DaDoubleCoda')) { const k = donde(hasta); if (k >= 0) { i = abre = k; v = 1; hasta = 'fin'; continue; } }
+    if (hasta === 'Fine' && (c.marca || []).includes('Fine')) break;
+    if (!hasta && (c.fin > 1 || g && C[i + 1] && C[i + 1].alt && C[i + 1].alt !== c.alt) && v < (g ? g.n : Math.min(24, c.fin))) { v++; i = abre; continue; }
+    if (c.fin > 1 && !c.alt) { abre = i + 1; v = 1; }
+    const s = (c.salto || []).find(x => !/^Da(Double)?Coda$/.test(x)), k = s && !hechos.has(i) && !hasta ? /^DaCapo/.test(s) ? 0 : donde(/^DaSegnoSegno/.test(s) ? 'SegnoSegno' : 'Segno') : -1;
+    if (k >= 0) { hechos.add(i); hasta = /AlFine/.test(s) ? 'Fine' : /AlDoubleCoda/.test(s) ? 'DoubleCoda' : /AlCoda/.test(s) ? 'Coda' : 'fin'; i = abre = k; v = 1; continue; }
+    i++;
+  }
+  return out;
+}
+// Pone en fila los compases. E: { t, autor, bpm, bemoles, C:[{ len, firma, ini, fin, alt… }], tempos:[[compás, dentro, ppm]], acordes:[[compás, dentro, nombre]], pistas:[{ n, prog, bat, cuerdas, capo, c:[[{ b, d, m, s, f, liga }]] }] }
+const pPulso = (n, d) => d > 7 && n > 3 && n % 3 === 0 ? 12 / d : Math.min(1, 4 / d) || 1;
+function pArma(E) {
+  const O = pOrden(E.C), comp = [], tempos = [], acordes = [], P = E.pistas.map(p => ({ n:p.n, prog:p.prog, bat:!!p.bat, cuerdas:p.cuerdas || null, capo:p.capo || 0, notas:[] })); let b = 0, anac = 0;
+  // La anacrusa va al final de su compás: delante se cuenta lo que falta
+  const c0 = E.C[O[0]]; if (c0 && E.C.length > 1 && c0.firma && c0.len < c0.firma - .01) { comp.push([0, c0.firma, c0.pul || 1]); b = anac = c0.firma - c0.len; }
+  O.forEach((i, k) => {
+    const c = E.C[i], f = k || !b ? c.len : 0; const u = comp[comp.length - 1], pu = c.pul || 1; if (f && (!u || Math.abs(u[1] - f) > .001 || u[2] !== pu)) comp.push([b, f, pu]);
+    E.tempos.forEach(x => { if (x[0] === i && x[2] >= 20 && x[2] <= 400) tempos.push([b + x[1], x[2]]); }); (E.acordes || []).forEach(x => { if (x[0] === i) acordes.push([b + x[1], x[2]]); });
+    E.pistas.forEach((p, j) => { const N = P[j].notas; (p.c[i] || []).forEach(n => {
+      if (n.liga) for (let q = N.length - 1; q >= 0 && q > N.length - 40; q--) { const a = N[q]; if (a.m === n.m && (a.s == null || n.s == null || a.s === n.s)) { if (Math.abs(a.b + a.d - b - n.b) < .05) { a.d = b + n.b + n.d - a.b; return; } break; } }
+      if (n.d > .01) N.push({ b:b + n.b, d:n.d, m:n.m, ...(n.s ? { s:n.s, f:n.f } : {}), ...(n.h > 1 ? { h:n.h } : {}) });
+    }); });
+    b += c.len;
+  });
+  E.pistas.forEach((p, j) => { if (p.de) { const q = P[E.pistas.indexOf(p.de)]; P[j].notas.forEach(n => q.notas.push({ ...n, h:2 })); P[j].notas = []; } });
+  P.forEach(p => { const S = new Set(); p.notas.sort((x, y) => x.b - y.b || x.m - y.m); p.notas = p.notas.filter(n => { const k = Math.round(n.b * 960) + ':' + n.m; if (S.has(k)) return false; S.add(k); return true; }); });
+  const ac = []; acordes.sort((x, y) => x[0] - y[0]).forEach(([x, n]) => { const mm = /^\s*([A-Ga-g])([#b♯♭]?)([^/]*)(?:\/([A-G])([#b♯♭]?))?\s*$/.exec(n), so = a => a ? /[#♯]/.test(a) ? '#' : 'b' : '', t = mm && acTipo(mm[3]), s = t == null ? null : mm[1].toUpperCase() + so(mm[2]) + t + (mm[4] ? '/' + mm[4] + so(mm[5]) : ''), u = ac[ac.length - 1]; if (s && !(u && u[1] === s)) { if (u && x - u[0] < .01) return; ac.push([x, s]); } });
+  return { t:E.t || '', autor:E.autor || '', ...pTempo(tempos, E.bpm, b), comp, anac, total:b, acordes:ac, bemoles:!!E.bemoles, pistas:P.filter(p => p.notas.length) };
+}
+// El tempo de la canción es el que más dura
+function pTempo(T, bpm, total) {
+  T.sort((a, b) => a[0] - b[0]); if (!T.length || T[0][0] > .01) T.unshift([0, bpm || (T[0] || [0, 120])[1]]); const D = {}; T.forEach(([b, v], i) => { const k = Math.round(v); D[k] = (D[k] || 0) + ((T[i + 1] || [total])[0] - b) / v; });
+  return { bpm:+Object.entries(D).sort((a, b) => b[1] - a[1])[0][0], tempos:T };
+}
+
+// MIDI
+function leeMidi(B) {
+  let V = new DataView(B.buffer, B.byteOffset, B.byteLength), p = 0; if (B[0] === 82) { p = 12; while (p + 8 < B.length && String.fromCharCode(...B.subarray(p, p + 4)) !== 'data') p += 8 + V.getUint32(p + 4, true); p += 8; }
+  const u4 = () => (p += 4, V.getUint32(p - 4)), lar = () => { let v = 0, x; do { x = B[p++]; v = v << 7 | x & 127; } while (x > 127 && p < B.length); return v; };
+  p += 4; const hl = u4(), h = p, div = V.getInt16(p + 4), tpq = div > 0 ? div : -(div >> 8) * (div & 255) / 2; p = h + hl; // con tiempo de vídeo (div < 0), como si fuera a 120
+  const T = [], tem = [], fir = [], prog = {}; let ti = '', bem = false, nt = 0; if (!(tpq > 0)) throw pErr('roto');
+  while (p + 8 <= B.length) {
+    const id = String.fromCharCode(...B.subarray(p, p + 4)); p += 4; const fin = Math.min(B.length, p + 4 + V.getUint32(p)); p += 4; if (id !== 'MTrk') { p = fin; continue; }
+    let t = 0, st = 0, nom = ''; const C = {}, viva = {}, k = nt++;
+    const cierra = (c, m) => { const n = viva[c + ':' + m]; if (n) { n.d = t / tpq - n.b; delete viva[c + ':' + m]; } };
+    while (p < fin) {
+      t += lar(); let x = B[p]; if (x > 127) { p++; if (x < 0xf0) st = x; } else x = st; if (!x) break;
+      if (x === 0xff) { const q = B[p++], n = lar(), d = B.subarray(p, p + n); p += n; if (q === 0x2f) break; if (q === 0x51 && n === 3) tem.push([t / tpq, 6e7 / (d[0] << 16 | d[1] << 8 | d[2])]); else if (q === 0x58) fir.push([t / tpq, d[0] * 4 / 2 ** d[1], pPulso(d[0], 2 ** d[1])]); else if (q === 0x59) bem = bem || d[0] > 127; else if (q === 3) { nom = nom || pNom(d); if (!k && !ti) ti = pNom(d); } continue; }
+      if (x >= 0xf0) { p += lar(); continue; }
+      const c = x & 15, y = x >> 4, a = B[p++], v = y === 12 || y === 13 ? 0 : B[p++];
+      if (y === 12) { if (prog[c] == null || !C[c]) prog[c] = a; }
+      else if (y === 9 && v) { cierra(c, a); const n = viva[c + ':' + a] = { b:t / tpq, d:.25, m:a }; (C[c] = C[c] || []).push(n); }
+      else if (y === 8 || y === 9) cierra(c, a);
+    }
+    p = fin; Object.keys(C).forEach(c => T.push({ n:nom, c:+c, notas:C[c] }));
+  }
+  if (!T.length) throw pErr('vacia');
+  const total = Math.max(...T.map(x => x.notas.reduce((m, n) => Math.max(m, n.b + n.d), 0)));
+  const comp = []; fir.sort((a, b) => a[0] - b[0]).forEach(([b, l, q]) => { if (!(l > 0)) return; if (comp.length && b - comp[comp.length - 1][0] < .01) comp.pop(); const u = comp[comp.length - 1]; if (!u || u[1] !== l || u[2] !== q) comp.push([b, l, q]); }); if (!comp.length || comp[0][0] > .01) comp.unshift([0, 4, 1]);
+  const pistas = T.map(x => ({ n:x.n, prog:prog[x.c] || 0, bat:x.c === 9, cuerdas:null, capo:0, notas:pCuadra(x.notas) }));
+  return { t:T.length > 1 && T.every(x => x.n !== ti) ? ti : '', autor:'', ...pTempo(tem, 120, total), comp, total, acordes:[], bemoles:bem, pistas };
+}
+const pNom = d => { let s; try { s = new TextDecoder('utf-8', { fatal:true }).decode(d); } catch (e) { s = new TextDecoder('windows-1252').decode(d); } return s.replace(/[\0-\x1f]+/g, ' ').trim(); };
+// Un MIDI tocado a mano no cae justo en su sitio: cada tiempo se ajusta a semicorcheas o a tresillos, lo que mejor le vaya
+function pCuadra(N) {
+  const G = new Map(), red = (x, g) => Math.round(x * g) / g; N = N.filter(n => n.d > .01).sort((a, b) => a.b - b.b || a.m - b.m);
+  N.forEach(n => { const k = Math.floor(n.b + .1); if (!G.has(k)) G.set(k, []); G.get(k).push(n); });
+  G.forEach(L => { let g = 12, mej = 1e9; [[4, 0], [3, .02], [6, .03], [8, .035], [12, .05]].forEach(([q, pen]) => { const e = Math.sqrt(L.reduce((s, n) => s + (n.b - red(n.b, q)) ** 2, 0) / L.length) + pen; if (e < mej) { mej = e; g = q; } }); L.forEach(n => { n.g = g; }); });
+  // Lo que acaba casi al empezar la siguiente llega hasta ella: en un MIDI las notas suelen ir un poco recortadas
+  const O = [...new Set(N.map(n => red(n.b, n.g)))].sort((a, b) => a - b); let k = 0;
+  return N.map(n => {
+    const b = red(n.b, n.g), g = n.g % 3 ? 4 : n.g, e = n.b + n.d; while (k < O.length - 1 && O[k] < b - 1e-6) k++; let s = null; for (let i = k; i < O.length && O[i] < e + .5; i++) if (O[i] > b + .05 && (s == null || Math.abs(O[i] - e) < Math.abs(s - e))) s = O[i];
+    return { b, d:s != null && Math.abs(s - e) < Math.max(.12, .16 * n.d) ? s - b : Math.max(1 / Math.max(4, n.g), red(e, g) - b), m:n.m };
+  }).sort((a, b) => a.b - b.b || a.m - b.m).filter((n, i, L) => !i || L[i - 1].m !== n.m || n.b - L[i - 1].b > .01);
+}
+
+// MusicXML
+function leeMusicXML(r) {
+  const filas = r.n === 'score-timewise', Q = {}, nota = (s, a, o) => ({ C:0, D:2, E:4, F:5, G:7, A:9, B:11 })[s] + 12 * (o + 1) + (a || 0);
+  xHH(xH(r, 'part-list'), 'score-part').forEach(p => { const G = {}; xHH(p, 'midi-instrument').forEach(m => { G[m.a.id] = { prog:xN(m, 'midi-program', 1) - 1, canal:xN(m, 'midi-channel', 0), golpe:xN(m, 'midi-unpitched', 0) - 1 }; }); const g = Object.values(G)[0] || {}; Q[p.a.id] = { n:xT(p, 'part-name').replace(/\s+/g, ' ') || xT(p, 'score-instrument/instrument-name'), prog:g.prog ?? -1, bat:g.canal === 10, G, c:[], cuerdas:null, capo:0 }; });
+  const ids = Object.keys(Q).filter(k => filas || xHH(r, 'part').some(p => p.a.id === k)), M = filas ? xHH(r, 'measure').map(m => ids.map(k => xHH(m, 'part').find(p => p.a.id === k))) : (() => { const L = ids.map(k => xHH(xHH(r, 'part').find(p => p.a.id === k), 'measure')); return Array.from({ length:Math.max(0, ...L.map(x => x.length)) }, (_, i) => L.map(x => x[i])); })();
+  if (!M.length) throw pErr('vacia'); const C = [], tempos = [], acordes = [], E = ids.map(() => ({ div:1, tr:0, alt:0 })); let firma = 4, pul = 1, bem = 0, casilla = 0;
+  M.forEach((fila, i) => {
+    const c = C[i] = { len:0, firma, pul, ini:false, fin:0, alt:0, marca:[], salto:[] }; let cierra = false;
+    fila.forEach((m, j) => {
+      const q = Q[ids[j]], e = E[j], N = q.c[i] = []; let pos = 0, ult = 0, max = 0; if (!m) return;
+      const son = (s, b) => { if (s.a.tempo) tempos.push([i, b, +s.a.tempo]); if (s.a.dacapo === 'yes') c.salto.push('DaCapo'); if (s.a.dalsegno) c.salto.push('DaSegno'); if (s.a.tocoda) c.salto.push('DaCoda'); if (s.a.segno) c.marca.push('Segno'); if (s.a.coda) c.marca.push('Coda'); if (s.a.fine) c.marca.push('Fine'); };
+      m.h.forEach(x => {
+        if (x.n === 'attributes') {
+          e.div = xN(x, 'divisions', e.div) || 1; const t = xH(x, 'time'), be = t && xT(t, 'beats'); if (be) { const nu = be.split('+').reduce((s, y) => s + (+y || 0), 0), de = xN(t, 'beat-type', 4); firma = nu * 4 / de || 4; pul = pPulso(nu, de); c.firma = firma; c.pul = pul; } const k = xH(x, 'key/fifths'); if (k) bem += Math.sign(+k.t);
+          const tr = xH(x, 'transpose'); if (tr) e.tr = xN(tr, 'chromatic', 0) + 12 * xN(tr, 'octave-change', 0); const sd = xHH(x, 'staff-details').find(y => xH(y, 'staff-tuning')); if (sd) { q.cuerdas = xHH(sd, 'staff-tuning').sort((a, b) => a.a.line - b.a.line).map(y => nota(xT(y, 'tuning-step'), xN(y, 'tuning-alter', 0), xN(y, 'tuning-octave', 3))); q.capo = xN(sd, 'capo', 0); }
+        } else if (x.n === 'backup') pos = Math.max(0, pos - xN(x, 'duration', 0) / e.div); else if (x.n === 'forward') { pos += xN(x, 'duration', 0) / e.div; max = Math.max(max, pos); }
+        else if (x.n === 'note') {
+          const d = xN(x, 'duration', 0) / e.div, b = xH(x, 'chord') ? ult : pos; if (xH(x, 'grace')) return; ult = b; pos = Math.max(pos, b + d); max = Math.max(max, pos); if (xH(x, 'rest') || xH(x, 'cue')) return;
+          const pi = xH(x, 'pitch'), g = q.G[(xH(x, 'instrument') || { a:{} }).a.id], te = xH(x, 'notations/technical'), s = te && xN(te, 'string', 0), liga = xHH(x, 'tie').some(y => y.a.type === 'stop');
+          if (pi) N.push({ b, d, m:Math.round(nota(xT(pi, 'step'), xN(pi, 'alter', 0), xN(pi, 'octave', 4)) + e.tr), liga, h:Math.min(2, xN(x, 'staff', 1)), ...(s && xH(te, 'fret') ? { s, f:xN(te, 'fret', 0) } : {}) }); else if (xH(x, 'unpitched')) { q.bat = true; N.push({ b, d, m:g && g.golpe >= 0 ? g.golpe : 38 }); }
+        } else if (x.n === 'direction') { const b = pos + xN(x, 'offset', 0) / e.div, s = xH(x, 'sound'), me = xH(x, 'direction-type/metronome'); if (s) son(s, Math.max(0, b)); if (!(s && s.a.tempo) && me) { const v = parseFloat(xT(me, 'per-minute')), u = { whole:4, half:2, quarter:1, eighth:.5, '16th':.25 }[xT(me, 'beat-unit')]; if (v && u) tempos.push([i, pos, v * u * (xH(me, 'beat-unit-dot') ? 1.5 : 1)]); } }
+        else if (x.n === 'sound') son(x, pos);
+        else if (x.n === 'harmony') { const ro = xT(x, 'root/root-step'); if (ro) acordes.push([i, Math.max(0, pos + xN(x, 'offset', 0) / e.div), ro + ({ '1':'#', '-1':'b' }[xN(x, 'root/root-alter', 0)] || '') + (pTipo[xT(x, 'kind')] || '')]); }
+        else if (x.n === 'barline') { const re = xH(x, 'repeat'), en = xH(x, 'ending'); if (re && re.a.direction === 'forward') c.ini = true; if (re && re.a.direction === 'backward') c.fin = Math.max(c.fin, +re.a.times || 2); if (en) { if (en.a.type === 'start') casilla = (en.a.number || '1').split(/[\s,]+/).reduce((s, y) => s | (+y > 0 ? 1 << (+y - 1) : 0), 0); else cierra = true; } }
+      });
+      c.len = Math.max(c.len, max);
+    });
+    c.alt = casilla; if (cierra) casilla = 0; if (!c.len) c.len = c.firma; else if (i && Math.abs(c.len - c.firma) < .02) c.len = c.firma;
+    // «Da capo» y «dal segno» acaban en «Fine» o pasan a la coda, si las hay
+    c.salto = [...new Set(c.salto)]; c.marca = [...new Set(c.marca)];
+  });
+  const hay = s => C.some(c => c.salto.includes(s) || c.marca.includes(s)); C.forEach(c => { c.salto = c.salto.map(s => s === 'DaCapo' || s === 'DaSegno' ? s + (hay('DaCoda') && hay('Coda') ? 'AlCoda' : hay('Fine') ? 'AlFine' : '') : s); });
+  return pArma({ t:xT(r, 'work/work-title') || xT(r, 'movement-title'), autor:xHH(xH(r, 'identification'), 'creator').map(x => x.t.trim())[0] || '', bpm:120, bemoles:bem < 0, C, tempos, acordes, pistas:ids.map(k => Q[k]) });
+}
+const pTipo = { minor:'m', dominant:'7', 'minor-seventh':'m7', 'dominant-ninth':'7', 'dominant-13th':'7', 'minor-ninth':'m7', 'minor-11th':'m7', diminished:'m', 'half-diminished':'m7', 'major-minor':'m' };
+
+// Guitar Pro 3, 4 y 5
+function leeGP(B) {
+  const V = new DataView(B.buffer, B.byteOffset, B.byteLength); let p = 0;
+  const u1 = () => { if (p >= B.length) throw pErr('roto'); return B[p++]; }, i1 = () => u1() << 24 >> 24, i2 = () => (p += 2, V.getInt16(p - 2, true)), i4 = () => (p += 4, V.getInt32(p - 4, true)), sal = n => { p += n; }, tx = (n, l) => { if (n < 0 || p + n > B.length) throw pErr('roto'); const s = pNom(B.subarray(p, p + Math.min(n, l))); p += n; return s; }, cu = m => { const n = i4(); if (n < 0 || n > m) throw pErr('roto'); return n; }, bt = n => { const l = u1(); return tx(n > 0 ? n : l, l); }, it = () => bt(i4() - 1), lt = () => { const n = i4(); return tx(n, n); };
+  const ver = bt(30), vm = /v(\d)\.(\d+)/.exec(ver), v = vm ? +vm[1] * 100 + +vm[2] : 0; if (v < 300 || v > 599) throw pErr('version'); const g5 = v >= 500, g51 = v > 500;
+  const t = it(); it(); const autor = it(); for (let i = g5 ? 6 : 5; i--;) it(); for (let i = cu(999); i--;) it();
+  if (!g5) sal(1); if (v >= 400) { i4(); for (let i = 0; i < 5; i++) { i4(); lt(); } }
+  if (g5) { if (g51) sal(19); sal(30); for (let i = 0; i < 10; i++) it(); it(); }
+  const bpm = i4(); if (g51) sal(1); let bem = g5 ? i1() : i4(); if (g5) sal(4); else if (v >= 400) sal(1);
+  const can = Array.from({ length:64 }, () => { const x = i4(); sal(8); return x; }), dir = g5 ? Array.from({ length:19 }, i2) : []; if (g5) sal(4);
+  const nc = i4(), np = i4(), C = [], tempos = []; if (nc < 1 || nc > 9999 || np < 1 || np > 200) throw pErr('roto'); let num = 4, den = 4;
+  for (let i = 0; i < nc; i++) {
+    if (g5 && i) sal(1); const f = u1(), c = C[i] = { ini:!!(f & 4), fin:0, alt:0, marca:[], salto:[] }; if (f & 1) num = i1(); if (f & 2) den = i1(); if (f & 8) c.fin = i1() + (g5 ? 0 : 1); if (f & 16 && !g5) c.alt = u1();
+    if (f & 32) { it(); sal(4); } if (f & 64) { const k = i1(); sal(1); if (!i) bem = k; } if (g5) { if (f & 16) c.alt = u1(); if (f & 3) sal(4); if (!(f & 16)) sal(1); sal(1); } c.len = c.firma = num * 4 / den || 4; c.pul = pPulso(num, den);
+  }
+  // En las versiones 3 y 4 la casilla dice hasta qué vuelta sirve; las anteriores del grupo se quedan con las suyas
+  if (!g5) C.forEach((c, i) => { if (!c.alt) return; let ya = 0; for (let j = i - 1; j >= 0 && !C[j + 1].ini; j--) ya |= C[j].alt > 0 ? C[j].alt : 0; c.alt = ((1 << Math.min(8, c.alt)) - 1) & ~ya || 1 << Math.min(8, c.alt) - 1; });
+  ['Coda', 'DoubleCoda', 'Segno', 'SegnoSegno', 'Fine'].forEach((m, k) => { const c = C[dir[k] - 1]; if (c) c.marca.push(m); });
+  ['DaCapo', 'DaCapoAlCoda', 'DaCapoAlDoubleCoda', 'DaCapoAlFine', 'DaSegno', 'DaSegnoAlCoda', 'DaSegnoAlDoubleCoda', 'DaSegnoAlFine', 'DaSegnoSegno', 'DaSegnoSegnoAlCoda', 'DaSegnoSegnoAlDoubleCoda', 'DaSegnoSegnoAlFine', 'DaCoda', 'DaDoubleCoda'].forEach((m, k) => { const c = C[dir[k + 5] - 1]; if (c) c.salto.push(m); });
+  const rse = () => { sal(12); if (g51) sal(4); else sal(3); };
+  const P = Array.from({ length:np }, (_, i) => {
+    if (g5 && (!i || !g51)) sal(1); const f = u1(), n = bt(40), k = i4(), A = Array.from({ length:7 }, i4).slice(0, k); i4(); const c = i4() - 1; i4(); i4(); const capo = i4(); sal(4);
+    if (g5) { sal(4 + 1 + 12 + 12); rse(); if (g51) { sal(4); it(); it(); } }
+    return { n, prog:Math.max(0, can[c] || 0), bat:!!(f & 1) || c % 16 === 9, cuerdas:A.slice().reverse(), A, capo, c:[] };
+  }); if (g5) sal(g51 ? 1 : 2);
+  const curva = () => { sal(5); sal(9 * cu(999)); };
+  const acordes = [], acorde = (i, b) => {
+    let n; if (!u1()) { n = it(); if (i4()) sal(24); }
+    else if (v < 400) { sal(25); n = bt(22); sal(76); } // versión 3
+    else { sal(16); n = bt(22); sal(67); }
+    if (n) acordes.push([i, b, n]);
+  };
+  const mezcla = (i, b) => {
+    const x = [i1()]; if (g5) { rse(); if (!g51) sal(1); } for (let k = 0; k < 6; k++) x.push(i1()); if (g5) it(); const te = i4(); for (let k = 1; k < 7; k++) if (x[k] >= 0) sal(1); if (te >= 0) { sal(g51 ? 2 : 1); tempos.push([i, b, te]); } if (v >= 400) sal(1); if (g5) { sal(1); if (g51) { it(); it(); } }
+  };
+  let arm = 0; const efBeat = () => {
+    const a = u1(), b = v >= 400 ? u1() : 0; if (v < 400) { if (a & 32) sal(5); if (a & 64) sal(2); if (a & 4) arm = 1; return; }
+    if (a & 32) sal(1); if (b & 4) curva(); if (a & 64) sal(2); if (b & 2) sal(1);
+  };
+  const efNota = () => { const a = u1(), b = v >= 400 ? u1() : 0; if (a & 1) curva(); if (a & 16) sal(g5 ? 5 : 4); if (b & 4) sal(1); if (b & 8) sal(1); if (b & 16) { const h = arm = i1(); if (g5) sal(h === 2 ? 3 : h === 3 ? 1 : 0); } if (b & 32) sal(2); };
+  for (let i = 0; i < nc; i++) P.forEach(q => {
+    const N = q.c[i] = [];
+    for (let z = 0; z < (g5 ? 2 : 1); z++) { let b = 0; for (let k = cu(999); k--;) {
+      const f = u1(), nada = f & 64 && !(u1() & 2); let d = 2 ** -i1(); arm = 0; if (f & 1) d *= 1.5; if (f & 32) { const x = i4(); d *= ({ 3:2, 5:4, 6:4, 7:4 }[x] || 8) / x; } if (f & 2) acorde(i, b); if (f & 4) it(); if (f & 8) efBeat(); if (f & 16) mezcla(i, b);
+      const cs = u1(), ar0 = arm;
+      for (let s = 1; s < 8; s++) if (cs & 1 << (7 - s)) {
+        const a = u1(); let ti = 1, fr = 0; arm = ar0; if (a & 32) ti = u1(); if (!g5 && a & 1) sal(2); if (a & 16) sal(1); if (a & 32) fr = i1(); if (a & 128) sal(2); if (g5) { if (a & 1) sal(8); sal(1); } if (a & 8) efNota();
+        const ant = q.ult && q.ult[s]; if (ti === 2 && ant != null) fr = ant; (q.ult = q.ult || {})[s] = fr;
+        if (!nada && (ti !== 3 || q.bat)) N.push({ b, d, m:(q.A[s - 1] || 0) + (arm === 1 && !q.bat && pArmo[fr] || fr) + (q.bat ? 0 : q.capo), liga:ti === 2, ...(q.bat ? {} : { s, f:fr }) });
+      }
+      if (g5) { if (i2() & 0x800) sal(1); } b += d;
+    } }
+    if (g5) sal(1);
+  });
+  return pArma({ t, autor, bpm, bemoles:bem < 0, C, tempos, acordes, pistas:P });
+}
+// Guitar Pro 6: un contenedor propio, con su compresión
+function abreGpx(B) {
+  if (B[3] === 90) { // BCFZ
+    const tam = new DataView(B.buffer, B.byteOffset).getInt32(4, true), out = new Uint8Array(Math.max(0, Math.min(tam, 1e8))); let n = 0, p = 64; const N = B.length * 8, bi = () => p < N ? B[p >> 3] >> (7 - (p++ & 7)) & 1 : (p++, 0), alt = k => { let v = 0; while (k--) v = v << 1 | bi(); return v; }, baj = k => { let v = 0; for (let i = 0; i < k; i++) v |= bi() << i; return v; };
+    while (n < out.length && p < N) { if (bi()) { const w = alt(4), o = baj(w), k = baj(w); for (let i = 0, a = n - o, z = Math.min(o, k); i < z && n < out.length; i++) out[n++] = out[a + i]; } else for (let k = baj(2); k-- && n < out.length;) out[n++] = alt(8); }
+    B = out;
+  }
+  const D = B.subarray(4), V = new DataView(D.buffer, D.byteOffset, D.byteLength), F = {}, S = 4096, e4 = q => q + 4 <= D.length ? V.getInt32(q, true) : 0;
+  for (let o = S; o + S <= D.length; o += S) if (e4(o) === 2) { const z = D.subarray(o + 4, o + 131), nom = pNom(z.subarray(0, z.indexOf(0) < 0 ? 127 : z.indexOf(0))), tam = e4(o + 0x8c), L = []; for (let k = 0, x; (x = e4(o + 0x94 + 4 * k)) > 0; k++) L.push(D.subarray(x * S, (x + 1) * S)); F[nom] = () => { const r = new Uint8Array(L.length * S); let n = 0; L.forEach(x => { r.set(x, n); n += x.length; }); return r.subarray(0, Math.min(n, tam)); }; }
+  return F;
+}
+// Guitar Pro 6, 7 y 8: el archivo score.gpif
+const P6BAT = [[35, 35, 35], [38, 91, 37], [99, 100, 99], [56, 100, 56], [102, 103, 102], [43, 43, 43], [45, 45, 45], [47, 47, 47], [48, 48, 48], [50, 50, 50], [42, 92, 46], [44, 44, 44], [57, 98, 57], [49, 97, 49], [55, 95, 55], [51, 93, 127], [52, 96, 52]];
+function leeGpif(r) {
+  const id = (g, e) => { const M = {}; xHH(xH(r, g), e).forEach(x => { M[x.a.id] = x; }); return M; }, L = (e, n) => xT(e, n).split(/\s+/).filter(x => x && x !== '-1'), prop = e => { const M = {}; xHH(xH(e, 'Properties'), 'Property').forEach(x => { M[x.a.name] = x; }); return M; };
+  const bars = id('Bars', 'Bar'), voc = id('Voices', 'Voice'), beats = id('Beats', 'Beat'), notas = id('Notes', 'Note'), rit = id('Rhythms', 'Rhythm'), MB = xHH(xH(r, 'MasterBars'), 'MasterBar'), mt = xH(r, 'MasterTrack'); if (!MB.length) throw pErr('vacia');
+  const FIG = { Long:16, DoubleWhole:8, Whole:4, Half:2, Quarter:1, Eighth:.5, '16th':.25, '32nd':.125, '64th':.0625, '128th':.03125, '256th':.015625 }, D = {}; Object.keys(rit).forEach(k => { const x = rit[k], pu = xH(x, 'AugmentationDot'), tu = xH(x, 'PrimaryTuplet'), t2 = xH(x, 'SecondaryTuplet'); let d = FIG[xT(x, 'NoteValue')] || 1; if (pu) d *= 2 - 2 ** -(+pu.a.count || 1); [tu, t2].forEach(y => { if (y) d *= (+y.a.den || xN(y, 'Den', 1)) / (+y.a.num || xN(y, 'Num', 1)); }); D[k] = d; });
+  const P = []; xHH(xH(r, 'Tracks'), 'Track').forEach(q => {
+    const st = xHH(xH(q, 'Staves'), 'Staff'), gm = xH(q, 'GeneralMidi'), ref = (xH(q, 'Instrument') || { a:{} }).a.ref || '', tipo = xT(q, 'InstrumentSet/Type'), bat = /drum|percussion/i.test(tipo) || !!gm && gm.a.table === 'Percussion' || xN(q, 'MidiConnection/PrimaryChannel', 0) === 9, prog = gm ? xN(gm, 'Program', 0) : xN(q, 'Sounds/Sound/MIDI/Program', 0), sue = []; // sue: qué golpe es cada sonido de la batería
+    xHH(xH(q, 'InstrumentSet/Elements'), 'Element').forEach(x => xHH(xH(x, 'Articulations'), 'Articulation').forEach(y => sue.push(xN(y, 'OutputMidiNumber', 38))));
+    const uno = e => { const pr = e ? prop(e) : {}, A = pr.Tuning ? L(pr.Tuning, 'Pitches').map(Number) : []; return { n:xT(q, 'Name'), prog, bat, sue, cuerdas:!bat && A.length ? A : null, capo:pr.CapoFret ? xN(pr.CapoFret, 'Fret', 0) : 0, c:[], ult:{} }; };
+    const AC = {}; [q, ...st].forEach(e => { const pr = prop(e); ['DiagramCollection', 'DiagramWorkingSet', 'ChordCollection'].forEach(k => xHH(pr[k] && xH(pr[k], 'Items'), 'Item').forEach(x => { AC[x.a.id] = AC[x.a.id] || x.a.name; })); }); const S = st.length ? st.map(uno) : Array.from({ length:/-gs$|grandstaff$/i.test(ref) ? 2 : 1 }, () => uno(q)); S.forEach((s, i) => { s.ac = AC; if (i) s.de = S[0]; }); P.push(...S);
+  });
+  const C = [], tempos = [], acordes = [], anac = mt && xH(mt, 'Anacrusis');
+  MB.forEach((m, i) => {
+    const [a, b] = (xT(m, 'Time') || '4/4').split('/').map(Number), re = xH(m, 'Repeat'), c = C[i] = { len:a * 4 / b || 4, ini:!!re && re.a.start === 'true', fin:re && re.a.end === 'true' ? +re.a.count || 2 : 0, alt:L(m, 'AlternateEndings').reduce((s, x) => s | 1 << (+x - 1), 0), marca:xHH(xH(m, 'Directions'), 'Target').map(x => x.t.trim()), salto:xHH(xH(m, 'Directions'), 'Jump').map(x => x.t.trim()) }; c.firma = c.len; c.pul = pPulso(a, b); let lleno = 0;
+    L(m, 'Bars').forEach((bi, j) => {
+      const q = P[j], N = []; if (!q) return; q.c[i] = N;
+      L(bars[bi], 'Voices').forEach(vi => { let b = 0; L(voc[vi], 'Beats').forEach(ti => {
+        const x = beats[ti]; if (!x || xH(x, 'GraceNotes')) return; const d = D[(xH(x, 'Rhythm') || { a:{} }).a.ref] || 1, ca = xT(x, 'Chord'); if (ca && q.ac[ca]) acordes.push([i, b, q.ac[ca]]);
+        L(x, 'Notes').forEach(ni => {
+          const n = notas[ni]; if (!n) return; const pr = prop(n), liga = (xH(n, 'Tie') || { a:{} }).a.destination === 'true'; let m, s, f;
+          if (q.bat) { const k = xN(n, 'InstrumentArticulation', -1), e = pr.Element ? xN(pr.Element, 'Element', 1) : -1; m = e >= 0 ? (P6BAT[e] || P6BAT[1])[pr.Variation ? xN(pr.Variation, 'Variation', 0) : 0] : q.sue[k] ?? (pr.Midi ? xN(pr.Midi, 'Number', 38) : 38); }
+          else if (pr.String && pr.Fret && q.cuerdas) { const k = xN(pr.String, 'String', 0); f = xN(pr.Fret, 'Fret', 0); s = q.cuerdas.length - k; m = q.cuerdas[k] + (xT(pr.HarmonicType, 'HType') === 'Natural' && pArmo[f] || f) + q.capo; }
+          else if (pr.Midi) m = xN(pr.Midi, 'Number', 60); else if (pr.Tone) m = xN(pr.Tone, 'Step', 0) + 12 * xN(pr.Octave, 'Number', 5); if (!(m >= 0) || pr.Muted && !q.bat) return;
+          N.push({ b, d, m, liga, ...(s ? { s, f } : {}) });
+        }); b += d;
+      }); lleno = Math.max(lleno, b); });
+    });
+    if (!i && anac && lleno && lleno < c.len - .01) c.len = lleno;
+  });
+  xHH(mt && xH(mt, 'Automations'), 'Automation').forEach(x => { if (xT(x, 'Type') !== 'Tempo') return; const [v, u] = xT(x, 'Value').split(/\s+/).map(Number), i = xN(x, 'Bar', 0); if (C[i]) tempos.push([i, xN(x, 'Position', 0) * C[i].len, v * ([0, .5, 1, 1.5, 2, 3][u] || 1)]); });
+  const s = xH(r, 'Score'); return pArma({ t:xT(s, 'Title'), autor:xT(s, 'Artist'), bpm:120, bemoles:xN(MB[0], 'Key/AccidentalCount', 0) < 0, C, tempos, acordes, pistas:P });
+}
+function leePartitura(B) { try { return pLee(B); } catch (e) { throw /^partitura:/.test(e && e.message) ? e : pErr('roto'); } }
+function pLee(B) {
+  const c = String.fromCharCode(...B.subarray(0, 32));
+  if (/^MThd|^RIFF....RMID/s.test(c)) return leeMidi(B);
+  if (/^BCF[ZS]/.test(c)) { const F = abreGpx(B), k = Object.keys(F).find(n => /score\.gpif$/i.test(n)); if (!k) throw pErr('roto'); return leeGpif(xH(leeXML(pTexto(F[k]())), 'GPIF')); }
+  if (c.startsWith('PK')) {
+    const F = abreZip(B), K = Object.keys(F), g = K.find(n => /score\.gpif$/i.test(n)); if (g) return leeGpif(xH(leeXML(pTexto(F[g]())), 'GPIF'));
+    const ct = K.find(n => /container\.xml$/i.test(n)), rf = ct && xH(leeXML(pTexto(F[ct]())), 'container/rootfiles/rootfile'), k = rf && F[rf.a['full-path']] ? rf.a['full-path'] : K.find(n => /\.(musicxml|xml)$/i.test(n) && !/^META-INF/i.test(n)); if (!k) throw pErr('formato'); B = F[k]();
+  } else if (/FICHIER GUITAR PRO/.test(c)) return leeGP(B);
+  else if (/FICHIER GUITARE|CLIPBOARD|^ptab|ENIGMA|^\x03\0{3}/.test(c)) throw pErr('version');
+  const r = leeXML(/^\s*(<|\xff\xfe|\xfe\xff|\xef\xbb\xbf|\0<|<\0)/.test(String.fromCharCode(...B.subarray(0, 8))) ? pTexto(B) : ''), m = xH(r, 'score-partwise') || xH(r, 'score-timewise'); if (m) return leeMusicXML(m);
+  if (xH(r, 'GPIF')) return leeGpif(xH(r, 'GPIF')); throw pErr('formato');
+}
+
+// La pista que toca en cada curso: { k, k2 (la mano izquierda, si va en otra pista), seguro (es de ese instrumento; si no, es la que más se le parece), L: las que se pueden elegir }
+const P_NOM = { bajo:/(^|[^a-z])(e-?)?(bass?|bajo|baix|baixo|basse|basso)([^a-z]|$)|contrab/i, guitarra:/guit|gtr|(^|[^a-z])git([^a-z]|$)|chitar/i, ukelele:/uk[eu]l|(^|[^a-z])uke/i, piano:/piano|tecl|key|klavier|rhodes|clavi/i };
+function pElige(M, inst) {
+  const L = M.pistas.map((p, k) => ({ p, k, med:p.notas.reduce((s, n) => s + n.m, 0) / p.notas.length })).filter(x => !x.p.bat); if (!L.length) throw pErr('vacia');
+  L.forEach(x => {
+    const { n, prog:g, cuerdas:c } = x.p, nom = P_NOM[inst].test(n), otro = !nom && Object.keys(P_NOM).some(i => i !== inst && P_NOM[i].test(n)), lo = c && Math.min(...c);
+    x.v = (nom ? 4 : otro ? -3 : 0) + (inst === 'bajo' ? (g > 31 && g < 40 ? 3 : 0) + (c && lo < 34 && c.length < 7 ? 3 : 0) - (x.med > 57 ? 3 : 0) : inst === 'guitarra' ? (g > 23 && g < 32 ? 3 : 0) + (c && c.length > 5 && lo > 34 ? 2 : 0) : inst === 'ukelele' ? (c && c.length === 4 && lo > 54 ? 3 : 0) : g >= 0 && g < 8 ? 3 : 0);
+  });
+  const S = L.filter(x => x.v > 2), mas = (Q, f) => Q.reduce((a, x) => f(x) > f(a) ? x : a), voz = x => (/voc|voz|voice|veu|melod|lead|canto|cant([^a-z]|$)|sing/i.test(x.p.n) ? 40 : 0) + x.med;
+  const e = S.length ? mas(S, x => x.v * 1e4 + x.p.notas.length) : inst === 'bajo' ? mas(L, x => -x.med) : mas(L, voz), r = { k:e.k, seguro:!!S.length, L:(inst === 'bajo' && S.length ? S : L).map(x => x.k) };
+  // Las dos manos del piano a veces vienen en dos pistas
+  if (inst === 'piano' && S.length === 2 && !e.p.notas.some(n => n.h)) { const [a, b] = S.slice().sort((x, y) => y.med - x.med); if (a.med - b.med > 6) { r.k = a.k; r.k2 = b.k; } }
+  return r;
+}
+// Nombre de una pista: el suyo o, si no lo tiene, el de su instrumento
+const P_FAM = ['Piano', 'Percusión', 'Órgano', 'Guitarra', 'Bajo', 'Cuerdas', 'Conjunto', 'Metal', 'Viento', 'Flauta', 'Sintetizador', 'Sintetizador', 'Sintetizador', 'Cuerdas', 'Percusión', 'Efectos'];
+const pTit = (p, k) => p.n && !/^(track|pista|staff|untitled|midi out|part)\s*\d*$/i.test(p.n) ? p.n.slice(0, 40) : p.bat ? 'Batería' : p.prog > 0 ? P_FAM[p.prog >> 3] || 'Piano' : 'Pista ' + (k + 1);
+// Las notas de la pista elegida, listas para tocarlas en ese instrumento. af: con la afinación del archivo, y no con la normal.
+// Devuelve { notas, tra: semitonos que se mueve toda la canción, af: las cuerdas del archivo si se usan, rara: las cuerdas del archivo si no son las normales, movidas: notas que han cambiado de octava }
+function pListo(M, el, inst, af) {
+  const p = M.pistas[el.k], N = p.notas.map(n => ({ ...n }));
+  if (inst === 'piano') {
+    N.forEach(n => { delete n.s; delete n.f; }); if (el.k2 != null) M.pistas[el.k2].notas.forEach(n => N.push({ b:n.b, d:n.d, m:n.m, h:2 }));
+    // Una sola pista con las dos manos juntas: se parten por el Do central
+    else if (!N.some(n => n.h) && N.filter(n => n.m < 55).length > N.length * .15 && N.filter(n => n.m > 64).length > N.length * .15) N.forEach(n => { if (n.m < 60) n.h = 2; });
+    return { notas:N.sort((a, b) => a.b - b.b || a.m - b.m), tra:0, movidas:0 };
+  }
+  N.forEach(n => { delete n.h; }); const S0 = INSTS[inst].str.map(s => s.m), lo = Math.min(...S0), hi = Math.max(...S0) + trastes(inst), C = p.cuerdas && p.cuerdas.map(m => m + p.capo);
+  // dif[s]: cuánto se aparta la cuerda s de la normal, contando desde la más aguda; D, lo que se apartan casi todas: eso se mueve la canción, y los trastes se quedan como están
+  const dif = [], cu = {}; if (C && Math.abs(C.length - S0.length) < (inst === 'bajo' ? 3 : 2)) for (let s = 1; s <= Math.min(C.length, S0.length); s++) { dif[s] = C[C.length - s] - S0[S0.length - s]; cu[dif[s]] = (cu[dif[s]] || 0) + 1; }
+  const D = +(Object.keys(cu).sort((a, b) => cu[b] - cu[a] || Math.abs(a) - Math.abs(b))[0] || 0), del = dif.length > 0 && Math.abs(D) < 12 && cu[D] > 1, rara = del && (C.length !== S0.length || dif.some(d => d)) ? C : null; let o = 0, mov = 0;
+  if (af && rara) return { notas:N, tra:0, movidas:0, af:C, rara };
+  if (del) o = -D || 0;
+  else {
+    // De otro instrumento, o sin decir las cuerdas: la pista entera, de octava en octava, hasta que quepa
+    const com = el.seguro ? hi - 2 : Math.max(...S0) + 12, ms = N.map(n => n.m), mn = Math.min(...ms); let mej = 1e9;
+    for (let k = -48; k <= 48; k += 12) { const e = ms.filter(m => m + k < lo || m + k > com).length * 100 + Math.abs(k) / 12; if (e < mej) { mej = e; o = k; } }
+    if (inst === 'bajo') while (mn + o - 12 >= lo) o -= 12;
+  }
+  // Lo que aún se salga, nota a nota
+  N.forEach(n => { const sigue = del && n.s && dif[n.s] === D; n.m += o; let x = 0; while (n.m < lo) { n.m += 12; x = 1; } while (n.m > hi) { n.m -= 12; x = 1; } mov += x; if (x || !sigue) delete n.s; delete n.f; });
+  // Acordes: cada nota en una cuerda. En un bajo, de una pista que no es suya, solo la nota más grave
+  const out = []; for (let i = 0; i < N.length;) { let j = i; while (j < N.length && N[j].b - N[i].b < .01) j++; const G = N.slice(i, j).sort((a, b) => a.m - b.m); i = j; if (G.length > 1 && inst === 'bajo' && !del) { out.push(G[0]); continue; } if (G.length < 2 || (G.every(n => n.s) && new Set(G.map(n => n.s)).size === G.length)) { out.push(...G); continue; } digita(G.map(n => n.m), inst).forEach(x => out.push({ ...G.find(n => n.m === x.m), s:x.s })); }
+  return { notas:out, tra:o, movidas:mov, rara };
+}
+// Los demás instrumentos, para que acompañen: [{ b, d, m, v, k }] por orden, sin las pistas que se tocan. v: la voz (ver VOCES), o -1 en la batería; k: el volumen
+function pBanda(M, el, tra) {
+  const S = new Set(), N = []; M.pistas.forEach((p, k) => {
+    if (k === el.k || k === el.k2) return; const v = p.bat ? -1 : p.prog === 29 || p.prog === 30 ? 16 : Math.max(0, p.prog) >> 3, L = p.notas; // 29 y 30: guitarras con distorsión
+    for (let i = 0; i < L.length;) {
+      let j = i; while (j < L.length && L[j].b - L[i].b < .01) j++; let G = L.slice(i, j); i = j;
+      if (!p.bat && G.length > 4) { G.sort((x, y) => x.m - y.m); G = [G[0], ...G.slice(-3)]; } // de los acordes grandes, el bajo y las tres de arriba
+      G.forEach(n => { const q = v + ':' + Math.round(n.b * 48) + ':' + n.m; if (S.has(q)) return; S.add(q); N.push({ b:n.b, d:n.d, m:n.m + (p.bat ? 0 : tra), v, k:.15 / Math.sqrt(G.length) }); });
+    }
+  });
+  // Con pocos o con muchos instrumentos, el conjunto queda igual de fuerte y por debajo de lo que toca cada uno
+  const q = Math.min(1.3, Math.sqrt(.022 / (N.reduce((s, n) => s + (n.v < 0 ? 0 : n.k * n.k * Math.min(n.d, 2)), 0) / M.total || 1))); N.forEach(n => { n.k *= q; });
+  return N.sort((x, y) => x.b - y.b);
+}
+// La última partitura leída, para no volver a leerla cada vez que se practica: { id, M }
+let PARTE = null;
+// ¿Qué es un archivo, por cómo empieza? 'part', 'audio', 'foto' (o PDF) o '' si no se sabe
+function queEs(b) {
+  const s = String.fromCharCode(...b), x = s.replace(/^\xef\xbb\xbf|^\xff\xfe|^\xfe\xff/, '').replace(/\0/g, '').trimStart();
+  return /^(MThd|PK\x03\x04|BCF[ZS])/.test(s) || /^RIFF[^]{4}RMID/.test(s) || /^.?(FICHIER|CLIPBOARD) GUITAR/.test(s) || x[0] === '<' ? 'part' : /^%PDF|^\x89PNG|^\xff\xd8\xff|^GIF8|^RIFF[^]{4}WEBP|^[^]{4}ftyp(heic|heix|mif1|avif)/.test(s) ? 'foto' : /^(ID3|OggS|fLaC|RIFF|FORM)/.test(s) || /^[^]{4}ftyp/.test(s) || (b[0] === 255 && b[1] >= 224) ? 'audio' : '';
+}
+// Un acorde, tantos semitonos más arriba o más abajo
+const acMueve = (n, k) => n.replace(/([A-G])(#|b)?/g, (x, l, s) => ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][(((CH_PC[l] + (s === '#' ? 1 : s ? -1 : 0) + k) % 12) + 12) % 12]);
+// ===== Fin de partituras =====
+
 // ===== Micrófono =====
 // Transformada rápida de Fourier (longitud potencia de 2), para la escucha por micrófono
 function fft(re, im) {
@@ -2860,11 +3314,13 @@ function clef(g, inst) {
 }
 // Figuras con las que se escribe algo que empieza en b y dura d: [desde b, duración]. Se parte en la barra del compás y en valores
 // que existen. Los silencios (sil) van además ajustados al pulso, para que se cuenten bien
+// bb: los tiempos del compás, o { co, off } si cambian. Lo que dura un tercio de otra figura es de tresillo: [desde, figura, , 3]
 function figuras(b, d, bb, sil) {
-  const out = []; let p = ((b % bb) + bb) % bb, x = 0;
-  if (sil && !p && d >= bb - .01) { out.push([0, 4, bb]); x = bb; } // un compás entero en silencio lleva siempre el de redonda
+  if (!sil && Math.abs(d * 6 - Math.round(d * 6)) < .03 && Math.round(d * 6) % 3) return [[0, Math.min(4, Math.round(d * 6) / 4), 0, 3]];
+  const out = []; let x = 0, bar = bb, p = 0; const en = y => { if (bb.co) { const i = bb.co.de(y + bb.off); bar = bb.co.lar(i); p = Math.max(0, y + bb.off - bb.co.ini(i)); } else p = ((y % bb) + bb) % bb; }; en(b);
+  if (sil && p < .01 && d >= bar - .01) { out.push([0, 4, bar]); x = bar; } // un compás entero en silencio lleva siempre el de redonda
   while (d - x > .12) {
-    const q = (p + x) % bb, hay = Math.min(d - x, bb - q) + .01, v = (sil ? [2, 1, .5, .25].filter(f => Math.abs(q / f - Math.round(q / f)) < .02) : [4, 3, 2, 1.5, 1, .75, .5, .25]).find(f => f <= hay) || .25;
+    en(b + x); const q = p, bb = bar, hay = Math.min(d - x, bb - q) + .01, v = (sil ? [2, 1, .5, .25].filter(f => Math.abs(q / f - Math.round(q / f)) < .02) : [4, 3, 2, 1.5, 1, .75, .5, .25]).find(f => f <= hay) || .25;
     if (sil && !q && x && d - x >= bb - .01) { out.push([x, 4, bb]); x += bb; } else { out.push([x, v]); x += v; }
   }
   return out;
@@ -2909,26 +3365,26 @@ function drawStatic(cv, inst, ms, durs, z) {
   const { g, w } = fitCanvas(cv, 150, z);
   staffBase(g, w, inst); clef(g, inst);
   const step = Math.min(90, (w - 80) / ms.length);
-  ms.forEach((m, i) => m == null ? silencio(g, 80 + step * (i + .5), durs[i]) : noteGlyph(g, 80 + step * (i + .5), m, durs ? durs[i] : 1, '#1b1024', inst, nm(m)));
+  ms.forEach((m, i) => m == null ? silencio(g, 80 + step * (i + .5), durs[i]) : [].concat(m).forEach((q, j, L) => noteGlyph(g, 80 + step * (i + .5), q, durs ? durs[i] : 1, '#1b1024', inst, j ? null : L.length > 1 ? acNom(L) : nm(q))));
 }
 
 // ===== Tablatura: solo cuerdas, compases y trastes. Es lo que se ve en las canciones que añade cada uno =====
-// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, bb, bar0, line, chords, sel, col(n), ini y fin (en bucle, de dónde a dónde se dibuja), hecho(n) (de qué tiempo a qué tiempo de la nota se ha mantenido) }
+// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, co (compases), off (dónde empieza el tramo), line, chords, sel, col(n), ini y fin (en bucle, de dónde a dónde se dibuja), hecho(n) (de qué tiempo a qué tiempo de la nota se ha mantenido) }
 function tabDraw(g, w, o) {
   const S = strsOf(o.inst), NS = S.length, r = o.r || 11, yS = n => o.top + (n - 1) * o.sp, X = b => o.x0 + b * o.ppb, y1 = yS(1), y2 = yS(NS), T0 = o.ini || 0, T1 = o.fin || o.total;
   g.fillStyle = '#2b1b3a'; g.fillRect(0, 0, w, o.h); g.textAlign = 'left';
-  for (let b = Math.max(T0, Math.floor(-o.x0 / o.ppb)); b <= T1 && X(b) < w + r + 6; b++) {
-    if (b % o.bb) { g.fillStyle = '#ffffff14'; g.fillRect(X(b) - .5, y1, 1, y2 - y1); continue; }
+  rayas({ co:o.co, off:o.off || 0, total:o.total, ini:T0, fin:T1 }, -o.x0 / o.ppb - .5, (w - o.x0 + r + 6) / o.ppb, (b, c) => {
+    if (!c) { g.fillStyle = '#ffffff14'; g.fillRect(X(b) - .5, y1, 1, y2 - y1); return; }
     // La barra va un poco antes de la primera nota del compás, como en una partitura
-    const x = X(b) - r - 5; g.fillStyle = b === T1 ? '#cbb9d9' : '#8f7ca0'; g.fillRect(x - 1, y1, b === T1 ? 4 : 2, y2 - y1);
-    if (b < T1) { g.fillStyle = '#cbb9d9'; g.font = '700 13px Outfit, sans-serif'; g.fillText(String((b + o.total) % o.total / o.bb + (o.bar0 || 1)), x, y2 + r + 15); }
-  }
+    const x = X(b) - r - 5; g.fillStyle = '#8f7ca0'; g.fillRect(x - 1, y1, 2, y2 - y1); g.fillStyle = '#cbb9d9'; g.font = '700 13px Outfit, sans-serif'; g.fillText(String(c), x, y2 + r + 15);
+  });
+  if (X(T1) < w + r + 6) { g.fillStyle = '#cbb9d9'; g.fillRect(X(T1) - r - 6, y1, 4, y2 - y1); }
   S.forEach(s => { const th = 1.5 + (s.num - 1) * (NS > 4 ? .35 : .6); g.globalAlpha = .6; g.fillStyle = BCOL[s.num]; g.fillRect(0, yS(s.num) - th / 2, w, th); }); g.globalAlpha = 1;
-  if (o.chords) for (let v = T0; v < T1; v += o.total) { let b = -(o.off || 0); o.chords.forEach(([n, len]) => { const x = X(b + v) - r; if (b >= 0 && b < o.total && x > 30 && x < w) { g.fillStyle = '#ffd23a'; g.font = '700 15px Outfit, sans-serif'; g.fillText(chordLabel(n), x, Math.max(16, y1 - r - 14)); } b += len; }); }
+  if (o.chords) for (let v = T0; v < T1; v += o.total) { let b = -(o.off || 0); o.chords.forEach(([n, len]) => { const x = X(b + v) - r; if (n && b >= 0 && b < o.total && x > 30 && x < w) { g.fillStyle = '#ffd23a'; g.font = '700 15px Outfit, sans-serif'; g.fillText(chordLabel(n), x, Math.max(16, y1 - r - 14)); } b += len; }); }
   if (o.line != null) { g.fillStyle = '#ff6a3d'; g.fillRect(o.line - 2, 0, 4, o.h); }
-  const V = o.notes.filter(n => X(n.b + n.d) > -r && X(n.b) < w + r).map(n => ({ n, p:fretPos(n.m, o.inst) })).filter(v => v.p);
-  V.forEach(({ n, p }) => {
-    const c = o.col && o.col(n), v = o.hecho && o.hecho(n), l = n.d * o.ppb - r * .7, x = X(n.b) - r * .8, y = yS(p.s.num) - r * .62; if (l < r + 4) return;
+  const V = o.notes.filter(n => X(n.b + n.d) > -r && X(n.b) < w + r).flatMap(n => (n.ac || [n]).map(q => ({ n, d:q.d, p:sitioDe(q, o.inst) }))).filter(v => v.p);
+  V.forEach(({ n, d, p }) => {
+    const c = o.col && o.col(n), v = o.hecho && o.hecho(n), l = d * o.ppb - r * .7, x = X(n.b) - r * .8, y = yS(p.s.num) - r * .62; if (l < r + 4) return;
     g.globalAlpha = v ? .4 : c ? .5 : .75; g.fillStyle = v && n.res !== 'miss' ? BCOL[p.s.num] : c || BCOL[p.s.num]; rrect(g, x, y, l, r * 1.24, r * .62); g.fill();
     if (v && v[1] > 0) { const a = v[0] > .06 ? X(n.b + v[0]) : x, z = Math.min(x + l, X(n.b + v[1])); if (z > a + 3) { g.globalAlpha = 1; rrect(g, a, y, z - a, r * 1.24, r * .62); g.fill(); } }
   }); g.globalAlpha = 1;
@@ -2937,7 +3393,7 @@ function tabDraw(g, w, o) {
     if (on) { g.fillStyle = '#ffb020'; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fill(); }
     if (o.hecho && n.res) { g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); }
     g.fillStyle = o.col && o.col(n) || '#fbf5ee'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    g.fillStyle = '#1b1024'; g.font = `800 ${Math.round(r * 1.28)}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + r * .45);
+    g.fillStyle = '#1b1024'; g.font = `800 ${Math.round(r * (p.f > 9 ? 1.08 : 1.28))}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + r * (p.f > 9 ? .38 : .45));
   });
   g.fillStyle = '#2b1b3af2'; g.fillRect(0, 0, 26, o.h); g.textAlign = 'left'; g.font = '700 14px Outfit, sans-serif';
   S.forEach(s => { g.fillStyle = BCOL[s.num]; g.fillText(o.inst === 'guitarra' && s.num === 1 ? 'e' : s.en, 8, yS(s.num) + 5); });
@@ -2975,38 +3431,49 @@ Object.assign(I18N.ca, { 'Un MP3 o M4A de tu móvil: sonará mientras tocas. Se 
   'La nota {} no se puede tocar en el bajo.':'La nota {} no es pot tocar al baix.', 'La nota {} no se puede tocar en la guitarra.':'La nota {} no es pot tocar a la guitarra.', 'La nota {} no se puede tocar en el ukelele.':"La nota {} no es pot tocar a l'ukulele.",
   'Si sales ahora, pierdes los cambios de esta canción. Toca otra vez para salir.':'Si surts ara, perds els canvis d\'aquesta cançó. Toca un altre cop per sortir.', 'Ponte auriculares: si no, el micrófono oye la canción y la da por tocada.':'Posa\'t auriculars: si no, el micròfon sent la cançó i la dona per tocada.',
   'No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo con el lápiz.':"No trobo l'àudio d'aquesta cançó en aquest mòbil. Torna'l a triar amb el llapis.", 'Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.':"Amb el teu àudio i el micròfon, fes servir auriculars: si la cançó sona per l'altaveu, el micròfon també la sent. Amb − i + l'alenteixes.", 'Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.':"Tecles de l'ordinador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. També serveix un teclat MIDI.", 'Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye.':"Amb el teu àudio i el micròfon, fes servir auriculars: si la cançó sona per l'altaveu, el micròfon també la sent.", 'Con − y + la ralentizas.':"Amb − i + l'alenteixes.", 'Tablatura que avanza hacia la línea de tocar':'Tabulatura que avança cap a la línia de tocar', 'Partitura que avanza hacia la línea de tocar':'Partitura que avança cap a la línia de tocar' });
-// De notas { m, b, d } al texto que se guarda: "La1*.5 - | Mi1". Los huecos son silencios y la barra va cada cuatro tiempos
-function escribeES(N, flats) {
-  const NM = flats ? ['Do','Reb','Re','Mib','Mi','Fa','Solb','Sol','Lab','La','Sib','Si'] : ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'], E = 1e-3, out = []; let b = 0;
-  const du = d => { d = Math.round(d * 1000) / 1000; return d === 1 ? '' : '*' + String(d).replace(/^0\./, '.'); };
-  const put = (t, d) => { out.push(t + du(d)); const k = Math.floor(b / 4 + E); b += d; if (Math.floor(b / 4 + E) > k) out.push('|'); };
-  N.forEach(n => { while (n.b - b > E) put('-', Math.min(n.b - b, (Math.floor(b / 4 + E) + 1) * 4 - b)); put(NM[pcOf(n.m)] + (Math.floor(n.m / 12) - 1), n.d); });
-  if (out[out.length - 1] === '|') out.pop();
+// De notas { m, b, d, s, h } al texto que se guarda: "La1*.5 - | Mi1". Los huecos son silencios y hay una barra al acabar cada compás.
+// La cuerda (@) solo se escribe si no es la de siempre
+function escribeES(N, flats, inst, co) {
+  const NM = flats ? ['Do','Reb','Re','Mib','Mi','Fa','Solb','Sol','Lab','La','Sib','Si'] : ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'], E = 2e-3, out = []; co = co || compases(null, 4, 4);
+  const nota = n => { const p = n.s && isFret(inst) && fretPos(n.m, inst); return NM[pcOf(n.m)] + (Math.floor(n.m / 12) - 1) + (p && p.s.num !== n.s ? '@' + n.s : ''); };
+  const mano = L => {
+    let b = 0; const du = d => Math.abs(d - 1) < 1e-4 ? '' : '*' + duTxt(d), put = (t, d) => { out.push(t); const k = co.de(b + E); b += d; if (co.de(b + E) > k) out.push('|'); };
+    for (let i = 0; i < L.length;) {
+      let j = i; while (j < L.length && L[j].b - L[i].b < E) j++;
+      const at = L[i].b, G = [], hay = j < L.length ? L[j].b - at : null; L.slice(i, j).forEach(n => { const g = G.find(x => Math.abs(x.d - n.d) < E); if (g) g.L.push(n); else G.push({ d:n.d, L:[n] }); });
+      while (at - b > E) { const r = Math.min(at - b, co.ini(co.de(b + E) + 1) - b); put('-' + du(r), r); }
+      // Las que duran distinto se escriben seguidas, sin avanzar (~0); la última marca cuánto falta para lo siguiente
+      const err = g => hay == null ? 0 : Math.abs(g.d - hay), u = G.reduce((a, g) => err(g) < err(a) - E || (Math.abs(err(g) - err(a)) < E && g.d < a.d) ? g : a);
+      G.forEach(g => { if (g !== u) out.push(g.L.map(nota).join('+') + du(g.d) + '~0'); }); const pa = hay != null && u.d > hay + E ? hay : u.d; put(u.L.map(nota).join('+') + du(u.d) + (pa === u.d ? '' : '~' + duTxt(pa)), pa); i = j;
+    }
+    if (out[out.length - 1] === '|') out.pop();
+  };
+  mano(N.filter(n => !(n.h > 1))); const iz = N.filter(n => n.h > 1); if (iz.length) { out.push('/'); mano(iz); }
   return out.join(' ');
 }
 const TDUR = [.25, .5, .75, 1, 1.5, 2, 3, 4, 6, 8], tdTxt = d => { const e = Math.floor(d + 1e-6), f = { 25:'¼', 5:'½', 75:'¾' }[String(Math.round((d - e) * 100) / 100).slice(2)]; return f ? (e || '') + f : Math.abs(d - e) < .01 ? String(e) : d.toFixed(2); };
-// Tablatura que se desliza con el dedo. Tocar una nota la elige; tocar un hueco pone una nota ahí. o: { onSel(), onEdit() }
+// Tablatura que se desliza con el dedo. Tocar una nota la elige; tocar un hueco pone una nota ahí. o: { onSel(), onEdit(), co() (compases) }
 function tabEditor(box, inst, o) {
-  const S = strsOf(inst), NS = S.length, sp = NS > 4 ? 23 : 28, top = 24, H = top + (NS - 1) * sp + 36, X0 = 46, end = () => N.length ? N[N.length - 1].b + N[N.length - 1].d : 0;
+  const S = strsOf(inst), NS = S.length, sp = NS > 4 ? 22 : 28, top = 22, H = top + (NS - 1) * sp + 34, X0 = 46, end = () => N.reduce((a, n) => Math.max(a, n.b + n.d), 0), mx = trastes(inst);
   box.innerHTML = `<div class="tabsc" tabindex="0" role="group" aria-label="Tablatura de la canción"><div class="tabin"><canvas></canvas></div></div>`;
   const sc = box.firstElementChild, inn = sc.firstElementChild, cv = inn.firstElementChild; let N = [], sel = null, cur = null, lastD = 1, G = null, hist = [];
   // Más ancha si hay notas muy seguidas; siempre queda un compás vacío al final para seguir
-  const gap = () => { let m = 1; N.forEach((n, i) => { if (i) m = Math.min(m, Math.max(.2, n.b - N[i - 1].b)); }); return m; };
-  let ppb = 56; const total = () => Math.max(8, (Math.ceil(end() / 4 - 1e-6) + 1) * 4);
-  const maxF = s => { let f = 0; while (f < 12) { const p = fretPos(s.m + f + 1, inst); if (!p || p.s !== s) break; f++; } return f; };
-  const draw = () => { if (!G) return; const T = total(); tabDraw(G.g, G.w, { inst, notes:N, h:H, top, sp, r:11, ppb, x0:X0 - sc.scrollLeft, total:T, bb:4, sel, line:cur == null ? null : X0 - sc.scrollLeft + cur * ppb }); };
-  const size = () => { ppb = Math.max(56, Math.min(120, 27 / gap())); cv.style.width = sc.clientWidth + 'px'; inn.style.width = X0 + total() * ppb + 12 + 'px'; G = fitCanvas(cv, H); draw(); };
-  const edit = f => { hist.push(JSON.stringify(N)); if (hist.length > 60) hist.shift(); f(); N.sort((a, b) => a.b - b.b); size(); o.onEdit(); o.onSel(); };
-  const oye = n => tone(n.m, null, .5, inst, .3);
+  const gap = () => { let m = 1; N.forEach((n, i) => { if (i && n.b - N[i - 1].b > .01) m = Math.min(m, Math.max(.2, n.b - N[i - 1].b)); }); return m; };
+  let ppb = 56, CO = null, T9 = 8; const mide = () => { CO = o.co(end()); T9 = CO.ini(Math.max(1, CO.de(end() - 1e-3)) + 1); }, total = () => T9;
+  const draw = () => { if (!G) return; tabDraw(G.g, G.w, { inst, notes:N, h:H, top, sp, r:11, ppb, x0:X0 - sc.scrollLeft, total:T9, co:CO, sel, line:cur == null ? null : X0 - sc.scrollLeft + cur * ppb }); };
+  const size = () => { mide(); ppb = Math.max(56, Math.min(120, 27 / gap())); cv.style.width = sc.clientWidth + 'px'; inn.style.width = X0 + total() * ppb + 12 + 'px'; G = fitCanvas(cv, H); draw(); };
+  const edit = f => { hist.push(JSON.stringify(N)); if (hist.length > 60) hist.shift(); f(); N.sort((a, b) => a.b - b.b || a.m - b.m); size(); o.onEdit(); o.onSel(); };
+  const oye = n => tone(n.m, null, .5, inst, .3), junto = (a, b) => Math.abs(a.b - b.b) < .01, libre = (n, s) => !N.some(q => q !== n && junto(q, n) && T.pos(q).s === s); // libre: a la vez que n no suena otra en esa cuerda
   const T = {
     get notes() { return N; }, get sel() { return sel; }, get canUndo() { return hist.length > 0; },
-    set(ns, keep) { if (!keep && N.length) hist.push(JSON.stringify(N)); N = ns.map(n => ({ m:n.m, b:n.b, d:n.d })); sel = null; size(); o.onSel(); },
+    set(ns, keep) { if (!keep && N.length) hist.push(JSON.stringify(N)); N = ns.map(n => ({ m:n.m, b:n.b, d:n.d, s:n.s || (sitioDe(n, inst) || { s:{ num:1 } }).s.num })); sel = null; size(); o.onSel(); },
+    ve() { sc.scrollLeft = N.length && N[0].b > 3 ? (CO.ini(CO.de(N[0].b + .01)) - .3) * ppb : 0; }, // que se vea la primera nota
     pick(n) { sel = n; draw(); o.onSel(); },
     undo() { if (!hist.length) return; N = JSON.parse(hist.pop()); sel = null; size(); o.onEdit(); o.onSel(); },
-    pos: () => sel && fretPos(sel.m, inst),
-    room: () => { const x = N[N.indexOf(sel) + 1]; return x ? x.b - sel.b : 8; },
-    fret(k) { const m = sel.m + k; if (!fretPos(m, inst)) return; edit(() => { sel.m = m; }); oye(sel); },
-    string(s) { const p = T.pos(); edit(() => { sel.m = s.m + Math.min(p ? p.f : 0, maxF(s)); }); oye(sel); },
+    pos: n => (n = n || sel) && sitioDe(n, inst),
+    room: () => { const x = N.find(n => n.b > sel.b + .01); return x ? x.b - sel.b : 8; },
+    fret(k) { const p = T.pos(), f = p.f + k; if (f < 0 || f > mx) return; edit(() => { sel.m = p.s.m + f; sel.s = p.s.num; }); oye(sel); },
+    string(s) { const p = T.pos(); if (!libre(sel, s)) return; edit(() => { sel.m = s.m + p.f; sel.s = s.num; }); oye(sel); },
     len(k) { const L = TDUR.filter(d => k > 0 ? d > sel.d + 1e-6 && d <= T.room() + 1e-6 : d < sel.d - 1e-6), d = k > 0 ? L[0] : L[L.length - 1]; if (d) edit(() => { sel.d = lastD = d; }); },
     del() { const x = sel; sel = null; edit(() => { N = N.filter(n => n !== x); }); },
     // Desde dónde se escucha: la nota elegida o lo primero que se ve
@@ -3016,13 +3483,15 @@ function tabEditor(box, inst, o) {
   };
   cv.addEventListener('click', e => {
     const b = (e.offsetX + sc.scrollLeft - X0) / ppb, s = S.reduce((a, q) => Math.abs(top + (q.num - 1) * sp - e.offsetY) < Math.abs(top + (a.num - 1) * sp - e.offsetY) ? q : a); let n = null;
-    N.forEach(q => { if (Math.abs(q.b - b) * ppb < 19 && (!n || Math.abs(q.b - b) < Math.abs(n.b - b))) n = q; });
-    if (!n) n = N.find(q => { const p = fretPos(q.m, inst); return p && p.s === s && q.b <= b && b < q.b + q.d; });
-    if (n) { T.pick(n); oye(n); return; }
-    const at = Math.max(0, Math.floor(b * 2 + .3) / 2); if (at >= total()) return;
-    const nx = N.find(q => q.b > at + 1e-6), pv = N.filter(q => q.b < at + 1e-6).pop(), d = Math.min(lastD, nx ? nx.b - at : 8); if (d < .2) return;
-    // La nota nueva corta a la anterior si aún sonaba: el bajo suena de nota en nota
-    edit(() => { if (pv && pv.b + pv.d > at + 1e-6) pv.d = at - pv.b; sel = { m:s.m, b:at, d }; N = N.filter(q => q.d > .01).concat(sel); }); oye(sel);
+    const lejos = q => Math.abs(q.b - b) * ppb + (T.pos(q).s === s ? 0 : 6); // de las que van a la vez, la de la cuerda que se toca
+    N.forEach(q => { if (Math.abs(q.b - b) * ppb < 19 && (!n || lejos(q) < lejos(n))) n = q; });
+    const suma = n && inst !== 'bajo' && T.pos(n).s !== s; // en un hueco encima o debajo de una nota: se añade al acorde
+    if (!n) n = N.find(q => T.pos(q).s === s && q.b <= b && b < q.b + q.d);
+    if (n && !suma) { T.pick(n); oye(n); return; }
+    const at = suma ? n.b : Math.max(0, Math.floor(b * 2 + .3) / 2); if (at >= total()) return;
+    const nx = N.find(q => q.b > at + .01), pv = N.filter(q => q.b < at - .01 && (inst === 'bajo' || T.pos(q).s === s) && q.b + q.d > at + 1e-6), d = suma ? n.d : Math.min(lastD, nx ? nx.b - at : 8); if (d < .2) return;
+    // La nota nueva corta a la anterior si aún sonaba en esa cuerda; el bajo suena de nota en nota
+    edit(() => { pv.forEach(q => { q.d = at - q.b; }); sel = { m:s.m, b:at, d, s:s.num }; N = N.filter(q => q.d > .01).concat(sel); }); oye(sel);
   });
   sc.addEventListener('scroll', () => { if (cur == null) draw(); }, { passive:true });
   const ro = new ResizeObserver(size); ro.observe(sc); cleanup.push(() => ro.disconnect()); size();
@@ -3152,7 +3621,7 @@ function go(view, arg) {
   nuevoDia(); view = lGo(tGo(view), arg);
   if (view === 'tuner' && !(arg && arg.cal) && calibNeed()) view = 'calib';
   cleanup.forEach(f => f()); cleanup = []; onHide = []; hush(); audioCut(true); VIEW = view; LEAVE = null;
-  FLAT = false;
+  AFIN = null; FLAT = false;
   window.scrollTo(0, 0);
   backBtn.hidden = view === 'home' || TLOCK;
   const from = arg && arg.from;
@@ -3409,7 +3878,7 @@ const VIEWS = {
       const k = norm(q.value.trim());
       P.lastQ = q.value; save();
       const rows = [
-        ...(P.mine || []).filter(s => s.inst === P.inst).reverse().map(s => ({ id:'m_' + s.id, s:{ ...s, info: s.audio ? 'Mi canción · con audio' : 'Mi canción', lvl:'' }, mine:true })),
+        ...(P.mine || []).filter(s => s.inst === P.inst).reverse().map(s => ({ id:'m_' + s.id, s:{ ...s, info: s.audio ? 'Mi canción · con audio' : s.part ? 'Mi canción · con partitura' : 'Mi canción', lvl:'' }, mine:true })),
         ...Object.entries(SONGS).filter(([, s]) => s.inst === P.inst).map(([id, s]) => ({ id, s, mine:false }))
       ].filter(r => !k || (STY.includes(k) ? norm(r.s.style || '') === k || (' ' + norm(r.s.tags || '') + ' ').includes(' ' + k + ' ') : norm(r.s.t + ' ' + r.s.info + ' ' + (r.s.tags || '')).includes(k)));
       const L = $('#sList'); L.textContent = '';
@@ -3448,20 +3917,23 @@ const VIEWS = {
     const ayuda = { bajo:'En el bajo, la cuerda Mi al aire es <b>Mi1</b>.', guitarra:'En la guitarra, la 6ª cuerda es <b>Mi2</b> y la 1ª, <b>Mi4</b>.', ukelele:'En el ukelele, la cuerda Do es <b>Do4</b>.', piano:'En el piano, el Do central es <b>Do4</b>.' }[inst];
     const escritas = `<label class="stack" style="gap:6px"><span>${fr ? 'Notas escritas con letras' : 'Notas'}</span><textarea class="ein" id="eSrc" rows="${fr ? 3 : 2}" spellcheck="false" placeholder="${{ bajo:'Mi1 Mi1 La1*2 | Re2 Re2 La1*2', guitarra:'Mi2 La2 Re3*2 | Sol3 Si3 Mi4*2', ukelele:'Do4 Mi4 Sol4*2 | La4 Sol4 Do4*2', piano:'Do4 Re4 Mi4*2 | Sol4 Mi4 Do4*2' }[inst]}"></textarea></label>
       <div id="eErrT" aria-live="polite"></div>`;
-    const comoEs = `<p class="small mut" style="margin:0">Cada nota lleva su nombre y su octava: <b>Do Re Mi Fa Sol La Si</b>, con <b>#</b> o <b>b</b> para sostenido o bemol. La duración va detrás de un asterisco: <b>*2</b> blanca, <b>*.5</b> corchea; sin asterisco, negra. Un guion <b>-</b> es un silencio y la barra <b>|</b> separa compases. ${ayuda}</p>`;
+    const comoEs = `<p class="small mut" style="margin:0">Cada nota lleva su nombre y su octava: <b>Do Re Mi Fa Sol La Si</b>, con <b>#</b> o <b>b</b> para sostenido o bemol. La duración va detrás de un asterisco: <b>*2</b> blanca, <b>*.5</b> corchea; sin asterisco, negra. Un guion <b>-</b> es un silencio y la barra <b>|</b> separa compases.${bajo ? '' : ' Las que van a la vez se unen con <b>+</b>.'}${fr ? ' Detrás de <b>@</b> puedes decir la cuerda.' : ' Detrás de <b>/</b> va la mano izquierda.'} ${ayuda}</p>`;
     app.innerHTML = `<div class="stack ied">
       <h1 tabindex="-1">${cur ? 'Editar mi canción' : 'Añadir mi canción'}</h1>
       <input class="ein" id="eT" maxlength="80" autocomplete="off" aria-label="Título" placeholder="Título de la canción">
       <div class="card stack">
-        <div class="row eaud"><button class="sec" id="ePick">Elegir audio</button><span class="small" id="eAudName" translate="no"></span><button id="eAudDel" aria-label="Quitar el audio" hidden>✕</button></div>
+        <div class="efil"><div class="etil"><button class="sec" id="ePick"><span></span></button><button id="eAudDel" aria-label="Quitar el audio" hidden>✕</button></div>
+          <div class="etil"><button class="sec" id="ePart"><span></span></button><button id="ePartDel" aria-label="Quitar la partitura" hidden>✕</button></div></div>
         <input type="file" id="eFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav" hidden>
-        <p class="small mut" id="eAudP" style="margin:0">${bajo ? 'Elige un MP3 o M4A de tu móvil: separo el bajo de los demás instrumentos y escribo solo su tablatura. Se guarda solo en este dispositivo.' : 'Un MP3 o M4A de tu móvil: sonará mientras tocas. Se guarda solo aquí.'}</p>
+        <input type="file" id="ePFile" ${window.AndroidApp || !(navigator.maxTouchPoints > 1) ? 'accept=".gp,.gp3,.gp4,.gp5,.gpx,.mid,.midi,.kar,.musicxml,.xml,.mxl"' : ''} hidden>
+        <div class="epis" id="ePisB" hidden><select class="ein" id="ePis" aria-label="Pista de la partitura"></select><select class="ein" id="eAfi" aria-label="Afinación"></select></div>
+        <p class="small mut" id="eAudP" style="margin:0">${bajo ? 'De un MP3 separo el bajo y lo escribo. De una partitura (Guitar Pro, MusicXML o MIDI) lo cojo tal cual. Se guarda solo aquí.' : 'Un MP3 sonará mientras tocas. De una partitura (Guitar Pro, MusicXML o MIDI) salen las notas y la banda. Se guarda solo aquí.'}</p>
         <div id="eAutoMsg" class="small" aria-live="polite"></div>
         ${bajo ? '<button class="pri" id="eAuto" hidden>Sacar la tablatura del bajo</button>' : ''}
       </div>
       ${fr ? '<div class="tabx" id="eTab"></div><div class="tabt" id="eTools"></div>' : escritas}
       ${fr ? '' : '<div class="paper"><canvas id="ePrev" role="img" aria-label="Vista previa de las primeras notas"></canvas></div>'}
-      <div class="row efs"><label class="efld"><span class="small">Tempo (ppm)</span><input class="ein" id="eBpm" type="number" min="40" max="200" inputmode="numeric"></label>
+      <div class="row efs"><label class="efld"><span class="small">Tempo (ppm)</span><input class="ein" id="eBpm" type="number" min="40" max="240" inputmode="numeric"></label>
         <div class="efld" id="eOffB" hidden><span class="small">Empieza en el segundo</span><div class="tempo"><button id="eOffM" aria-label="Un poco antes">−</button><input class="ein" id="eOff" type="number" step="0.01" min="0" inputmode="decimal" aria-label="Empieza en el segundo"><button id="eOffP" aria-label="Un poco después">+</button></div></div></div>
       <details class="card emas" id="eMas"><summary>${fr ? 'Acordes y notas escritas' : 'Acordes y ayuda'}</summary><div class="stack" style="gap:10px">
         <label class="stack" style="gap:6px"><span>Acordes para el acompañamiento, uno por compás (opcional)</span><input class="ein" id="eCh" placeholder="Mib Sib Dom Solm" autocomplete="off"></label><div id="eErrC" aria-live="polite"></div>
@@ -3470,30 +3942,35 @@ const VIEWS = {
       <div class="row"><button class="pri" id="eSave">Guardar</button><button class="sec" id="ePlay">Escuchar</button>${bajo ? '<label class="row small" style="gap:6px" hidden><input type="checkbox" id="eSolo" style="width:20px;height:20px;accent-color:var(--tl)">Solo bajo</label>' : ''}${cur ? '<button id="eDel">Borrar</button>' : ''}</div>
     </div>`;
     const $ = x => app.querySelector(x), nota = (el, t, err) => { el.textContent = ''; if (t) { const d = document.createElement('div'); d.className = 'note' + (err ? ' err' : ''); d.textContent = t; el.append(d); } };
-    const BEMOL = /(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i, tempo = () => Math.max(40, Math.min(200, Math.round(+$('#eBpm').value || 80)));
+    const BEMOL = /(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i, tempo = () => Math.max(40, Math.min(240, Math.round(+$('#eBpm').value || 80)));
     $('#eT').value = s.t; $('#eBpm').value = s.bpm; $('#eSrc').value = s.src; $('#eCh').value = s.ch || '';
     let vivo = true, cambios = false; cleanup.push(() => { vivo = false; }); LEAVE = () => cambios && 'Si sales ahora, pierdes los cambios de esta canción. Toca otra vez para salir.';
     const toca = () => { cambios = true; nota($('#eErr'), ''); };
     // Audio propio: aud = datos guardados con la canción; blob = el archivo y bajoB = su bajo ya separado (los dos en IndexedDB)
-    let aud = cur && cur.audio ? { ...cur.audio } : null, blob = null, blobChanged = false, lastAuto = aud && aud.mapBpm || null, offTouched = false, bpmTouched = false, bajoB = null, bajoNuevo = false, trab = null;
+    let aud = cur && cur.audio ? { ...cur.audio } : null, blob = null, blobChanged = false, audNew = false, partNew = false, lastAuto = aud && aud.mapBpm || null, offTouched = false, bpmTouched = false, bajoB = null, bajoNuevo = false, trab = null;
     const fuera = () => { trab = null; awake(false); }, corta = () => { if (trab) { trab.para(); fuera(); } }; cleanup.push(corta);
     const autoMsg = (t, err) => nota($('#eAutoMsg'), t, err);
+    // Partitura: part = lo que se guarda con la canción ({ name, k, k2, tra }); pB = el archivo (también en IndexedDB); M = ya leído; comp = los compases, si no son todos de 4; af = las cuerdas, si no son las normales
+    let part = cur && cur.part ? { ...cur.part } : null, pB = null, M = null, comp = cur && cur.comp || null, af = cur && cur.af || null; AFIN = af ? { i:inst, str:cuerdasDe(af) } : null; const co = fin => compases(comp, 4, fin || 4);
     // «Sacar la tablatura del bajo» solo se ve cuando serviría de algo: aún no se ha sacado, se sacó antes de separar el bajo (sin v: 2) o has cambiado el tempo o el inicio
-    const verAuto = () => { if (bajo) $('#eAuto').hidden = !aud || !!trab || aud.v === 2 && !bpmTouched && !offTouched; };
+    const verAuto = () => { if (bajo) $('#eAuto').hidden = !aud || !!part || !!trab || aud.v === 2 && !bpmTouched && !offTouched; };
     // «Solo bajo»: se oye el bajo separado en lugar de la canción
     const verSolo = () => { const c = $('#eSolo'); if (!c) return; c.closest('label').hidden = !aud || !blob; c.disabled = !!trab; c.checked = !!trab || !!(aud && aud.solo && bajoB); };
+    const ficha = (id, n, vacia, cambia) => { const b = $(id), s = b.firstElementChild; b.classList.toggle('con', !!n); s.textContent = n || vacia; if (n) { s.setAttribute('translate', 'no'); b.setAttribute('aria-label', tr(cambia) + ': ' + n); } else { s.removeAttribute('translate'); b.removeAttribute('aria-label'); } };
     const showAud = () => {
-      $('#eAudName').textContent = aud ? aud.name : ''; $('#ePick').textContent = aud ? 'Cambiar' : 'Elegir audio'; $('#eAudP').hidden = !!aud;
-      $('#eAudDel').hidden = $('#eOffB').hidden = !aud; verAuto(); verSolo();
+      ficha('#ePick', aud && aud.name, 'Elegir audio', 'Cambiar el audio'); ficha('#ePart', part && part.name, 'Elegir partitura', 'Cambiar la partitura'); $('#eAudP').hidden = !!(aud || part); $('#ePartDel').hidden = !part;
+      $('#eAudDel').hidden = $('#eOffB').hidden = !aud; $('.efs').classList.toggle('sola', !aud); verAuto(); verSolo();
       if (aud) $('#eOff').value = (+aud.off || 0).toFixed(2);
     };
     showAud();
-    if (aud) AudioDB.get(cur.id).then(v => { if (!vivo || blobChanged) return; if (v && v.blob) { blob = v.blob; bajoB = v.bajo || null; verSolo(); } else autoMsg('No encuentro el audio guardado en este móvil. Elígelo otra vez.', true); })
-      .catch(() => { if (vivo) autoMsg('Este navegador no deja leer el audio guardado.', true); });
+    const guardado = aud || part ? AudioDB.get(cur.id).then(v => {
+      if (!vivo) return; v = v || {}; if (aud && !audNew) { if (v.blob) { blob = v.blob; bajoB = v.bajo || null; verSolo(); } else autoMsg('No encuentro el audio guardado en este móvil. Elígelo otra vez.', true); }
+      if (part && !partNew) { if (v.part) { pB = v.part; setTimeout(() => { if (vivo && !partNew && !M) try { M = leePartitura(pB); verPis(pElige(M, inst)); } catch (e) {} }, 80); } else autoMsg('No encuentro la partitura guardada en este móvil. Elígela otra vez para oír los demás instrumentos.', true); }
+    }).catch(() => { if (vivo) autoMsg('Este navegador no deja leer el audio guardado.', true); }) : Promise.resolve();
     // Las notas: en tablatura (se tocan con el dedo) o escritas; las dos dicen siempre lo mismo
     const lee = () => { const r = parseES($('#eSrc').value); nota($('#eErrT'), r.err, true); return r; };
     const notas = () => tab ? tab.notes : parseES($('#eSrc').value).n;
-    const prev = () => { if (fr) return; const ms = lee().n.slice(0, 10); FLAT = BEMOL.test($('#eSrc').value); if (ms.length) drawStatic($('#ePrev'), inst, ms.map(n => n.m), ms.map(n => n.d), COMPACTO.matches ? .72 : 1); else { const { g, w } = fitCanvas($('#ePrev'), 150, COMPACTO.matches ? .72 : 1); staffBase(g, w, inst); clef(g, inst); } };
+    const prev = () => { if (fr) return; const N = lee().n, R1 = N.filter(n => !(n.h > 1)), ms = []; for (const n of R1.length ? R1 : N) { const u = ms[ms.length - 1]; if (u && Math.abs(u.b - n.b) < .01) u.m.push(n.m); else if (ms.length < 10) ms.push({ b:n.b, d:n.d, m:[n.m] }); else break; } FLAT = BEMOL.test($('#eSrc').value); if (ms.length) drawStatic($('#ePrev'), inst, ms.map(n => n.m), ms.map(n => n.d), COMPACTO.matches ? .72 : 1); else { const { g, w } = fitCanvas($('#ePrev'), 150, COMPACTO.matches ? .72 : 1); staffBase(g, w, inst); clef(g, inst); } };
     const tools = () => {
       const b = $('#eTools'), n = tab.sel; if (!b) return; $('#eAutoMsg').hidden = !!n && !$('#eAutoMsg .err');
       const un = tab.canUndo ? '<button id="tUn" aria-label="Deshacer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-4"/></svg></button>' : '';
@@ -3510,28 +3987,65 @@ const VIEWS = {
       }
       if (un) $('#tUn').onclick = () => tab.undo();
     };
-    let tab = null;
-    if (fr) { const o = { onSel(){}, onEdit(){} }; tab = tabEditor($('#eTab'), inst, o); o.onSel = tools; o.onEdit = () => { toca(); $('#eSrc').value = escribeES(tab.notes, BEMOL.test($('#eSrc').value)); nota($('#eErrT'), ''); }; tab.set(lee().n, true); }
+    let tab = null; const monta = () => { const o = { onSel(){}, onEdit(){}, co }; tab = tabEditor($('#eTab'), inst, o); o.onSel = tools; o.onEdit = () => { toca(); $('#eSrc').value = escribeES(tab.notes, BEMOL.test($('#eSrc').value), inst, co()); nota($('#eErrT'), ''); }; };
+    if (fr) { monta(); tab.set(lee().n, true); tab.ve(); }
     else { prev(); const ro = new ResizeObserver(prev); ro.observe($('#ePrev')); cleanup.push(() => ro.disconnect()); }
     $('#eSrc').addEventListener('input', () => { toca(); if (fr) tab.set(lee().n); else prev(); });
     $('#eT').addEventListener('input', toca);
-    $('#eCh').addEventListener('input', () => { toca(); nota($('#eErrC'), parseChordsES($('#eCh').value).err, true); });
+    $('#eCh').addEventListener('input', () => { toca(); nota($('#eErrC'), parseChordsES($('#eCh').value, co()).err, true); });
     $('#eBpm').addEventListener('input', () => { toca(); bpmTouched = true; verAuto(); });
     $('#ePick').onclick = () => { stopPl(); $('#eFile').click(); };
-    $('#eFile').onchange = e => {
-      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    $('#ePart').onclick = () => { stopPl(); $('#ePFile').click(); };
+    $('#eFile').onchange = $('#ePFile').onchange = async e => {
+      const x = e.target, f = x.files && x.files[0]; if (!f) return; let t = ''; try { t = queEs(new Uint8Array(await f.slice(0, 64).arrayBuffer())); } catch (y) {} x.value = ''; if (!vivo) return;
+      if (t === 'foto') autoMsg('Un PDF o una foto no los puedo leer. Busca la canción en Guitar Pro, MusicXML o MIDI.', true); else if (t === 'part' || !t && x.id === 'ePFile') cogeP(f); else cogeA(f);
+    };
+    let tAuto = ''; const titulo = (f, t) => { if ($('#eT').value.trim() && $('#eT').value !== tAuto) return; $('#eT').value = tAuto = (t || '').trim().slice(0, 80) || f.name.replace(/\.[a-z0-9]{2,8}$/i, '').replace(/_/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s*[([][^)\]]*\b(official|oficial|video|vídeo|audio|lyrics?|letra|hd|hq|4k|\d+\s?kbps)\b[^)\]]*[)\]]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 80); };
+    async function cogeP(f) {
+      if (f.size > 30e6) { autoMsg('Este archivo es demasiado grande para ser una partitura.', true); return; }
+      corta(); stopPl(); autoMsg('Leyendo la partitura…'); await new Promise(ok => setTimeout(ok, 60)); let B, m;
+      try { B = new Uint8Array(await f.arrayBuffer()); m = leePartitura(B); } catch (e) { if (vivo) autoMsg({ 'partitura:version':'Este Guitar Pro es demasiado antiguo. Guárdalo como GP5, MusicXML o MIDI con otro programa.', 'partitura:vacia':'Este archivo no tiene notas.', 'partitura:formato':'No reconozco este archivo. Valen Guitar Pro (.gp, .gp5…), MusicXML (.mxl, .xml) y MIDI (.mid).', 'partitura:grande':'Este archivo es demasiado grande para ser una partitura.' }[e && e.message] || 'Este archivo está incompleto o dañado. Prueba a descargarlo otra vez.', true); return; }
+      if (!vivo) return; const n = f.name.slice(0, 120), igual = part && !pB && part.name === n && notas().length; M = m; pB = B; partNew = true; toca();
+      if (igual) { verPis(pElige(M, inst)); showAud(); autoMsg('Partitura recuperada: las notas se quedan como estaban. Recuerda guardar.'); return; }
+      part = { name:n }; titulo(f, m.t); $('#eBpm').value = Math.max(40, Math.min(240, m.bpm)); bpmTouched = false; pon(pElige(M, inst), false);
+    }
+    // Las pistas que se pueden elegir y, si el archivo lleva las cuerdas afinadas de otra manera, con qué afinación se toca
+    function verPis(el, rara) {
+      const s = $('#ePis'), a = $('#eAfi'), dos = el.k2 != null, T = el.L.map(k => pTit(M.pistas[k], k)), nom = (k, i) => tr(T[i]) + (T.filter(x => x === T[i]).length > 1 ? ' ' + (T.slice(0, i + 1).filter(x => x === T[i]).length) : '');
+      s.innerHTML = ''; if (dos) s.add(new Option(tr('Las dos manos'), el.k + ',' + el.k2)); el.L.forEach((k, i) => s.add(new Option(nom(k, i), String(k)))); s.value = part.k2 != null ? part.k + ',' + part.k2 : String(part.k ?? el.k); s.hidden = s.options.length < 2;
+      if (rara === undefined && fr) try { rara = pListo(M, { k:part.k ?? el.k, seguro:true }, inst, false).rara; } catch (e) {}
+      a.innerHTML = ''; if (rara) { const cs = L => ' (' + L.map(nm).join(' ') + ')'; a.add(new Option(tr('Normal') + cs(INSTS[inst].str.map(q => q.m)), '')); a.add(new Option(tr('Del archivo') + cs(rara), '1')); a.value = af ? '1' : ''; } a.hidden = !rara; $('#ePisB').hidden = s.hidden && a.hidden;
+      s.onchange = () => { stopPl(); const [k, k2] = s.value.split(',').map(Number); pon({ ...el, k, k2, seguro:true }, false); }; a.onchange = () => { stopPl(); const [k, k2] = s.value.split(',').map(Number); pon({ ...el, k:s.hidden ? el.k : k, k2, seguro:true }, !!a.value); };
+    }
+    // Pone en la canción las notas de una pista
+    function pon(el, conAf) {
+      const r = pListo(M, el, inst, conAf), tit = tr(pTit(M.pistas[el.k], el.k)), bpm = tempo(), E = M.pistas[el.k]; toca(); part = { name:part.name, k:el.k, ...(el.k2 != null ? { k2:el.k2 } : {}), tra:r.tra }; af = r.af || null; AFIN = af ? { i:inst, str:cuerdasDe(af) } : null;
+      comp = M.comp.length === 1 && M.comp[0][1] === 4 && M.comp[0][2] === 1 ? null : M.comp; if (aud) { delete aud.beats; delete aud.mapBpm; delete aud.v; }
+      $('#eSrc').value = escribeES(r.notas, M.bemoles, inst, co());
+      if (!bajo) { const A = M.acordes, L = []; if (A.length) { let b = 0; const mete = (n, d) => { while (d > .01) { L.push([n, Math.min(d, 128)]); d -= 128; } }; A.forEach(([x, n], i) => { if (!i) mete('', x); mete(n, (A[i + 1] ? A[i + 1][0] : Math.max(M.total, x + 1)) - x); }); } $('#eCh').value = L.length ? escribeCh(L.map(([n, d]) => [n && r.tra ? acMueve(n, r.tra) : n, d]), co()) : ''; }
+      if (fr) { monta(); tab.set(lee().n, true); tab.ve(); } else prev();
+      verPis(el, r.rara || null); showAud(); const sem = Math.abs(r.tra), dice = [`«${tit}»: ${r.notas.length} notas a ${bpm} ppm.`];
+      if (!el.seguro) dice.push(bajo ? 'No veo una pista de bajo: he cogido la más grave.' : { guitarra:'No veo una pista de guitarra: he cogido la melodía.', ukelele:'No veo una pista de ukelele: he cogido la melodía.', piano:'No veo una pista de piano: he cogido la melodía.' }[inst]);
+      else if (r.af) dice.push('Afina tu instrumento como dice el archivo.');
+      else if (sem && sem < 12 && E.cuerdas) dice.push(sem === 1 ? r.tra > 0 ? 'Subida medio tono para tu afinación normal.' : 'Bajada medio tono para tu afinación normal.' : r.tra > 0 ? `Subida ${sem} semitonos para tu afinación normal.` : `Bajada ${sem} semitonos para tu afinación normal.`);
+      if (r.movidas) dice.push(r.movidas === 1 ? 'Una nota no cabía: va en otra octava.' : `${r.movidas} notas no cabían: van en otra octava.`);
+      if (aud) dice.push(CON2); autoMsg(dice.map(x => tr(x)).join(' '));
+    }
+    const CON2 = 'Pulsa «Escuchar» y ajusta el tempo y el segundo en que empieza hasta que el audio y las notas vayan a la vez.', cogeA = f => {
       if (f.size > 60e6) { autoMsg('Este archivo es muy grande (más de 60 MB). Usa un MP3 normal de la canción.', true); return; }
       stopPl(); toca();
       // El mismo archivo de antes (móvil nuevo o copia cargada): se conservan el inicio, los pulsos y las notas corregidas
-      if (aud && !blob && aud.name === f.name.slice(0, 120)) { blob = f; blobChanged = true; verSolo(); autoMsg('Audio recuperado: la tablatura se queda como estaba. Recuerda guardar.'); return; }
-      corta(); blob = f; blobChanged = true; bajoB = null; aud = { name:f.name.slice(0, 120), off:0 }; lastAuto = null; offTouched = false; showAud();
+      if (aud && !blob && aud.name === f.name.slice(0, 120)) { blob = f; blobChanged = audNew = true; verSolo(); autoMsg('Audio recuperado: la tablatura se queda como estaba. Recuerda guardar.'); return; }
+      corta(); blob = f; blobChanged = audNew = true; bajoB = null; aud = { name:f.name.slice(0, 120), off:0 }; lastAuto = null; offTouched = false; showAud();
       // El título sale del nombre del archivo: sin número de pista ni coletillas como «(Official Video)»
-      if (!$('#eT').value.trim()) $('#eT').value = f.name.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s*[([][^)\]]*\b(official|oficial|video|vídeo|audio|lyrics?|letra|hd|hq|4k|\d+\s?kbps)\b[^)\]]*[)\]]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 80);
-      if (!bajo) autoMsg('Audio elegido. Escribe las notas y pulsa «Escuchar» para comprobar que van a la vez.');
+      titulo(f);
+      if (part) autoMsg(CON2);
+      else if (!bajo) autoMsg('Audio elegido. Escribe las notas y pulsa «Escuchar» para comprobar que van a la vez.');
       else if (notas().length) autoMsg('Audio elegido. «Sacar la tablatura del bajo» cambia las notas que ya tienes por las del audio.');
       else sacar();
     };
-    $('#eAudDel').onclick = () => { corta(); stopPl(); toca(); aud = null; blob = null; bajoB = null; blobChanged = true; showAud(); autoMsg(''); };
+    $('#eAudDel').onclick = () => { corta(); stopPl(); toca(); aud = null; blob = null; bajoB = null; blobChanged = audNew = true; showAud(); autoMsg(''); };
+    $('#ePartDel').onclick = () => { corta(); stopPl(); toca(); part = pB = M = null; partNew = true; $('#ePisB').hidden = true; showAud(); autoMsg('La partitura ya no acompaña, pero las notas se quedan.'); };
     const setOff = v => { if (!aud) return; toca(); offTouched = true; aud.off = Math.max(0, Math.round(v * 100) / 100); $('#eOff').value = aud.off.toFixed(2); verAuto(); };
     $('#eOff').onchange = () => setOff(+$('#eOff').value || 0);
     $('#eOffM').onclick = () => setOff((+aud.off || 0) - .05);
@@ -3548,7 +4062,7 @@ const VIEWS = {
         const r = await x.fin; if (!mio()) return; fuera(); stopPl(); toca();
         if (r.wav) { bajoB = r.wav; bajoNuevo = true; } aud.solo = !!bajoB;
         if (!linea) { showAud(); autoMsg('Listo: con «Solo bajo» se oye el bajo sin los demás instrumentos.'); return; }
-        $('#eSrc').value = escribeES(r.notas, r.bemoles); $('#eBpm').value = r.bpm; lastAuto = r.bpm; bpmTouched = offTouched = false;
+        comp = null; $('#eSrc').value = escribeES(r.notas, r.bemoles, inst, co()); $('#eBpm').value = r.bpm; lastAuto = r.bpm; bpmTouched = offTouched = false;
         aud.off = r.off; aud.beats = r.beats; aud.mapBpm = r.bpm; aud.v = bajoB ? 2 : 1; showAud(); tab.set(lee().n); $('#eTab .tabsc').scrollLeft = 0;
         if (bajoB) autoMsg(`Tablatura solo del bajo: ${r.notas.length} notas a ${r.bpm} ppm. Es un borrador: escúchala y corrige lo que no cuadre.`);
         else autoMsg('No he podido separar el bajo en este dispositivo: la tablatura puede llevar notas de otros instrumentos.', true);
@@ -3585,7 +4099,7 @@ const VIEWS = {
         const at = now - base, beat = M.inv(at), to = M.inv(at + .3);
         if (to > done) {
           const L = N.length ? N : Array.from({ length:Math.ceil(to) + 1 }, (_, b) => ({ b }));
-          L.forEach(n => { if (n.b < done || n.b >= to) return; const t = Math.max(now, base + M.t(n.b)); if (n.m == null) click(t, n.b % 4 === 0, .2, x.bus); else tone(n.m, t, (M.t(n.b + n.d) - M.t(n.b)) * .95, inst, .34, x.bus); });
+          L.forEach(n => { if (n.b < done || n.b >= to) return; const t = Math.max(now, base + M.t(n.b)); if (n.m == null) click(t, n.b % 4 === 0, .2, x.bus); else tone(n.m, t, (M.t(n.b + n.d) - M.t(n.b)) * .95, inst, .34 / Math.sqrt(L.filter(q => Math.abs(q.b - n.b) < .01).length), x.bus); });
           done = to;
         }
         if (tab) tab.cursor(Math.max(x.from, beat));
@@ -3595,15 +4109,15 @@ const VIEWS = {
       tick();
     };
     $('#eSave').onclick = async () => {
-      const r = lee(), c = parseChordsES($('#eCh').value), fuera = fr ? r.n.filter(n => !fretPos(n.m, inst)) : [];
+      const r = lee(), c = parseChordsES($('#eCh').value, co()), fuera = fr ? r.n.filter(n => !sitioDe(n, inst)) : [];
       const err = !$('#eT').value.trim() ? 'Ponle un título.' : r.err || c.err || (!r.n.length ? 'Escribe al menos una nota.' : fuera.length ? `La nota ${nm(fuera[0].m)}${Math.floor(fuera[0].m / 12) - 1} no se puede tocar en ${{ bajo:'el bajo', guitarra:'la guitarra', ukelele:'el ukelele' }[inst]}.` : '');
       if (err) { nota($('#eErr'), err, true); if (!$('#eT').value.trim()) $('#eT').focus(); else if (r.err || c.err || fuera.length) $('#eMas').open = true; $('#eErr').scrollIntoView({ block:'nearest' }); return; }
       stopPl();
       const item = { id: cur ? cur.id : Date.now().toString(36), t: $('#eT').value.trim().slice(0, 80), inst, bpm: tempo(), src: $('#eSrc').value, ch: $('#eCh').value.trim(),
-        audio: aud ? { name: aud.name, off: +aud.off || 0, beats: aud.beats, mapBpm: aud.mapBpm, v: aud.v, solo: !!(aud.solo && bajoB) } : null };
-      if (blobChanged || bajoNuevo) {
-        $('#eSave').disabled = true;
-        try { if (blob) await AudioDB.put(item.id, { blob, name: aud.name, bajo: bajoB }); else await AudioDB.del(item.id); }
+        audio: aud ? { name: aud.name, off: +aud.off || 0, beats: aud.beats, mapBpm: aud.mapBpm, v: aud.v, solo: !!(aud.solo && bajoB) } : null, ...(part ? { part } : {}), ...(comp ? { comp } : {}), ...(af ? { af } : {}) };
+      if (blobChanged || bajoNuevo || partNew) {
+        $('#eSave').disabled = true; await guardado; PARTE = part && M ? { id:item.id, M } : null;
+        try { if (blob || pB) await AudioDB.put(item.id, { blob, name: aud && aud.name, bajo: bajoB, part: pB }); else await AudioDB.del(item.id); }
         catch (e) { if (vivo) { $('#eSave').disabled = false; nota($('#eErr'), 'No he podido guardar el audio en este dispositivo (puede que falte espacio). La canción no se ha guardado.', true); } return; }
         if (!vivo) return;
       }
@@ -3625,20 +4139,22 @@ const VIEWS = {
     let song = null, songId = arg.song || (l && l.song) || null;
     if (songId && songId.startsWith('m_')) {
       const m = (P.mine || []).find(x => 'm_' + x.id === songId);
-      if (m) song = { t:m.t, inst:m.inst, bpm:m.bpm, n:parseES(m.src).n, ch:parseChordsES(m.ch).ch, mine:true, id:m.id, audio:m.audio || null, flats:/(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i.test(m.src) };
+      if (m) song = { t:m.t, inst:m.inst, bpm:m.bpm, n:parseES(m.src).n, ch:parseChordsES(m.ch, compases(m.comp, 4, 4)).ch, comp:m.comp, mine:true, id:m.id, audio:m.audio || null, part:m.part || null, flats:/(do|re|mi|fa|sol|la|si|[a-g])(b|♭)\d/i.test(m.src) };
+      if (m && m.af) AFIN = { i:m.inst, str:cuerdasDe(m.af) };
     } else if (songId) song = SONGS[songId];
     if (!song && !l) { go('songs'); return; }
     if (song) P.inst = song.inst;
     FLAT = !!(song && song.flats);
     const slowly = !!(l && arg.slow), rehearse = !l || slowly;
     const title = song ? song.t : l.t;
-    const all = song ? song.n : l.n;
+    // Piano a dos manos: se puede tocar solo una, y la otra la toca la app
+    const n0 = song ? song.n : l.n, dosM = P.inst === 'piano' && n0.some(n => n.h > 1) && n0.some(n => !(n.h > 1)), mano = dosM ? arg.mano ?? 1 : 0, deMano = n => !mano || (n.h > 1 ? 2 : 1) === mano, otra = mano ? n0.filter(n => !deMano(n)) : [];
+    const all = enGolpes(n0.filter(deMano), P.inst);
     const inst = P.inst, esP = inst === 'piano', largo = esP || inst === 'bajo'; // largo: también cuenta cuánto se mantiene cada nota
-    const allBeats = all.length ? all[all.length - 1].b + all[all.length - 1].d : 4;
-    const BB = song && song.bar || 4; // tiempos por compás
-    const nBars = Math.max(1, Math.ceil(allBeats / BB - 1e-9));
-    const R = { from: arg.from_ || 1, to: Math.min(arg.to || nBars, nBars), loop: !!arg.loop, band: !!arg.band, guide: arg.guide ?? (rehearse ? false : P.guide ?? (P.mode === 'tap')), audio: arg.aud ?? true, solo: !!(song && song.audio && song.audio.solo) };
-    const hasAud = !!(song && song.audio), hasSolo = hasAud && inst === 'bajo', soloTab = !!(song && song.mine && inst === 'bajo'); // lo importado en el curso de bajo: solo tablatura
+    const CO = compases(song && song.comp, song && song.bar, n0.reduce((a, n) => Math.max(a, n.b + n.d), 4) - .02), nBars = CO.n;
+    const conB = !!(song && song.part), B0 = song && song.mine && all.length ? CO.de(all[0].b + .01) + 1 : 1; // conB: con los demás instrumentos de la partitura; B0: el primer compás con notas, donde se empieza
+    const R = { from: arg.from_ || B0, to: Math.min(arg.to || nBars, nBars), loop: !!arg.loop, band: arg.band ?? conB, guide: arg.guide ?? (rehearse ? false : P.guide ?? (P.mode === 'tap')), audio: arg.aud ?? true, solo: !!(song && song.audio && song.audio.solo) };
+    const hasAud = !!(song && song.audio), hasSolo = hasAud && inst === 'bajo', soloTab = !!(song && song.mine && isFret(inst) && (inst === 'bajo' || song.part)); // lo importado en el curso de bajo, y lo que viene de una partitura: solo tablatura
     let audEl = null; const useAud = () => !!(rehearse && audEl && R.audio);
     const minB = hasAud ? Math.max(40, Math.round(song.bpm * .5)) : 40, maxB = hasAud ? song.bpm : 220;
     let bpm = arg.bpm || (song ? song.bpm : l.bpm);
@@ -3660,7 +4176,7 @@ const VIEWS = {
         ${rehearse ? `<label class="row small rbars" style="gap:6px"${nBars > 1 ? '' : ' hidden'}>Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="rLoop" ${R.loop ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Repetir en bucle</span><span class="showsm">Bucle</span></label>` : ''}
         ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Canción original (tu audio)</span><span class="showsm">Tu audio</span></label>` : ''}${hasSolo ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rSolo" ${R.solo ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Solo bajo</label>` : ''}
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Batería${song && song.ch ? '<span class="hidesm"> y acordes</span>' : ''}</label>
+        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">${conB ? '<span class="hidesm">Los demás instrumentos</span><span class="showsm">Banda</span>' : mano ? 'La otra mano' : `Batería${song && song.ch ? '<span class="hidesm"> y acordes</span>' : ''}`}</label>${dosM ? `<label class="row small" style="gap:6px"><span class="hidesm">Mano</span><select id="rMano" aria-label="Qué mano tocas" style="${sel}">${[[1, 'Mano derecha'], [2, 'Mano izquierda'], [0, 'Las dos manos']].map(([v, t]) => `<option value="${v}"${v === mano ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Oír la melodía</span><span class="showsm">Melodía</span></label>
         <label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label>
       </div>
@@ -3673,7 +4189,7 @@ const VIEWS = {
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
       <div class="row${song && song.mine ? ' r3' : ''}"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button>${song && song.mine ? '<button class="hideplay" id="pEdit" aria-label="Editar mi canción"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14 6.5l3.5 3.5"/></svg></button>' : ''}</div>
-      <div class="inpad${largo && !esP ? ' mant' : ''}">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(...kbRange(all.filter(n => !n.rest && n.m != null).map(n => n.m)))}</div>
+      <div class="inpad${largo && !esP ? ' mant' : ''}">${isFret(inst) ? fretHTML(inst, all.reduce((a, n) => Math.max(a, ...lugares(n, inst).map(p => p.f)), 0)) : keyboardHTML(...kbRange(all.filter(n => !n.rest && n.m != null).map(n => n.m)))}</div>
       <p class="mut small hideplay" id="tip">${isFret(inst) ? P.vista !== 'part' ? 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).' : 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba. Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${largo && !esP ? ' Mantén cada nota hasta que se acabe.' : ''}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
@@ -3685,19 +4201,21 @@ const VIEWS = {
     // Escala del dibujo en el móvil: la justa para que los botones queden siempre a la vista
     const escala = () => { const s = $('.pstack'); if (!s || !COMPACTO.matches) return 1; const libre = innerHeight - (parseFloat(getComputedStyle(s.parentElement).paddingBottom) || 0) - (s.getBoundingClientRect().bottom + scrollY - cv.getBoundingClientRect().height); return Math.max(.62, Math.min(1, libre / H)); };
     let H = alto(); if ($('#pEdit')) $('#pEdit').onclick = () => go('editor', { id:song.id, from:'songs' });
-    const pos = m => fretPos(m, inst);
+    // n: una nota de la pieza (con su cuerda, si la dice) o el número de una nota suelta. De un acorde, su nota más grave
+    const pos = n => sitioDe(typeof n === 'number' ? { m:n } : n, inst), suya = (n, m) => (n.ac || [n]).some(x => pcOf(x.m) === pcOf(m)), nomDe = n => n.ac ? acNom(n.ac.map(x => x.m)) : nm(n.m);
     let G = fitCanvas(cv, H, escala());
     // En bucle se ven y se juzgan también la pasada de antes (hechas) y la siguiente (cola)
     let notes = [], hechas = [], cola = [], sils = [], total = 4, off = 0;
     const bucle = () => rehearse && R.loop && !useAud(), todas = () => hechas.length || cola.length ? [...hechas, ...notes, ...cola] : notes, limpia = n => Object.assign(n, { res:null, rt:0, lab:'', man:null, lista:false, vivo:false, f0:0, f1:null, k:null }), copia = L => L.map(n => limpia({ ...n, b:n.b + total }));
     const ini = () => hechas.length ? -total : 0, fin = () => cola.length ? 2 * total : total;
     function section() {
-      off = (R.from - 1) * BB;
-      const end = R.to * BB;
+      off = CO.ini(R.from - 1);
+      const end = CO.ini(R.to);
       notes = all.filter(n => n.b >= off - 1e-9 && n.b < end - 1e-9).map(n => ({ ...n, b: n.b - off, res:null }));
-      total = end - off; hechas = []; cola = []; notes.forEach(n => { n.fig = figuras(n.b, n.d, BB); });
-      sils = []; let b = 0; [...notes, { b:total, d:0 }].forEach(n => { if (n.b - b > .12) figuras(b, n.b - b, BB, true).forEach(([x, d, a]) => sils.push([b + x, d, a])); b = Math.max(b, n.b + n.d); });
-      $('#pSub').textContent = `${notes.length} notas` + (rehearse && (R.from > 1 || R.to < nBars) ? ` · compases ${R.from} a ${R.to} de ${nBars}` : rehearse ? ` · ${nBars} compases` : '');
+      notes.forEach((n, i) => { let k = 1; for (let j = i - 1; j >= 0 && n.b - notes[j].b < .01; j--) k++; for (let j = i + 1; j < notes.length && notes[j].b - n.b < .01; j++) k++; n.jun = k; n.et = k < 2 ? null : i && n.b - notes[i - 1].b < .01 ? '' : acNom(notes.slice(i, i + k).map(x => x.m)); }); // jun: cuántas suenan a la vez (piano); et: el nombre del acorde, en la primera
+      total = end - off; hechas = []; cola = []; const cc = { co:CO, off }; notes.forEach(n => { n.fig = figuras(n.b, n.d, cc); });
+      sils = []; let b = 0; [...notes, { b:total, d:0 }].forEach(n => { if (n.b - b > .12) figuras(b, n.b - b, cc, true).forEach(([x, d, a]) => sils.push([b + x, d, a])); b = Math.max(b, n.b + n.d); });
+      $('#pSub').textContent = `${notes.length} notas` + (rehearse && (R.from > B0 || R.to < nBars) ? ` · compases ${R.from} a ${R.to} de ${nBars}` : rehearse ? ` · ${nBars} compases` : '');
     }
     section();
     let st = null, demo = null, chipT = 0, ret = 0;
@@ -3708,8 +4226,8 @@ const VIEWS = {
     // Con el micrófono se pide menos: el sonido se va apagando solo y no siempre se oye hasta el final
     const saltoS = D => Math.min(.45 * D, Math.max(.2, Math.min(.4, .28 * D))), aguanta = D => D < .37 ? 0 : mode === 'mic' ? Math.min(1, .7 * (D - saltoS(D))) : .85 * (D - saltoS(D));
     const abajo = new Map(), dedos = new Map(); // abajo: la nota que se mantiene con cada tecla; dedos: la tecla, o la cuerda y el traste, que pulsa cada dedo
-    const bola = bolaView({ inst, salto:largo ? d => saltoS(d * 60 / bpm) * bpm / 60 : null, guia:() => mode === 'mic' && Mic.on, notes:() => notes, todas, ini, fin, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:esP ? null : (n, id) => {
-      const aqui = y => !y.res && pos(y.m) && pos(y.m).s.num === n, c = largo && st && cerca(hora() - .03), x = c && aqui(c) ? c : todas().find(y => aqui(y) && Math.abs((hora() - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1), m = x ? x.m : strsOf(inst).find(q => q.num === n).m;
+    const bola = bolaView({ inst, salto:largo ? d => saltoS(d * 60 / bpm) * bpm / 60 : null, guia:() => mode === 'mic' && Mic.on, notes:() => notes, todas, ini, fin, total:() => total, co:CO, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:esP ? null : (n, id) => {
+      const aqui = y => !y.res && lugares(y, inst).some(p => p.s.num === n), c = largo && st && cerca(hora() - .03), x = c && aqui(c) ? c : todas().find(y => aqui(y) && Math.abs((hora() - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1), m = x ? (x.ac || [x]).find(q => sitioDe(q, inst).s.num === n).m : strsOf(inst).find(q => q.num === n).m;
       if (largo) pulsa('p' + id, m, false, n); else tapNote(m);
     } });
     // Diagramas del acorde que suena y del siguiente (guitarra y ukelele)
@@ -3732,8 +4250,8 @@ const VIEWS = {
       if (bola.on) { const T = st || demo; bola.draw(T ? (hora() - T.t0) * bpm / 60 : -2); return; }
       if (soloTab) {
         const { g, w } = G, T = st || demo, beat = T ? (hora() - T.t0) * bpm / 60 : 0, ph = Math.max(74, w * .2), r = Math.min(17, Math.max(12, H * .06)), top = Math.max(48, H * .24), sp = (H - top - r - 26) / (NS - 1), ppb = Math.max(62, Math.min(130, Math.max((w - ph) / 4, (2 * r + 3) / junta))), x0 = ph - beat * ppb;
-        tabDraw(g, w, { inst, notes:todas(), ini:ini(), fin:fin(), h:H, top, sp, r, ppb, x0, total, bb:BB, bar0:off / BB + 1, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res], hecho:largo && (n => [n.f0 || 0, llega(n, beat)]) });
-        todas().forEach(n => { const u = n.rt && n.lab ? (performance.now() - n.rt) / 900 : 1, p = u < 1 && pos(n.m); if (!p) return; const y = top + (p.s.num - 1) * sp - r - 10 - u * 14; g.globalAlpha = 1 - u * u; g.font = `800 ${n.lab.length > 2 ? 17 : 24}px Outfit, sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1b1024'; g.strokeText(tr(n.lab), x0 + n.b * ppb, y); g.fillStyle = COL[n.res] || '#fbf5ee'; g.fillText(tr(n.lab), x0 + n.b * ppb, y); g.globalAlpha = 1; });
+        tabDraw(g, w, { inst, notes:todas(), ini:ini(), fin:fin(), h:H, top, sp, r, ppb, x0, total, co:CO, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res], hecho:largo && (n => [n.f0 || 0, llega(n, beat)]) });
+        todas().forEach(n => { const u = n.rt && n.lab ? (performance.now() - n.rt) / 900 : 1, p = u < 1 && lugares(n, inst).pop(); if (!p) return; const y = top + (p.s.num - 1) * sp - r - 10 - u * 14; g.globalAlpha = 1 - u * u; g.font = `800 ${n.lab.length > 2 ? 17 : 24}px Outfit, sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1b1024'; g.strokeText(tr(n.lab), x0 + n.b * ppb, y); g.fillStyle = COL[n.res] || '#fbf5ee'; g.fillText(tr(n.lab), x0 + n.b * ppb, y); g.globalAlpha = 1; });
         return;
       }
       const { g, w } = G, ph = Math.max(110, w * .28), ppb = PPB();
@@ -3745,7 +4263,7 @@ const VIEWS = {
         for (let i = 0; i < NS; i++) { g.beginPath(); g.moveTo(0, 166 + i * 20); g.lineTo(w, 166 + i * 20); g.stroke(); }
       }
       g.strokeStyle = '#1b1024'; g.lineWidth = 1.2;
-      for (let b = ini(); b <= fin(); b += BB) { const x = ph + (b - beat) * ppb - ppb * .35; if (x > 0 && x < w) { g.beginPath(); g.moveTo(x, BASE - 4 * GAP); g.lineTo(x, BASE); g.stroke(); } }
+      const raya = b => { const x = ph + (b - beat) * ppb - ppb * .35; if (x > 0 && x < w) { g.beginPath(); g.moveTo(x, BASE - 4 * GAP); g.lineTo(x, BASE); g.stroke(); } }; rayas({ co:CO, off, total, ini:ini(), fin:fin() }, beat - ph / ppb, beat + w / ppb + 1, (b, c) => { if (c) raya(b); }); raya(fin());
       if (song && song.ch) {
         g.fillStyle = '#6d5a7c'; g.font = '700 14px Outfit, sans-serif'; g.textAlign = 'left';
         for (let v = ini(); v < fin(); v += total) { let b = 0; song.ch.forEach(([name, len]) => { const bb = b - off; if (bb >= 0 && bb < total) { const x = ph + (bb + v - beat) * ppb - 6; if (x > 60 && x < w) g.fillText(chordLabel(name), x, 18); } b += len; }); }
@@ -3758,10 +4276,9 @@ const VIEWS = {
         const col = n.res ? COL[n.res] : '#1b1024';
         // Piano: detrás de la nota, una barra tan larga como dura, que se llena mientras se mantiene la tecla
         if (esP) { const y = yOf(n.m, inst), L = n.d * ppb - 10, z = llega(n, beat), a = (n.f0 || 0) * ppb; g.fillStyle = n.res === 'miss' ? COL.miss : nCol(n.m); g.globalAlpha = .32; rrect(g, x, y - 5, L, 10, 5); g.fill(); g.globalAlpha = 1; if (z > 0 && z * ppb - a > 3 && a < L - 3) { rrect(g, x + a, y - 5, Math.min(L, z * ppb) - a, 10, 5); g.fill(); } }
-        n.fig.forEach(([db, d], k) => { noteGlyph(g, x + db * ppb, n.m, d, col, inst, k ? null : nm(n.m), n.res ? col : '#6d5a7c'); if (k) ligadura(g, x + n.fig[k - 1][0] * ppb, x + db * ppb, n.m, inst, col); });
+        (n.ac || [n]).forEach((q, j) => n.fig.forEach(([db, d, , t3], k) => { noteGlyph(g, x + db * ppb, q.m, d, col, inst, k || j ? null : n.et ?? nomDe(n), n.res ? col : '#6d5a7c'); if (k) ligadura(g, x + n.fig[k - 1][0] * ppb, x + db * ppb, q.m, inst, col); if (t3 && !j) { const arr = yOf(q.m, inst) >= BASE - 2 * GAP; g.fillStyle = col; g.font = 'italic 700 13px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText('3', x + (arr ? 6 : -6), yOf(q.m, inst) + (arr ? -38 : 48)); } }));
         if (n.rt && n.lab) { const u = (performance.now() - n.rt) / 900; if (u < 1) { g.globalAlpha = 1 - u * u; g.fillStyle = n.res === 'ok' ? '#1a9e8f' : COL[n.res] || '#1b1024'; g.font = `800 ${n.lab.length > 2 ? 16 : 22}px Outfit, sans-serif`; g.textAlign = 'center'; const ly = Math.max(60, yOf(n.m, inst) - 30) - u * 16; g.lineWidth = 4; g.strokeStyle = '#fbf5ee'; g.strokeText(tr(n.lab), x, ly); g.fillText(tr(n.lab), x, ly); g.globalAlpha = 1; } }
-        if (isFret(inst)) {
-          const p = pos(n.m); if (!p) return;
+        if (isFret(inst)) lugares(n, inst).forEach(p => {
           const y = 166 + (p.s.num - 1) * 20, bw = n.d * ppb - 8;
           if (bw > 24 && largo) { // Bajo: la barra de la cuerda se llena mientras se mantiene la nota
             const a = n.f0 > .06 ? n.f0 * ppb : -9, z = Math.min(bw - 9, llega(n, beat) * ppb); g.globalAlpha = .45; g.fillStyle = n.res === 'miss' ? col : BCOL[p.s.num]; rrect(g, x - 9, y - 7, bw, 14, 7); g.fill(); g.globalAlpha = 1; if (z > 0 && z > a + 3) { rrect(g, x + a, y - 7, z - a, 14, 7); g.fill(); }
@@ -3769,7 +4286,7 @@ const VIEWS = {
           if (largo && n.res) { g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.fill(); }
           g.fillStyle = n.res ? col : '#fbf5ee'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
           g.fillStyle = '#1b1024'; g.font = '800 14px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(String(p.f), x, y + 5);
-        }
+        });
       });
       clef(g, inst);
       if (isFret(inst)) { g.fillStyle = '#2b1b3a'; g.fillRect(0, 150, 30, H - 150); g.fillStyle = '#cbb9d9'; g.font = '600 13px Outfit, sans-serif'; g.textAlign = 'left'; [...strsOf(inst)].reverse().forEach((s, i) => g.fillText(inst === 'guitarra' && s.num === 1 ? 'e' : s.en, 10, 171 + i * 20)); }
@@ -3779,7 +4296,7 @@ const VIEWS = {
 
     const inputEl = isFret(inst) ? $('#fret') : $('#kb');
     // Dónde se toca la nota m: su tecla, o su traste en el mástil
-    const sitio = m => { if (!isFret(inst)) return inputEl.querySelector(`[data-m="${m}"]`); const p = pos(m); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); };
+    const sitio = n => { if (!isFret(inst)) return inputEl.querySelector(`[data-m="${typeof n === 'number' ? n : n.m}"]`); const p = pos(n); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); };
     // Con el dedo puesto no se puede deslizar el mástil: si el traste que viene no se ve, se acerca solo
     const acerca = k => { const sc = k && largo && !esP && k.closest('.scroll'); if (!sc || sc.scrollWidth < sc.clientWidth + 3) return; const a = k.getBoundingClientRect(), b = sc.getBoundingClientRect(); if (a.left < b.left + 54 || a.right > b.right - 6) sc.scrollTo({ left:sc.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior:'smooth' }); };
     // La tecla o el traste que se mantiene se va llenando de su color (--h, de 0 a 1)
@@ -3788,49 +4305,51 @@ const VIEWS = {
       inputEl.querySelectorAll('.next').forEach(e => e.classList.remove('next'));
       // La tecla que viene no se enciende hasta que la de ahora ha durado lo suyo: si no, invita a soltarla antes de tiempo
       if ([...abajo.values()].some(n => !n.man && !n.lista)) return;
-      const n = notes.find(n => !n.res) || cola.find(n => !n.res), k = n && sitio(n.m); if (!k) return;
+      const n = notes.find(n => !n.res) || cola.find(n => !n.res), k = n && sitio(n); if (!k) return;
+      if (n.ac) n.ac.forEach(x => { const q = sitio(x); if (q) q.classList.add('next'); }); else if (esP) notes.forEach(x => { if (!x.res && Math.abs(x.b - n.b) < .01) { const q = sitio(x); if (q) q.classList.add('next'); } }); // un acorde: todas sus notas
       k.classList.add('next'); if (st || demo) acerca(k);
     }
     markNext();
     if (inst === 'piano' && notes.length) centerKb(app, Math.min(...notes.map(n => n.m)));
-    function flash(m, ms) {
-      const el = sitio(m); if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), ms || 180);
+    function flash(n, ms) {
+      (n.ac || [n]).forEach(x => { const el = sitio(x); if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), ms || 180); });
     }
     function showChip(text, res, ms) {
       chip.hidden = false; chip.textContent = text; chip.style.background = COL[res] || 'var(--paper)';
       clearTimeout(chipT); chipT = setTimeout(() => chip.hidden = true, ms || 1400);
     }
-    const where = m => { if (!isFret(inst)) return ''; const p = pos(m); const ca = LANG === 'ca'; return p ? ` (${ca ? 'corda' : 'cuerda'} ${strName(p.s, inst)}, ${p.f ? (ca ? 'trast ' : 'traste ') + p.f : ca ? "a l'aire" : 'al aire'})` : ''; };
+    const where = n => { if (!isFret(inst) || n.ac) return ''; const p = pos(n); const ca = LANG === 'ca'; return p ? ` (${ca ? 'corda' : 'cuerda'} ${strName(p.s, inst)}, ${p.f ? (ca ? 'trast ' : 'traste ') + p.f : ca ? "a l'aire" : 'al aire'})` : ''; };
 
     // Ventana de cada nota: más estrecha cuando las notas van muy seguidas
     function windows(sec) {
       const N = notes.length, vuelta = bucle() && N ? total - notes[N - 1].b + notes[0].b : 99; // en bucle, tras la última viene la primera
       notes.forEach((n, i) => {
-        const gp = i ? n.b - notes[i - 1].b : vuelta, gn = i < N - 1 ? notes[i + 1].b - n.b : vuelta;
+        let p = i - 1, q = i + 1; while (p >= 0 && n.b - notes[p].b < .01) p--; while (q < N && notes[q].b - n.b < .01) q++; // las que van a la vez no cuentan
+        const gp = p >= 0 ? n.b - notes[p].b : vuelta, gn = q < N ? notes[q].b - n.b : vuelta;
         n.w = Math.min(.45, sec * .6, .55 * Math.min(gp, gn) * sec);
         n.okw = Math.min(.14, n.w * .6);
       });
     }
-    // La nota por tocar más cercana a ese momento
-    function cerca(t) {
-      let best = null, bd = 1e9; const sec = 60 / bpm;
-      [...notes, ...cola].forEach(n => { if (n.res) return; const dt = Math.abs(t - (st.t0 + n.b * sec)); if (dt < n.w && dt < bd) { bd = dt; best = n; } });
-      return best;
+    // La nota por tocar más cercana a ese momento. Si van varias a la vez (piano), la que es m
+    function cerca(t, m) {
+      let best = null, bd = 1e9; const sec = 60 / bpm, L = [...notes, ...cola];
+      L.forEach(n => { if (n.res) return; const dt = Math.abs(t - (st.t0 + n.b * sec)); if (dt < n.w && dt < bd - 1e-6) { bd = dt; best = n; } });
+      return best && m != null && !suya(best, m) && L.find(n => !n.res && Math.abs(n.b - best.b) < .01 && suya(n, m)) || best;
     }
     function judge(m, t, suave) {
       if (!st || !st.running) return;
-      const best = cerca(t); if (!best || (suave && pcOf(m) !== pcOf(best.m))) return;
+      const best = cerca(t, m); if (!best || (suave && !suya(best, m))) return;
       const sec = 60 / bpm, dt = t - (st.t0 + best.b * sec);
       if (largo) { if (mode === 'mic') callan(t); else sube(m, t); }
       best.rt = performance.now();
-      if (pcOf(m) !== pcOf(best.m)) { best.res = 'bad'; best.lab = '✗'; showChip(`Tocaste ${nm(m)}; era ${nm(best.m)}${where(best.m)}`, 'bad'); }
-      else if (Math.abs(dt) <= best.okw) { best.res = 'ok'; const pf = Math.abs(dt) <= best.okw * .4; best.lab = pf ? '¡Perfecto!' : '¡Bien!'; showChip(`${best.lab} ${nm(best.m)}`, 'ok'); }
-      else { best.res = dt < 0 ? 'early' : 'late'; best.lab = dt < 0 ? 'Pronto' : 'Tarde'; showChip(dt < 0 ? `Un poco pronto · ${nm(best.m)}` : `Un poco tarde · ${nm(best.m)}`, best.res); }
+      if (!suya(best, m)) { best.res = 'bad'; best.lab = '✗'; showChip(`Tocaste ${nm(m)}; era ${nomDe(best)}${where(best)}`, 'bad'); }
+      else if (Math.abs(dt) <= best.okw) { best.res = 'ok'; const pf = Math.abs(dt) <= best.okw * .4; best.lab = pf ? '¡Perfecto!' : '¡Bien!'; showChip(`${best.lab} ${nomDe(best)}`, 'ok'); }
+      else { best.res = dt < 0 ? 'early' : 'late'; best.lab = dt < 0 ? 'Pronto' : 'Tarde'; showChip(dt < 0 ? `Un poco pronto · ${nomDe(best)}` : `Un poco tarde · ${nomDe(best)}`, best.res); }
       live(best.res);
       if (!isFret(inst)) { const k = inputEl.querySelector(`[data-m="${m}"]`); if (k) { const c = best.res === 'bad' ? 'oops' : 'good'; k.classList.remove('good', 'oops'); void k.offsetWidth; k.classList.add(c); setTimeout(() => k.classList.remove(c), 450); } }
       if (largo && best.res !== 'bad') {
         const D = aguanta(best.d * sec); best.vivo = true; best.f0 = Math.max(0, dt / sec); best.des = t; best.hasta = t - Math.max(0, dt) + D; best.man = D ? null : 'si'; best.lista = !D;
-        best.k = ([...dedos.values()].find(d => d.m === m) || {}).k || sitio(m) || sitio(best.m); if (D) llena(best.k); abajo.set(m, best);
+        best.k = ([...dedos.values()].find(d => d.m === m) || {}).k || sitio((best.ac || [best]).find(x => x.m === m) || best); if (D) llena(best.k); abajo.set(m, best);
       }
       markNext();
     }
@@ -3838,7 +4357,7 @@ const VIEWS = {
     function sube(m, t) {
       const n = abajo.get(m); if (!n) return; abajo.delete(m); n.vivo = false; if (n.k) n.k.classList.remove('man'); if (!st) return;
       if (!n.man && t >= n.hasta) n.man = 'si';
-      if (!n.man) { n.man = 'corta'; n.f1 = Math.max(n.f0, (t - st.t0) * bpm / 60 - n.b); n.rt = performance.now(); n.lab = 'Aguanta más'; if (n.res === 'ok') n.res = 'short'; showChip(`Aguanta más la ${esP ? 'tecla' : 'nota'} · ${nm(n.m)}`, 'short'); bola.di('¡Aguanta más!'); live('short'); }
+      if (!n.man) { n.man = 'corta'; n.f1 = Math.max(n.f0, (t - st.t0) * bpm / 60 - n.b); n.rt = performance.now(); n.lab = 'Aguanta más'; if (n.res === 'ok') n.res = 'short'; showChip(`Aguanta más la ${esP ? 'tecla' : 'nota'} · ${nomDe(n)}`, 'short'); bola.di('¡Aguanta más!'); live('short'); }
       markNext();
     }
     // Con el micrófono: ha empezado otra nota o se ha callado una (q); un ruido tomado por otra nota no suelta la que se mantiene
@@ -3847,7 +4366,7 @@ const VIEWS = {
     // tarda algo más de una décima en oír que se ha soltado: hasta entonces la nota no se da por buena
     const aguantan = now => abajo.forEach(n => { if (n.k) n.k.style.setProperty('--h', n.hasta > n.des ? Math.max(0, Math.min(1, (now - n.des) / (n.hasta - n.des))) : 1); if (!n.lista && now >= n.hasta) { n.lista = true; markNext(); } if (!n.man && now >= n.hasta + (st && mode === 'mic' ? retMic() + .15 : 0)) n.man = 'si'; });
     function tapNote(m) {
-      tone(m, null, .5, inst, .3); flash(m);
+      const c = st && cerca(hora() - .03), a = c && c.ac && suya(c, m) ? c : { m }; (a.ac || [a]).forEach((x, i) => tone(x.m, ac && a.ac ? ac.currentTime + i * .012 : null, .5, inst, a.ac ? .2 : .3)); flash(a); // en un acorde, un toque rasguea todas sus cuerdas
       if (mode === 'tap' || !Mic.on) judge(m, hora() - .03); // el toque en la pantalla tarda un poco en llegar
     }
     // Piano y bajo: cada dedo, tecla del ordenador o tecla MIDI (id) pulsa y suelta la suya, y suena mientras está abajo. Un teclado MIDI ya
@@ -3862,7 +4381,7 @@ const VIEWS = {
       if (d.k) d.k.classList.remove('hit'); sube(d.m, hora() - (d.midi ? 0 : .03));
     }
     // Al escuchar, la app pulsa cada tecla o traste y lo mantiene lo que dura la nota, para que se vea
-    const toca = (n, now, D) => { levanta('demo'); const k = sitio(n.m); if (k) k.classList.add('hit'); llena(k); dedos.set('demo', { m:n.m, k }); Object.assign(n, { vivo:true, man:null, lista:false, f0:0, k, des:now, hasta:now + D - saltoS(D), fin:now + D * .93 }); abajo.set(n.m, n); };
+    const toca = (n, now, D) => { const id = 'demo' + n.m; levanta(id); if (!esP) [...dedos.keys()].forEach(q => { if (String(q).startsWith('demo')) levanta(q); }); const k = sitio(n); if (k) k.classList.add('hit'); llena(k); dedos.set(id, { m:n.m, k }); Object.assign(n, { vivo:true, man:null, lista:false, f0:0, k, des:now, hasta:now + D - saltoS(D), fin:now + D * .93 }); abajo.set(n.m, n); };
     const sueltaTodo = () => [...dedos.keys()].forEach(levanta);
     inputEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.preventDefault(); if (largo) pulsa('p' + e.pointerId, +b.dataset.m, false, +b.dataset.s || 0, b); else tapNote(+b.dataset.m); });
     if (largo) {
@@ -3951,7 +4470,7 @@ const VIEWS = {
     // Lo que se ve sigue a la grabación (también si el tempo de la canción varía); con «Melodía», las notas suenan encima
     function audFollow(T, now, sec) {
       if (!audEl.paused && !audEl.seeking) { const est = now - (audMap.inv(audEl.currentTime) - off) * sec, dd = est - T.t0; T.t0 = Math.abs(dd) > .25 ? est : T.t0 + dd * .15; }
-      while (R.guide && T.k < notes.length && T.t0 + notes[T.k].b * sec < now + .25) { const n = notes[T.k++], t = T.t0 + n.b * sec; if (t > now - .06) sue(n.m, Math.max(now, t), n.d * sec * .9, .3, T.bus); }
+      while (R.guide && T.k < notes.length && T.t0 + notes[T.k].b * sec < now + .25) { const n = notes[T.k++], t = T.t0 + n.b * sec; if (t > now - .06) suena(n, Math.max(now, t), .9, .3, T.bus); }
     }
     $('#metro').onchange = e => { P.metro = e.target.checked; save(); };
     const co = coach($('#coach'), slowly ? 'Vamos despacio y en bucle. Con dos pasadas buenas seguidas, subo la velocidad.' : l && l.place ? 'Toca la pieza entera. Con un 80 % de precisión, empiezas en el nivel 2.' : hasSolo && deMezcla(song.audio) ? 'Esta tablatura es de toda la canción. Con el lápiz saco solo el bajo.' : rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : esP ? 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.' : largo ? 'Escucha primero. Luego mantén cada nota lo que dure.' : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y ¡a tocar!`, { quiet:!!arg.bpm });
@@ -3974,8 +4493,9 @@ const VIEWS = {
       if (!t || now - cLast < 2200) return;
       cLast = now; co.say(t, mood, { quiet:true });
     }
-    $('#rBand').onchange = e => R.band = e.target.checked;
-    function gWarn(f) { $('#gWarn').innerHTML = f != null ? `<div class="note">Separando el bajo de los demás instrumentos… ${Math.round(f * 100)} %</div>` : mode !== 'mic' ? '' : useAud() ? '<div class="note">Ponte auriculares: si no, el micrófono oye la canción y la da por tocada.</div>' : R.guide ? '<div class="note">Con la melodía sonando y el micrófono, usa auriculares: si suena por el altavoz, el micrófono la oye y te daría por buenas notas que no has tocado.</div>' : ''; }
+    $('#rBand').onchange = e => { R.band = e.target.checked; gWarn(); };
+    if ($('#rMano')) $('#rMano').onchange = e => { stopDemo(); go('practice', { ...arg, bpm, mode, from_:R.from, to:R.to, loop:R.loop, band:R.band, guide:R.guide, aud:R.audio, mano:+e.target.value }); };
+    function gWarn(f) { $('#gWarn').innerHTML = f != null ? `<div class="note">Separando el bajo de los demás instrumentos… ${Math.round(f * 100)} %</div>` : mode !== 'mic' ? '' : useAud() || (conB && R.band) ? '<div class="note">Ponte auriculares: si no, el micrófono oye la canción y la da por tocada.</div>' : R.guide ? '<div class="note">Con la melodía sonando y el micrófono, usa auriculares: si suena por el altavoz, el micrófono la oye y te daría por buenas notas que no has tocado.</div>' : ''; }
     $('#rGuide').onchange = e => { R.guide = e.target.checked; if (!rehearse) { P.guide = R.guide; save(); } gWarn(); };
     gWarn();
     if (rehearse) {
@@ -3985,16 +4505,16 @@ const VIEWS = {
       function tlDraw() {
         if (!tl || !tl.isConnected) return; const w = tl.clientWidth, h = 34, d = Math.min(2, devicePixelRatio || 1); tlc.width = w * d; tlc.height = h * d; tlc.style.height = h + 'px';
         const g = tlc.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-        const X = b => 8 + (w - 16) * b / (nBars * BB), ms = all.filter(n => n.m != null), lo = Math.min(...ms.map(n => n.m)), hi = Math.max(lo + 1, ...ms.map(n => n.m));
+        const X = b => 8 + (w - 16) * b / CO.ini(nBars), ms = all.filter(n => n.m != null), lo = Math.min(...ms.map(n => n.m)), hi = Math.max(lo + 1, ...ms.map(n => n.m));
         g.fillStyle = '#ffffff14'; rrect(g, 0, 0, w, h, 12); g.fill();
-        g.fillStyle = '#3fd1c02e'; g.fillRect(X((R.from - 1) * BB), 0, X(R.to * BB) - X((R.from - 1) * BB), h);
-        ms.forEach(n => { const inS = n.b >= (R.from - 1) * BB - 1e-9 && n.b < R.to * BB - 1e-9; g.globalAlpha = inS ? 1 : .3; g.fillStyle = isFret(inst) ? (BCOL[(pos(n.m) || { s:{ num:5 } }).s.num] || '#fbf5ee') : nCol(n.m); g.fillRect(X(n.b), 26 - (n.m - lo) / (hi - lo) * 18, Math.max(2, X(n.b + n.d) - X(n.b) - 1), 3); });
+        const a0 = CO.ini(R.from - 1), a1 = CO.ini(R.to); g.fillStyle = '#3fd1c02e'; g.fillRect(X(a0), 0, X(a1) - X(a0), h);
+        ms.forEach(n => { const inS = n.b >= a0 - 1e-9 && n.b < a1 - 1e-9; g.globalAlpha = inS ? 1 : .3; g.fillStyle = isFret(inst) ? (BCOL[(pos(n) || { s:{ num:5 } }).s.num] || '#fbf5ee') : nCol(n.m); g.fillRect(X(n.b), 26 - (n.m - lo) / (hi - lo) * 18, Math.max(2, X(n.b + n.d) - X(n.b) - 1), 3); });
         g.globalAlpha = 1;
-        $('#tlA').style.left = X((R.from - 1) * BB) + 'px'; $('#tlB').style.left = X(R.to * BB) + 'px';
-        $('#tlT').textContent = R.from === 1 && R.to === nBars ? tr('Toda la canción') : `${tr('Compases')} ${R.from}–${R.to}`;
+        $('#tlA').style.left = X(a0) + 'px'; $('#tlB').style.left = X(a1) + 'px';
+        $('#tlT').textContent = R.from <= B0 && R.to === nBars ? tr('Toda la canción') : `${tr('Compases')} ${R.from}–${R.to}`;
       }
       if (tl) {
-        const barAt = e => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(nBars, Math.round((e.clientX - r.left - 8) / (r.width - 16) * nBars))); };
+        const barAt = e => { const r = tl.getBoundingClientRect(); const b = (e.clientX - r.left - 8) / (r.width - 16) * CO.ini(nBars), i = Math.max(0, Math.min(nBars - 1, CO.de(Math.max(0, b)))); return i + (b - CO.ini(i) > CO.lar(i) / 2 ? 1 : 0); };
         const setAB = (k, b) => { if (st || demo) return; if (k === 'A') $('#rFrom').value = Math.max(1, Math.min(b + 1, R.to)); else $('#rTo').value = Math.max(R.from, Math.min(nBars, b)); fix(); };
         let drag = null;
         tl.addEventListener('pointerdown', e => { e.preventDefault(); const b = barAt(e); drag = e.target.id === 'tlA' ? 'A' : e.target.id === 'tlB' ? 'B' : Math.abs(b - (R.from - 1)) <= Math.abs(b - R.to) ? 'A' : 'B'; tl.setPointerCapture(e.pointerId); setAB(drag, b); });
@@ -4011,51 +4531,55 @@ const VIEWS = {
 
     // Una nota de la pieza. En el piano y en el bajo dura justo lo suyo, para que se oiga cuánto hay que mantenerla
     const sue = (m, t, d, vol, bus) => largo ? tecla(m, t, d, vol, bus, inst) : tone(m, t, d, inst, vol, bus);
-    // Todo el sonido de una sesión pasa por "bus": al parar se corta de golpe
-    function schedulePass(t0, bus) {
-      const sec = 60 / bpm;
-      if (P.metro !== false) for (let b = 0; b < total; b++) click(t0 + b * sec, b % BB === 0, R.band ? .03 : .04, bus);
-      if (R.band) {
-        const pat = BB === 3 ? DRUMS.vals : DRUMS[song && song.drums] || DRUMS.base;
+    const suena = (n, t, k, vol, bus) => { const L = n.ac || [n], v = vol / Math.sqrt(L.length > 1 ? L.length * .7 : n.jun > 1 ? n.jun * .8 : 1); L.forEach((x, i) => sue(x.m, t + i * .012, x.d * 60 / bpm * k, v, bus)); };
+    // Los demás instrumentos de la partitura: se lee el archivo guardado con la canción
+    let banda = null; const partLoad = conB ? (PARTE && PARTE.id === song.id ? Promise.resolve(PARTE.M) : AudioDB.get(song.id).then(v => new Promise(ok => setTimeout(() => ok(v && v.part ? leePartitura(v.part) : null), 60)))).then(M => {
+      if (M) { PARTE = { id:song.id, M }; banda = pBanda(M, song.part, song.part.tra || 0); } else if (app.contains(cv)) $('#mErr').insertAdjacentHTML('beforeend', '<div class="note err">No encuentro la partitura de esta canción en este móvil. Vuelve a elegirla con el lápiz para oír los demás instrumentos.</div>');
+    }).catch(() => {}) : null;
+    // Lo que suena se va pidiendo al móvil medio segundo antes: pedirle de golpe una canción entera lo ahoga. T: la sesión (st o demo)
+    const echa = T => { const c = ac.currentTime; while (T.q && T.q.length && T.q[T.q.length - 1][0] < c + .5) { const [t, f] = T.q.pop(); if (t > c - .06) f(Math.max(c, t)); } };
+    // Todo el sonido de una sesión pasa por "bus": al parar se corta de golpe. solo: sin metrónomo y con las notas de la pieza a ese volumen
+    function schedulePass(T, t0, solo) {
+      const flojo = () => { if (!T.bat) { T.bat = ac.createGain(); T.bat.gain.value = .55; T.bat.connect(T.bus); } return T.bat; }; // la batería de la banda, más floja que la que va sola
+      const sec = 60 / bpm, Q = [], bus = T.bus, pon = (b, f) => Q.push([t0 + b * sec, f]), dentro = n => n.b >= off - 1e-6 && n.b < off + total - 1e-6;
+      if (P.metro !== false && !solo) rayas({ co:CO, off, total }, 0, total, (b, c) => pon(b, t => click(t, c > 0, R.band ? .03 : .04, bus)));
+      if (R.band && otra.length) otra.forEach(n => { if (dentro(n)) pon(n.b - off, t => sue(n.m, t, n.d * sec * .92, .15, bus)); });
+      if (R.band && banda) banda.forEach(n => { if (dentro(n)) pon(n.b - off, n.v < 0 ? t => { const k = GOLPE[n.m]; if (k) drum(k, t, flojo()); } : t => voz(n.v, n.m, t, n.d * sec * .95, n.k, bus)); });
+      else if (R.band && !(mano && !conB)) {
         for (let b = 0; b < total; b += .25) {
-          const t = t0 + b * sec, i = Math.round(b * 4) % (BB * 4);
-          if (pat.h.includes(i)) drum('h', t, bus);
-          if (pat.k.includes(i)) drum('k', t, bus);
-          if (pat.s.includes(i)) drum('s', t, bus);
-          if (pat.g && pat.g.includes(i)) drum('g', t, bus);
+          const k = CO.de(b + off + 1e-6), i = Math.round((b + off - CO.ini(k)) * 4), pat = CO.lar(k) === 3 ? DRUMS.vals : DRUMS[song && song.drums] || DRUMS.base;
+          ['h', 'k', 's', 'g'].forEach(z => { if (pat[z] && pat[z].includes(i)) pon(b, t => drum(z, t, bus)); });
         }
         if (song && song.ch) {
           let b = 0;
           song.ch.forEach(([name, len]) => {
             const s0 = Math.max(b, off), s1 = Math.min(b + len, off + total);
-            if (s1 > s0) chordTones(name).forEach(m => tone(m, t0 + (s0 - off) * sec, (s1 - s0) * sec * .95, 'piano', .1, bus));
+            if (s1 > s0) pon(s0 - off, t => chordTones(name).forEach(m => tone(m, t, (s1 - s0) * sec * .95, 'piano', .1, bus)));
             b += len;
           });
         }
       }
-      if (R.guide) notes.forEach(n => sue(n.m, t0 + n.b * sec, n.d * sec * .9, .26, bus));
+      if (R.guide || solo) notes.forEach(n => pon(n.b, t => suena(n, t, solo ? .95 : .9, solo || .26, bus)));
+      T.q = (T.q || []).concat(Q).sort((a, b) => b[0] - a[0]); echa(T); // al revés: lo próximo, al final
     }
 
     $('#listen').onclick = async () => {
       if (demo) { stopDemo(); return; }
-      if (audLoad) await audLoad; if (st || demo || !app.contains(cv)) return;
+      if (audLoad) await audLoad; if (partLoad) await partLoad; if (st || demo || !app.contains(cv)) return;
       const c = ctx(), sec = 60 / bpm, bus = c.createGain(), aud = useAud(); bus.connect(salida(c));
       notes.forEach(n => n.res = null);
       ret = retSal(); demo = { t0: c.currentTime + 2 * sec, bus, raf:0, aud };
       if (aud) audStart(c.currentTime, demo, 2);
-      else {
-        notes.forEach(n => sue(n.m, demo.t0 + n.b * sec, n.d * sec * .95, .35, bus));
-        if (R.band) { const g = R.guide; R.guide = false; const mt = P.metro; P.metro = false; schedulePass(demo.t0, bus); R.guide = g; P.metro = mt; }
-      }
+      else schedulePass(demo, demo.t0, .35);
       $('#listen').textContent = 'Parar'; abre();
       if ((esP || (largo && mode === 'tap')) && !bola.on) { document.body.classList.add('playing'); if (soloTab) resize(); acerca(inputEl.querySelector('.next')); } // se ve el teclado o el mástil, y cuánto se mantiene cada nota
       showChip('Escucha y mira dónde se toca', 'demo', 2000);
       const tick = () => {
         if (!demo) return;
-        if (demo.aud) audFollow(demo, ac.currentTime, sec); ret += (retSal() - ret) * .05;
+        if (demo.aud) audFollow(demo, ac.currentTime, sec); else echa(demo); ret += (retSal() - ret) * .05;
         const now = hora(), beat = (now - demo.t0) / sec;
-        notes.forEach(n => { if (!n.res && now >= demo.t0 + n.b * sec) { n.res = 'demo'; if (largo) toca(n, now, n.d * sec); else flash(n.m, Math.max(180, n.d * sec * 900)); markNext(); } });
-        if (largo) { aguantan(now); if ([...abajo.values()].some(n => now >= n.fin)) levanta('demo'); }
+        notes.forEach(n => { if (!n.res && now >= demo.t0 + n.b * sec) { n.res = 'demo'; if (largo) toca(n, now, n.d * sec); else flash(n, Math.max(180, n.d * sec * 900)); markNext(); } });
+        if (largo) { aguantan(now); [...abajo.values()].forEach(n => { if (now >= n.fin) levanta('demo' + n.m); }); }
         if (beat > total + .5) { stopDemo(); return; }
         draw(); demo.raf = requestAnimationFrame(tick);
       };
@@ -4064,7 +4588,7 @@ const VIEWS = {
     function stopDemo() {
       if (!demo) return; clearTimeout(demo.tm); if (demo.aud) audEl.pause();
       try { const b = demo.bus; b.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => b.disconnect(), 100); } catch (e) {}
-      cancelAnimationFrame(demo.raf); demo = null; levanta('demo'); bola.leave(); if (!st) document.body.classList.remove('playing');
+      cancelAnimationFrame(demo.raf); demo = null; [...dedos.keys()].forEach(q => { if (String(q).startsWith('demo')) levanta(q); }); bola.leave(); if (!st) document.body.classList.remove('playing');
       if (!app.contains(cv)) return;
       notes.forEach(n => n.res = null); $('#listen').textContent = 'Escuchar primero'; markNext(); if (soloTab) resize(); else draw();
     }
@@ -4102,18 +4626,18 @@ const VIEWS = {
       cStreak = 0; cBad = 0; cAlmost = false; cLast = performance.now();
       co.say(esP ? '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.' : largo ? '¡Allá vamos! Toca cuando la nota llegue a la línea y mantenla lo que dure.' : '¡Allá vamos! Espera la cuenta y toca cuando la nota llegue a la línea.', null, { quiet:true });
       if (mode === 'mic' && !(await Mic.start()) && app.contains(cv)) await setMode('mic');
-      if (audLoad) await audLoad; if (st || !app.contains(cv)) return; // dos toques seguidos o ya en otra pantalla
+      if (audLoad) await audLoad; if (partLoad) await partLoad; if (st || !app.contains(cv)) return; // dos toques seguidos o ya en otra pantalla
       const c = ctx(), sec = 60 / bpm;
       notes.forEach(limpia); windows(sec); hechas = []; cola = bucle() ? copia(notes) : []; markNext();
       const bus = c.createGain(); bus.connect(salida(c)); ret = retSal();
-      const cta = BB * (BB < 4 && BB * sec < 1.5 ? 2 : 1); // se cuenta un compás; si es corto y va deprisa, dos
+      const cb = CO.de(off), pu = CO.pulso(cb), BB = CO.lar(cb), cta = BB * (BB < 4 && BB * sec < 1.5 ? 2 : 1); // se cuenta un compás; si es corto y va deprisa, dos
       if (useAud()) {
         st = { t0: c.currentTime + 9, running:true, bus, pass:1, next:true, aud:true };
         audStart(c.currentTime, st, cta);
       } else {
         st = { t0: c.currentTime + .3 + cta * sec, running:true, bus, pass:1, next:false };
-        for (let i = 0; i < cta; i++) click(c.currentTime + .3 + i * sec, i % BB === 0, .12, bus);
-        schedulePass(st.t0, bus);
+        for (let i = 0; i < cta - .01; i += pu) click(c.currentTime + .3 + i * sec, i % BB < .01, .12, bus);
+        schedulePass(st, st.t0);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
       awake(true); document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); if (soloTab) resize(); abre(); acerca(inputEl.querySelector('.next'));
@@ -4121,16 +4645,16 @@ const VIEWS = {
       if (matchMedia('(orientation:landscape) and (max-height:560px)').matches) requestAnimationFrame(() => { $('.stage').scrollIntoView({ block:'start' }); resize(); });
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
-      ['#rFrom', '#rTo', '#rBand', '#rGuide', '#rAud', '#rSolo', '#rLoop'].forEach(s => { if ($(s)) $(s).disabled = true; });
+      ['#rFrom', '#rTo', '#rBand', '#rGuide', '#rAud', '#rSolo', '#rLoop', '#rMano'].forEach(s => { if ($(s)) $(s).disabled = true; });
       const tarde = mode === 'mic' ? retMic() + .2 : 0, juzgadas = () => notes.every(n => n.res); // con el micrófono, una nota se reconoce un poco después de sonar
       const loop = () => {
         if (!st) return;
-        if (st.aud) audFollow(st, ac.currentTime, sec); ret += (retSal() - ret) * .05;
+        if (st.aud) audFollow(st, ac.currentTime, sec); else echa(st); ret += (retSal() - ret) * .05;
         const now = hora(), beat = (now - st.t0) / sec;
-        countEl.textContent = beat < 0 ? String(Math.ceil(-beat)) : ''; aguantan(now);
-        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w + tarde) { n.res = 'miss'; showChip(`No te he oído: era ${nm(n.m)}${where(n.m)}`, 'miss'); live('miss'); markNext(); } });
+        countEl.textContent = beat < 0 ? String(Math.ceil(-beat / pu)) : ''; aguantan(now);
+        notes.forEach(n => { if (!n.res && now > st.t0 + n.b * sec + n.w + tarde) { n.res = 'miss'; showChip(`No te he oído: era ${nomDe(n)}${where(n)}`, 'miss'); live('miss'); markNext(); } });
         if (R.loop && rehearse) {
-          if (!st.next && beat > total / 2) { schedulePass(st.t0 + total * sec, st.bus); st.next = true; }
+          if (!st.next && beat > total / 2) { schedulePass(st, st.t0 + total * sec); st.next = true; }
           if (beat >= total && juzgadas()) {
             const a = passAcc(); passes.push(a); st.lastRes = notes.map(n => n.res);
             fine = a >= 90 ? fine + 1 : 0;
@@ -4166,7 +4690,7 @@ const VIEWS = {
       }
       if (s > prevS) { P.done[keyId] = s; save(); }
       const none = cnt.miss === n, sum = none ? null : award({ id:keyId, s, prev:prevS, course:l ? P.inst : null, lvl:l ? levelOf(l) : null });
-      const badBars = [...new Set(notes.filter((x, i) => r[i] !== 'ok').map(x => Math.floor((x.b + off) / BB) + 1))];
+      const badBars = [...new Set(notes.filter((x, i) => r[i] !== 'ok').map(x => CO.de(x.b + off) + 1))];
       const early = r.filter(x => x === 'early').length, late = r.filter(x => x === 'late').length;
       let tip = badBars.length === 0 ? '¡Perfecto! Prueba a subir el tempo.' : `Repasa ${badBars.length === 1 ? 'el compás' : 'los compases'} ${badBars.slice(0, 5).join(', ')}.`;
       if (cnt.time > 1) tip += early > late ? ' Tiendes a adelantarte: escucha el metrónomo y espera a la línea.' : ' Tiendes a llegar tarde: mira la nota siguiente antes de que llegue.';
@@ -8137,11 +8661,11 @@ VIEWS.tuner = ({ l }) => {
 // ===== Vista «Bola»: la cabeza de Lola bota de nota en nota sobre las cuerdas, en horizontal y a pantalla completa =====
 // En el piano hay un carril por tecla. En el piano y en el bajo Lola se queda en cada nota mientras dura: va por encima de su barra y salta al acabar
 Object.assign(I18N.ca, { 'El volumen del móvil está bajo. Súbelo con los botones laterales.':'El volum del mòbil està baix. Apuja\'l amb els botons laterals.', 'El móvil está sin volumen. Súbelo con los botones laterales.':'El mòbil està sense volum. Apuja\'l amb els botons laterals.', 'Vista':'Vista', 'Bola':'Bola', 'Partitura':'Partitura', 'Cómo lo ves':'Com ho veus', 'Salir':'Sortir', 'al aire':'a l\'aire', 'Precisión':'Precisió', 'Muy corta':'Massa curta', 'Aguanta más':'Aguanta més', '¡Aguanta más!':'Aguanta més!', 'Aguanta más la tecla · {}':'Aguanta més la tecla · {}', 'Mantén cada tecla hasta que Lola salte':'Mantén cada tecla fins que la Lola salti', 'Aguanta más la nota · {}':'Aguanta més la nota · {}', 'Mantén cada nota hasta que Lola salte':'Mantén cada nota fins que la Lola salti', 'Mantén la nota hasta que se acabe.':'Mantén la nota fins que s\'acabi.', 'Mantén cada nota hasta que se acabe.':'Mantén cada nota fins que s\'acabi.', 'Escucha primero. Luego mantén cada nota lo que dure.':'Escolta primer. Després mantén cada nota el que duri.', '¡Allá vamos! Toca cuando la nota llegue a la línea y mantenla lo que dure.':'Som-hi! Toca quan la nota arribi a la línia i mantén-la el que duri.', 'Mantén la tecla hasta que se acabe la nota.':'Mantén la tecla fins que s\'acabi la nota.', 'Mantén cada tecla hasta que se acabe la nota.':'Mantén cada tecla fins que s\'acabi la nota.', 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.':'Escolta primer. Després toca i mantén cada tecla el que duri la nota.', '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.':'Som-hi! Toca quan la nota arribi a la línia i mantén la tecla el que duri.', 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba.':'Mantén cada tecla el que duri la seva nota: la Lola salta quan s\'acaba.', 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).':'Amb la bola, posa el mòbil en horitzontal: la Lola bota sobre la corda que toca i el número és el trast (0 = a l\'aire).' }); I18_PAT = I18_RX = null;
-const BCOL = ['', '#ff7fa8', '#ffd23a', '#ff9d52', '#8fb8ff', '#f4e3c8', '#c39bff'];
+const BCOL = ['', '#ff7fa8', '#ffd23a', '#ff9d52', '#8fb8ff', '#f4e3c8', '#c39bff', '#7fe08a', '#ffb0a0'];
 const BRES = { ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', short:'#7db8ff', bad:'#ff4d6d', miss:'#7a6a8c', demo:'#a89bff' };
 const BOLAS = {}; let bolaCar = null;
 const bolaCaras = () => bolaCar || (bolaCar = Promise.all([['n', 'calma'], ['ok', 'bien'], ['bad', 'uy'], ['big', 'fiesta']].map(async ([k, m]) => { BOLAS[k] = await svgImg(lolaSVG(m, { head:1 }).replace('<svg ', '<svg width="240" height="240" ')); })));
-// o: { inst, notes(), todas(), ini(), fin(), total(), bpb, chords, off(), onExit(), onTap(cuerda, dedo) }; en el piano y en el bajo, además,
+// o: { inst, notes(), todas(), ini(), fin(), total(), co (compases), chords, off(), onExit(), onTap(cuerda, dedo) }; en el piano y en el bajo, además,
 // salto(d): lo que dura el salto al acabar una nota de d tiempos; y en el piano, guia(): el teclado solo enseña qué tecla es, no se toca
 function bolaView(o) {
   const K = o.inst === 'piano', Q = !!o.salto, NS = K ? 0 : strsOf(o.inst).length, dl = Array.from({ length:44 }, (_, k) => [((k * 7919 + 13) % 997) / 997, ((k * 6271 + 37) % 991) / 991, 1 + k % 3]);
@@ -8149,7 +8673,9 @@ function bolaView(o) {
   // Piano: un carril por tecla blanca, de la más grave a la más aguda que se toca (c0 a c1); las negras van entre dos
   let c0 = 0, c1 = 4; const carril = m => SH[pcOf(m)] ? stepOf(m - 1) + .5 : stepOf(m), blanca = c => (Math.floor(c / 7) + 1) * 12 + [0, 2, 4, 5, 7, 9, 11][c % 7];
   const carriles = () => { const C = o.notes().map(n => carril(n.m)); c0 = Math.floor(Math.min(...C)); c1 = Math.max(c0 + 4, Math.ceil(Math.max(...C))); };
-  const pos = m => K ? { s:{ num:carril(m) } } : fretPos(m, o.inst), kh = () => !K ? 0 : Math.round(o.guia() ? Math.max(58, Math.min(120, H * .2)) : Math.max(84, Math.min(200, H * .3)));
+  // Los sitios de cada nota se calculan una vez. pos: de un acorde, el de su nota más aguda, que es donde se posa Lola
+  const SI = new WeakMap(), sitios = n => { let s = SI.get(n); if (!s) SI.set(n, s = K ? [{ s:{ num:carril(n.m) } }] : lugares(n, o.inst)); return s; }, pos = n => { const s = sitios(n); return s[s.length - 1]; };
+  const kh = () => !K ? 0 : Math.round(o.guia() ? Math.max(58, Math.min(120, H * .2)) : Math.max(84, Math.min(200, H * .3)));
   const land = () => { try { if (window.AndroidApp && AndroidApp.orient) { AndroidApp.orient('land'); return true; } } catch (e) {} return false; };
   const size = () => {
     if (!el) return; el.classList.toggle('rot', innerHeight > innerWidth * 1.05 && (!V.nat || V.slow)); W = el.clientWidth; H = el.clientHeight; if (K) el.style.setProperty('--kh', kh() + 'px');
@@ -8160,7 +8686,7 @@ function bolaView(o) {
   const ys = n => { if (K) { const m = alt() / 2 + 5; return hor() + m + (bot() - hor() - 2 * m) * (c1 - n) / (c1 - c0); } const a = hor() + (bot() - hor()) * .1, b = bot() - (bot() - hor()) * .11, u = (n - 1) / (NS - 1); return a + (b - a) * (u * .82 + u * u * .18); };
   const kx = y => (K ? .9 : .8) + (K ? .2 : .34) * (y - hor()) / Math.max(1, bot() - hor());
   const phx = () => Math.round(o.chords && CHORD_SH[o.inst] ? Math.max(W * .27, 258) : W * .27); // que los diagramas de acordes no tapen a Lola
-  const ppb = () => { let m = 9; const N = o.notes(); for (let i = 1; i < N.length; i++) { const d = N[i].b - N[i - 1].b; if (d > .01) m = Math.min(m, d); } return Math.max(W / 6.2, Math.min(W / 3.2, 50 / m)); };
+  let jun = { N:null, m:9 }, mini = {}; const ppb = () => { const N = o.notes(); if (jun.N !== N) { let m = 9; for (let i = 1; i < N.length; i++) { const d = N[i].b - N[i - 1].b; if (d > .01) m = Math.min(m, d); } jun = { N, m }; } return Math.max(W / 6.2, Math.min(W / 3.2, 50 / jun.m)); };
   // Piano y bajo: la nota es una barra tan larga como dura. Lo que pasa por la línea con la nota mantenida se queda encendido, con una
   // raya blanca que avanza; lo que pasa sin tocarla se apaga. x: donde empieza; u: tiempos desde entonces; pt: píxeles por tiempo; p: cuerda y traste
   function barra(n, x, y, w, hh, sig, u, pt, p) {
@@ -8169,7 +8695,7 @@ function bolaView(o) {
     g.save(); rrect(g, x0, y - h2, w, hh, h2); g.clip(); g.fillStyle = neg ? '#1b1024' : col; g.fillRect(x0, y - h2, w, hh); if (!neg) { g.fillStyle = '#ffffff38'; rrect(g, x0 + 5, y - h2 + 3, Math.max(8, w - 10), hh * .24, hh * .12); g.fill(); }
     if (u > 0 && n.res !== 'miss') { g.fillStyle = '#1b1024a6'; if (a > x0) g.fillRect(x0, y - h2, a - x0, hh); if (xl > Math.max(z, x0)) g.fillRect(Math.max(z, x0), y - h2, xl - Math.max(z, x0), hh); if (z > a) { if (neg) { g.fillStyle = col; g.fillRect(a, y - h2, z - a, hh); } g.fillStyle = '#fffffff0'; rrect(g, Math.max(a, x), y - hh * .13, Math.max(2, z - Math.max(a, x)), hh * .26, hh * .13); g.fill(); } }
     // Bajo: detrás del traste, el nombre de la nota; en blanco donde la barra se ha apagado
-    if (!K && w > hh * 2.1) { const t = c => { g.fillStyle = c; g.fillText(nm(n.m), x + h2 + 4, y + hh * .15); }; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; t('#1b1024'); if (u > 0 && n.res !== 'miss') [[x0, a], [Math.max(z, x0), xl]].forEach(([i, f]) => { if (f <= i) return; g.save(); g.beginPath(); g.rect(i, y - h2, f - i, hh); g.clip(); t('#fff'); g.restore(); }); }
+    if (!K && w > hh * 2.1) { const t = c => { g.fillStyle = c; g.fillText(nm(p.s.m + p.f), x + h2 + 4, y + hh * .15); }; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; t('#1b1024'); if (u > 0 && n.res !== 'miss') [[x0, a], [Math.max(z, x0), xl]].forEach(([i, f]) => { if (f <= i) return; g.save(); g.beginPath(); g.rect(i, y - h2, f - i, hh); g.clip(); t('#fff'); g.restore(); }); }
     g.restore();
     if (neg) { g.strokeStyle = col; g.lineWidth = 2.5; rrect(g, x0 + 1.2, y - h2 + 1.2, w - 2.4, hh - 2.4, h2 - 1.2); g.stroke(); }
     if (sig) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x0, y - h2, w, hh, h2); g.stroke(); }
@@ -8208,9 +8734,10 @@ function bolaView(o) {
       // Montes que pasan despacio
       [['#6b2f8f', .16, 26, 210], ['#431f74', .32, 15, 150]].forEach(([c, v, h, l]) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, hy); for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, hy - h * (.55 + .45 * Math.sin((x + beat * P1 * v) / l * 6.283)) - h * .25 * Math.sin((x + beat * P1 * v) / l * 14)); g.lineTo(W, hy); g.fill(); });
       // Tiempos y compases
-      for (let b = Math.floor(beat - px / P1 * 1.4); b <= beat + (W - px) / P1 * 1.4 + 1; b++) { if (b < T0 || b > T1) continue; const m = b % o.bpb === 0; g.strokeStyle = m ? '#ffffff66' : '#ffffff1c'; g.lineWidth = m ? 3 : 1.5; g.beginPath(); g.moveTo(X(b, hy), hy); g.lineTo(X(b, by), by); g.stroke(); if (m && b < T1) { g.fillStyle = '#ffffff88'; g.font = '700 12px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(String(((b + tot) % tot + o.off()) / o.bpb + 1), X(b, by) + 6, by - 5); } }
+      const raya = (b, m) => { g.strokeStyle = m ? '#ffffff66' : '#ffffff1c'; g.lineWidth = m ? 3 : 1.5; g.beginPath(); g.moveTo(X(b, hy), hy); g.lineTo(X(b, by), by); g.stroke(); if (m > 0) { g.fillStyle = '#ffffff88'; g.font = '700 12px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(String(m), X(b, by) + 6, by - 5); } };
+      rayas({ co:o.co, off:o.off(), total:tot, ini:T0, fin:T1 }, beat - px / P1 * 1.4 - 1, beat + (W - px) / P1 * 1.4 + 1, raya); raya(T1, -1);
       // Acordes que acompañan
-      if (o.chords) for (let v = T0; v < T1; v += tot) { let b = -o.off(); o.chords.forEach(([n, len]) => { const x = px + (b + v - beat) * P1 * .8; if (b >= 0 && b < tot && x > -60 && x < W + 60) { const t = chordLabel(n), act = beat >= b + v && beat < b + v + len; g.font = '800 17px Outfit, sans-serif'; const w = g.measureText(t).width + 22; g.fillStyle = act ? '#ffd23a' : '#ffffff26'; rrect(g, x, 50, w, 28, 14); g.fill(); g.fillStyle = act ? '#1b1024' : '#fff'; g.textAlign = 'left'; g.fillText(t, x + 11, 70); } b += len; }); }
+      if (o.chords) for (let v = T0; v < T1; v += tot) { let b = -o.off(); o.chords.forEach(([n, len]) => { const x = px + (b + v - beat) * P1 * .8; if (n && b >= 0 && b < tot && x > -60 && x < W + 60) { const t = chordLabel(n), act = beat >= b + v && beat < b + v + len; g.font = '800 17px Outfit, sans-serif'; const w = g.measureText(t).width + 22; g.fillStyle = act ? '#ffd23a' : '#ffffff26'; rrect(g, x, 50, w, 28, 14); g.fill(); g.fillStyle = act ? '#1b1024' : '#fff'; g.textAlign = 'left'; g.fillText(t, x + 11, 70); } b += len; }); }
       // Línea de tocar
       let a = g.createLinearGradient(0, hy, 0, by); a.addColorStop(0, '#ff6a3d00'); a.addColorStop(.25, '#ff6a3d'); a.addColorStop(1, '#ff6a3d'); g.fillStyle = a; g.fillRect(px - 2.5, hy, 5, by - hy);
       // Cuerdas
@@ -8218,25 +8745,27 @@ function bolaView(o) {
       if (K) for (let c = c0; c <= c1; c++) { const y = ys(c), v = vib[c] ? Math.max(0, 1 - (now - vib[c]) / 500) : 0; g.fillStyle = nCol(blanca(c)); g.globalAlpha = .4 + .6 * v; g.fillRect(0, y - 1.25 + (v ? Math.sin(now / 9) * 2.5 * v : 0), W, 2.5); g.globalAlpha = 1; }
       // Notas
       const hh = K ? alt() : Math.min(46, (ys(2) - ys(1)) * .92 + 4); let next = null;
-      TN.forEach(n => { if (!next && n.b >= beat - .02) next = n; });
-      for (let i = TN.length - 1; i >= 0; i--) { const n = TN[i], p = pos(n.m); if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
+      next = TN.find(n => n.b >= beat - .02) || null; const k0 = P1 * (K ? .9 : .8), b0 = beat - (px + hh + 12) / k0, b1 = beat + (W + 12 - px) / k0; // de b0 a b1: lo que se ve
+      for (let i = TN.length - 1; i >= 0; i--) { const n = TN[i]; if (n.b > b1 || n.b + n.d < b0) continue; const PS = sitios(n); for (let j = 0; j < PS.length; j++) { const p = PS[j]; if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
         const col = n.res ? BRES[n.res] : BCOL[p.s.num], h2 = hh / 2; g.globalAlpha = n.res === 'miss' ? .6 : 1;
         if (Q) { barra(n, x, y, w, hh, n === next, beat - n.b, P1 * kx(y), p); if (!K && (n.vivo || (n.res === 'demo' && beat < n.b + n.d))) vib[p.s.num] = Math.max(vib[p.s.num] || 0, now - 250); } else {
         g.fillStyle = '#00000050'; rrect(g, x - h2, y - h2 + 5, w, hh, h2); g.fill(); g.fillStyle = col; rrect(g, x - h2, y - h2, w, hh, h2); g.fill(); g.fillStyle = '#ffffff38'; rrect(g, x - h2 + 5, y - h2 + 4, Math.max(8, w - 10), hh * .28, hh * .14); g.fill();
         if (n === next) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x - h2, y - h2, w, hh, h2); g.stroke(); }
         g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, h2 - 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 ${Math.round(hh * .66)}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + hh * .235);
-        if (w > hh * 2.1) { g.fillStyle = '#1b1024'; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; g.fillText(nm(n.m), x + h2 + 4, y + hh * .15); } } g.globalAlpha = 1;
+        if (w > hh * 2.1) { g.fillStyle = '#1b1024'; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; g.fillText(nm(p.s.m + p.f), x + h2 + 4, y + hh * .15); } } g.globalAlpha = 1;
         // Resultado nuevo: anillo, cara y racha
-        if (n.res && seen.get(n) !== n.res) { seen.set(n, n.res); if (n.res !== 'miss') vib[Math.floor(p.s.num)] = now; fx.push({ t:now, y, c:col, ok:n.res === 'ok' || n.res === 'demo' }); const mal = n.res === 'bad' || n.res === 'miss' || n.res === 'short'; if (n.res === 'ok') combo++; else if (mal) combo = 0; best = Math.max(best, combo); face = n.res === 'ok' ? combo >= 8 ? 'big' : 'ok' : mal ? 'bad' : 'n'; faceT = now; } else if (!n.res && seen.has(n)) seen.delete(n); }
+        if (n.ac && n.res && n.res !== 'miss' && seen.get(n) !== n.res) vib[p.s.num] = now; if (j < PS.length - 1) continue;
+        if (n.res && seen.get(n) !== n.res) { seen.set(n, n.res); if (n.res !== 'miss') vib[Math.floor(p.s.num)] = now; fx.push({ t:now, y, c:col, ok:n.res === 'ok' || n.res === 'demo' }); const mal = n.res === 'bad' || n.res === 'miss' || n.res === 'short'; if (n.res === 'ok') combo++; else if (mal) combo = 0; best = Math.max(best, combo); face = n.res === 'ok' ? combo >= 8 ? 'big' : 'ok' : mal ? 'bad' : 'n'; faceT = now; } else if (!n.res && seen.has(n)) seen.delete(n); } }
       // Nombres de las cuerdas. En el piano y en el bajo las notas que salen son del mismo color que el nombre: detrás va un fondo casi opaco
       a = g.createLinearGradient(0, 0, Q ? 60 : 54, 0); a.addColorStop(0, Q ? '#170a33' : '#170a33ee'); if (Q) a.addColorStop(.62, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, Q ? 60 : 54, by - hy);
       if (K) { const e = ys(c0) - ys(c0 + 1), f = Math.round(Math.max(10, Math.min(15, e * 1.05))); g.font = `800 ${f}px Outfit, sans-serif`; g.textAlign = 'left'; for (let c = c0; c <= c1; c++) { if (e < 9.5 && (c - c0) % 2) continue; g.fillStyle = nCol(blanca(c)); g.fillText(nm(blanca(c)), 10, ys(c) + f * .35); } }
       else strsOf(o.inst).forEach(s => { g.fillStyle = BCOL[s.num]; g.font = '800 15px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(nm(s.m), 10, ys(s.num) + 5); });
       // La bola: cae justo en cada nota. En el piano y en el bajo no salta hasta e, cuando la nota se acaba
-      const pts = []; let L = null; TN.forEach(n => { const p = pos(n.m); if (p && !(L && n.b - L.b < .01)) { L = { b:n.b, y:ys(p.s.num), n }; pts.push(L); } });
+      const pts = []; let L = null, i0 = 0, i1 = TN.length; while (i0 + 1 < i1 && TN[i0 + 1].b < beat - 2) i0++; while (i0 && TN[i0].b - TN[i0 - 1].b < .01) i0--; while (i1 > i0 + 2 && TN[i1 - 2].b > beat + 5) i1--; // las notas de alrededor
+      TN.slice(i0, i1).forEach(n => { const p = pos(n); if (!p) return; if (L && n.b - L.b < .01) { if (K && n.m > L.n.m) { L.y = ys(p.s.num); L.n = n; } return; } L = { b:n.b, y:ys(p.s.num), n }; pts.push(L); }); // con varias teclas a la vez, Lola va con la más aguda
       if (Q) pts.forEach((p, i) => { const q = pts[i + 1]; p.e = q ? Math.max(p.b, Math.min(p.b + p.n.d, q.b - o.salto(p.n.d))) : p.b + p.n.d; });
       if (pts.length) {
-        const f = pts[0], z = pts[pts.length - 1]; for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); pts.push({ b:Math.max(T1, z.b + 1, (z.e || 0) + .4), y:z.y }, { b:Math.max(T1, z.b + 1, (z.e || 0) + .4) + 1, y:z.y });
+        const f = pts[0], z = pts[pts.length - 1]; if (!i0) for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); if (i1 === TN.length) pts.push({ b:Math.max(T1, z.b + 1, (z.e || 0) + .4), y:z.y }, { b:Math.max(T1, z.b + 1, (z.e || 0) + .4) + 1, y:z.y });
         const R = Math.max(19, Math.min(29, H * (K || NS > 4 ? .062 : .075))), at = b => { let i = 0; while (i < pts.length - 2 && pts[i + 1].b <= b) i++; const p = pts[i], q = pts[i + 1], e = p.e || p.b; if (b < e) return { y:p.y, g:p.y, u:0, d:e - p.b, n:p.n, a:b - p.b, z:e - b }; const d = q.b - e, u = Math.max(0, Math.min(1, (b - e) / d)), y = p.y + (q.y - p.y) * u, h = Math.min(Math.min(p.y, q.y) - hh * .42 - R * 2.1 - 4, 34 + Math.min(d, 2) * H * .17); return { y:y - Math.max(10, h) * 4 * u * (1 - u), g:y, u, d }; };
         for (let k = -14; k <= 46; k++) { const b = Math.round(beat * 14) / 14 + k / 14; if (b < pts[0].b) continue; const q = at(b); if (q.n) continue; const x = px + (b - beat) * P1 * kx(q.g); if (x < 0 || x > W) continue; g.fillStyle = k < 0 ? '#ffd23a' : '#fff'; g.globalAlpha = k < 0 ? .5 + k / 30 : Math.max(0, .75 - k / 62); g.beginPath(); g.arc(x, q.y - hh * .42 - R * .5, k < 0 ? 3.2 + k * .12 : 2.3, 0, 7); g.fill(); } g.globalAlpha = 1;
         const q = at(beat), low = q.n ? Math.min(q.a, q.z) : Math.min(q.u, 1 - q.u) * q.d, sq = low < .09 ? 1 - .28 * (1 - low / .09) : q.n ? 1 + .03 * Math.sin(now / 70) : 1 + .06 * Math.sin(q.u * 3.14), sue = !!q.n && (q.n.vivo || q.n.res === 'demo');
@@ -8249,10 +8778,14 @@ function bolaView(o) {
         if (globo && now - globo.t < 1300) { const u = (now - globo.t) / 1300, s = Math.min(1, u * 9), bx = px + R * 1.5, bh = 26, by2 = Math.max(4 + bh / 2, q.y - hh * .42 - R * 1.1); g.font = '800 15px Outfit, sans-serif'; const bw = g.measureText(globo.txt).width + 22; g.save(); g.globalAlpha = u > .8 ? (1 - u) * 5 : 1; g.translate(bx, by2); g.scale(s, s); g.fillStyle = '#fbf5ee'; g.beginPath(); g.moveTo(-9, 5); g.lineTo(6, -5); g.lineTo(6, 8); g.fill(); rrect(g, 0, -bh / 2, bw, bh, 13); g.fill(); g.fillStyle = '#1b1024'; g.textAlign = 'left'; g.fillText(globo.txt, 11, 5); g.restore(); }
       }
       // Marcador
-      const ok = N.filter(n => n.res === 'ok' && (!Q || n.man)).length, done = N.filter(n => n.res && n.res !== 'demo').length; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 30px Outfit, sans-serif'; { g.font = '700 17px Outfit, sans-serif'; const wz = g.measureText('/' + N.length).width; g.font = '800 30px Outfit, sans-serif'; g.fillText(String(ok), W - 21 - wz, 38); } g.font = '700 17px Outfit, sans-serif'; g.fillStyle = '#ffffffaa'; g.fillText('/' + N.length, W - 18, 38);
+      let ok = 0; for (const n of N) if (n.res === 'ok' && (!Q || n.man)) ok++; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 30px Outfit, sans-serif'; { g.font = '700 17px Outfit, sans-serif'; const wz = g.measureText('/' + N.length).width; g.font = '800 30px Outfit, sans-serif'; g.fillText(String(ok), W - 21 - wz, 38); } g.font = '700 17px Outfit, sans-serif'; g.fillStyle = '#ffffffaa'; g.fillText('/' + N.length, W - 18, 38);
       if (combo >= 3) { g.textAlign = 'left'; g.fillStyle = '#ffd23a'; g.font = `800 ${28 + Math.min(12, combo)}px Outfit, sans-serif`; g.fillText('×' + combo, 74, 42); }
       // Avance de la pieza, con las notas en pequeño
-      const bx = 20, bw = W - 40, bz = by + (K ? 4 : 10), bh = K ? 12 : 26; g.fillStyle = '#ffffff17'; rrect(g, bx, bz, bw, bh, bh / 2); g.fill(); g.save(); rrect(g, bx, bz, bw, bh, bh / 2); g.clip(); g.fillStyle = '#ffffff2e'; g.fillRect(bx, bz, bw * Math.max(0, Math.min(1, beat / tot)), bh); N.forEach(n => { const p = pos(n.m); if (!p) return; g.fillStyle = n.res ? BRES[n.res] : K ? nCol(n.m) : BCOL[p.s.num]; g.fillRect(bx + 8 + n.b / tot * (bw - 16), K ? bz + 1.5 + (c1 - p.s.num) * (bh - 5) / (c1 - c0) : bz + 4 + (p.s.num - 1) * (bh - 11) / (NS - 1), Math.max(3, n.d / tot * (bw - 16) - 1.5), K ? 2.4 : 3.4); }); g.restore(); g.fillStyle = '#ff6a3d'; g.fillRect(bx + 8 + Math.max(0, Math.min(1, beat / tot)) * (bw - 16) - 1.5, bz - 3, 4, bh + 6);
+      const bx = 20, bw = W - 40, bz = by + (K ? 4 : 10), bh = K ? 12 : 26; g.fillStyle = '#ffffff17'; rrect(g, bx, bz, bw, bh, bh / 2); g.fill(); g.save(); rrect(g, bx, bz, bw, bh, bh / 2); g.clip(); g.fillStyle = '#ffffff2e'; g.fillRect(bx, bz, bw * Math.max(0, Math.min(1, beat / tot)), bh);
+      // Las notas en pequeño van en un dibujo aparte: en cada cuadro solo se repasan las que cambian de color
+      const y0 = Math.floor(bz * dp); if (mini.N !== N || mini.w !== cv.width || mini.y !== y0) { const c = document.createElement('canvas'); c.width = cv.width; c.height = Math.ceil(bh * dp) + 2; mini = { N, w:cv.width, y:y0, c, g:c.getContext('2d'), r:[] }; mini.g.setTransform(dp, 0, 0, dp, 0, -y0); }
+      N.forEach((n, i) => { const r = n.res || ''; if (mini.r[i] === r) return; mini.r[i] = r; const p = pos(n); if (!p) return; mini.g.fillStyle = r ? BRES[r] : K ? nCol(n.m) : BCOL[p.s.num]; mini.g.fillRect(bx + 8 + n.b / tot * (bw - 16), K ? bz + 1.5 + (c1 - p.s.num) * (bh - 5) / (c1 - c0) : bz + 4 + (p.s.num - 1) * (bh - 11) / (NS - 1), Math.max(3, n.d / tot * (bw - 16) - 1.5), K ? 2.4 : 3.4); });
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(mini.c, 0, y0); g.setTransform(dp, 0, 0, dp, 0, 0); g.restore(); g.fillStyle = '#ff6a3d'; g.fillRect(bx + 8 + Math.max(0, Math.min(1, beat / tot)) * (bw - 16) - 1.5, bz - 3, 4, bh + 6);
     }
   };
   return V;
