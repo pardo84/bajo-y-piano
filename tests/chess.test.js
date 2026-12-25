@@ -3,8 +3,8 @@
 const fs = require('fs');
 const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const a = html.indexOf('// ===== Ajedrez: reglas completas ====='), b = html.indexOf('// Dibujo de las piezas');
-const E = new Function('const LESSONS = {};\n' + html.slice(a, b) +
-  ';return { LESSONS, TRAIN, CLEVELS, START_POS, chessPos, mkState, genMoves, makeMove, gameStatus, inCheck, moveStr, mateIn2Moves, aiMove };')();
+const E = new Function('const LESSONS = {}, I18N = { ca:{} };\n' + html.slice(a, b) +
+  ';return { LESSONS, TRAIN, CLEVELS, START_POS, chessPos, mkState, genMoves, makeMove, gameStatus, inCheck, moveStr, mateIn2Moves, aiMove, insufficient, posKey, sqIdx };')();
 let bad = 0;
 const fail = m => { bad++; console.log('FALLO', m); };
 const perft = (st, d) => d === 0 ? 1 : E.genMoves(st).reduce((n, m) => n + perft(E.makeMove(st, m), d - 1), 0);
@@ -21,15 +21,23 @@ for (const l of [...E.LESSONS.ajedrez, ...E.TRAIN]) {
       return goal === 'check' ? E.inCheck(n.b, 'b') : goal === 'mate' ? E.gameStatus(n) === 'mate' : goal === 'promote' ? m.pr : z.sol.includes(E.moveStr(m)); });
     if (!ok.length) fail(`${l.id}/${k}: sin solución (${goal})`);
     if (z.sol && ok.length !== z.sol.length) fail(`${l.id}/${k}: alguna solución no es legal`);
+    // La explicación nombra piezas que están de verdad en esa casilla (también en los problemas reflejados)
+    for (const [, pz, sq] of (z.why || '').matchAll(/(dama|torre|alfil|caballo|rey|peón) de ([a-h][1-8])/g)) if ((st.b[E.sqIdx(sq)] || '').toLowerCase() !== { dama:'q', torre:'r', alfil:'b', caballo:'n', rey:'k', 'peón':'p' }[pz]) fail(`${l.id}/${k}: no hay ${pz} en ${sq}: «${z.why}»`);
     if (goal === 'mate2' && ms.some(m => E.gameStatus(E.makeMove(st, m)) === 'mate')) fail(`${l.id}/${k}: tiene mate en 1`);
   });
   if (l.type === 'cline') { let st = E.mkState(E.chessPos(E.START_POS), 'w', 'KQkq');
     l.moves.split(' ').forEach(s => { const m = E.genMoves(st).find(x => E.moveStr(x) === s); if (!m) fail(`${l.id}: ${s} no es legal`); else st = E.makeMove(st, m); }); }
 }
-// El móvil da mate con dama y rey contra rey
-let st = E.mkState(E.chessPos('Ke1 Qd1 ke5'), 'w'), n = 0;
-while (!E.gameStatus(st) && n < 80) { st = E.makeMove(st, E.aiMove(st, st.turn === 'w' ? 3 : 2)); n++; }
-if (E.gameStatus(st) !== 'mate') fail('el móvil no da mate con dama: ' + E.gameStatus(st));
+// Tablas por falta de piezas y posiciones repetidas
+[['Kg1 kg8', true], ['Kg1 Nc3 kg8', true], ['Kg1 Bf1 kg8 bc8', true], ['Kg1 Bf1 kg8 bf8', false], ['Kg1 Rf1 kg8', false], ['Kg1 Pa2 kg8', false]].forEach(([pos, w]) => { if (E.insufficient(E.chessPos(pos)) !== w) fail(`piezas insuficientes en «${pos}»: se esperaba ${w}`); });
+{ const k = (pos, ep) => E.posKey(E.mkState(E.chessPos(pos), 'b', '', ep)); // comer al paso solo distingue la posición si se puede hacer
+  if (k('Kg1 Pe4 kg8 pa5', 'e3') !== k('Kg1 Pe4 kg8 pa5')) fail('la posición cambia por una captura al paso imposible');
+  if (k('Kg1 Pe4 kg8 pd4', 'e3') === k('Kg1 Pe4 kg8 pd4')) fail('la posición no distingue una captura al paso posible'); }
+// El móvil da mate con dama y rey contra rey, en difícil y en medio, sin repetir jugadas
+let n = 0;
+for (const lv of [3, 2]) { let st = E.mkState(E.chessPos('Ke1 Qd1 ke5'), 'w'), h = 0, end; const reps = { [E.posKey(st)]:1 };
+  while (!end && h < 100) { st = E.makeMove(st, E.aiMove(st, st.turn === 'w' ? lv : 2, st.turn === 'w' ? reps : null)); h++; const k = E.posKey(st); reps[k] = (reps[k] || 0) + 1; end = E.gameStatus(st) || (reps[k] > 2 ? 'rep' : null); }
+  if (end !== 'mate') fail(`el móvil no da mate con dama en el nivel ${lv}: ${end}`); if (lv === 3) n = h; }
 console.log(`${E.LESSONS.ajedrez.length} lecciones de ajedrez en ${E.CLEVELS.length} niveles · ${E.TRAIN.reduce((n, l) => n + l.puzzles.length, 0)} mates típicos · mate con dama en ${n} medias jugadas`);
 console.log(bad ? `${bad} fallos` : 'Todo correcto');
 process.exit(bad ? 1 : 0);
