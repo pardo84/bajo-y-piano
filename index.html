@@ -306,7 +306,7 @@ details.lvl .list{margin-top:6px}
 .mart{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-weight:800;font-size:28px;color:var(--dk)}.mart span{background:#ffffff55;border-radius:14px;text-align:center;padding:8px 0}
 .mq{font-size:24px;font-weight:800;text-align:center;line-height:1.25}
 .mvwrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.mvwrap:empty{display:none}
-.mvis{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:288px;font-size:34px;line-height:1.1;padding:6px 8px;background:#ffffff10;border-radius:14px}
+.mvwrap:has(>.mvis+.mvis+.mvis)>.mvis{max-width:calc(50% - 4px);font-size:27px}.mvis{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:288px;font-size:34px;line-height:1.1;padding:6px 8px;background:#ffffff10;border-radius:14px}
 .mplus{font-size:30px;color:var(--yel)}.mpie{width:130px;height:130px}.mfig{width:220px;max-width:100%}
 .mopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mopt{min-height:64px;font-size:26px;font-weight:800;border-radius:18px;background:var(--card);border:3px solid var(--line);color:var(--ink)}
 .mopt.ok{background:var(--tl);border-color:var(--tl);color:#1b1024}.mopt.bad{background:var(--red);border-color:var(--red);color:#fff}
@@ -550,6 +550,15 @@ body.viendo{overflow:hidden}
   .cpm .card{gap:7px!important}.lh .cal button,.lh .cal span{height:27px;min-height:27px!important}.lh .card[data-pane]{padding:8px 12px;gap:6px!important}
   .ll .mcard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:12px;row-gap:8px!important;align-items:center}.ll .mcard>.mins,.ll .mcard>.mqrow,.ll .mcard>#mx{grid-column:1/-1}.ll .mcard>#mo{grid-column:2}.ll .mcard:has(>#mv:empty)>#mo{grid-column:1/-1}.ll .mq{font-size:21px}.ll .mcard .rdstory.rdtx{max-height:calc(100dvh - 156px)}
   .ll .mcard:has(>#mv:empty) .mopts.long{grid-template-columns:1fr 1fr}.ll .mopts.long .mopt{min-height:46px;font-size:16px;line-height:1.25;padding:6px 10px}
+  /* Preguntas sin enunciado: el altavoz va a la esquina. Cartas, parejas y trozos, más bajos */
+  .ll .mcard{position:relative}.ll .mcard>.mqrow:has(>.mq:empty){position:absolute;right:10px;top:4px;z-index:1}.ll .mqrow:has(>.mq:empty) .elisten.sm{min-height:36px;min-width:46px;font-size:17px;padding:2px 10px}
+  .ll .epairs,.ll .epairs.wide{grid-template-columns:repeat(4,minmax(0,1fr))}.ll .ecard,.ll .epairs.wide .ecard{aspect-ratio:auto;height:calc((100dvh - 124px)/2);max-height:130px;min-height:0}.ll .epairs.wide .etxt{font-size:16px}
+  .ll .ematch>div{gap:6px}.ll .ematch .mopt{min-height:46px}.ll .ematch .epic.sm .esw{width:32px;height:32px}.ll .mcard .epic .esw{max-width:60px;max-height:60px}.ll #rdM{min-height:46px}.ll .eline{min-height:52px;padding:2px 0}
+  .ll #mx:has(>.rdline):has(>div:first-child:not(.rdline)){display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;align-items:center}.ll #mx:has(>.rdline)>div:first-child:not(.rdline){grid-row:1/span 3}
+  /* ACTIC: respuestas en dos columnas y «Comprova» siempre a la vista */
+  .acl{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}.aco{min-height:44px;font-size:14.5px;line-height:1.2;padding:5px 10px}.aco.sm{min-height:40px;font-size:13.5px;padding:4px 8px}.acp,.acg{font-size:14px;line-height:1.25;gap:3px}.acg{justify-content:space-between}.acgr{gap:6px}.acs{min-height:40px;font-size:15px;padding:4px 8px}
+  .acw{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-bottom:8px}.acwt{padding:3px 12px;font-size:13px}.acwt,.acfx,.acsh{grid-column:1/-1}.acfx input{min-height:42px}.acsh td,.acsh th{padding:3px 8px}.ach{font-size:16px;line-height:1.35}
+  .ll .mcard:has(#acB) .mq{font-size:17px;line-height:1.25}.ll .mcard:has(#acB) #mx{gap:8px}#acC{min-height:44px}#acC:not(:disabled),.ll>.tnav:has(#mNext:not([hidden])){position:sticky;bottom:6px;z-index:2}#acC:not(:disabled){box-shadow:0 6px 18px #000a}
   .cpm{display:grid!important;grid-template-columns:3fr 2fr;align-items:start}.cpm>:first-child{grid-column:1/-1}
   .lh>#sList{max-height:calc(100dvh - 64px)!important}
   body.playing .lp[data-mode=tap]:has(#fret){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 12px;align-content:start}body.playing .lp[data-mode=tap]:has(#fret)>*{grid-column:1}body.playing .lp[data-mode=tap]:has(#fret)>.inpad{grid-column:2;grid-row:1/span 3}body.playing .lp[data-mode=tap] .fret button{min-height:40px}
@@ -597,6 +606,8 @@ body.viendo{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.celrays,.c2 .celnews,.c2 .celstars span.on{animation:none}.celring{transition:none}}
 .crow{display:flex;gap:10px;flex-wrap:wrap}.mmat{display:inline-grid;grid-template-columns:repeat(2,minmax(28px,auto));gap:2px 12px;padding:4px 10px;border-left:3px solid currentColor;border-right:3px solid currentColor;border-radius:10px;font-size:20px;font-weight:800;text-align:center}.mmats{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;justify-content:center}.mmats b{font-size:18px;white-space:nowrap}.cbar .cmore{font-style:normal;font-weight:800;font-size:20px;line-height:1;margin-left:2px;opacity:.75}.plask .celbody{padding-top:14px;gap:10px}.plask .plo{width:100%;min-height:74px;display:flex;align-items:center;gap:14px;text-align:left;border-radius:20px;padding:10px 16px;background:var(--bg);color:inherit;box-shadow:none;border:2px solid var(--line);font-weight:400}.plask .plo.go{border-color:var(--acc);background:linear-gradient(100deg,color-mix(in srgb,var(--acc) 26%,var(--bg)),var(--bg))}.plo svg{width:40px;height:40px;flex:none}.plo b{display:block;font-size:18px}.plo small{color:var(--mut);font-size:14px}
 .pcfg{align-self:flex-end;margin:-4px 0 6px;font-size:14px;background:none;box-shadow:none;color:var(--mut);min-height:48px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.mcard:has(#acB){gap:8px!important}.mcard:has(#acB) .mq{font-size:18px;line-height:1.28}.acl{gap:6px}.aco{min-height:46px;font-size:15px;line-height:1.22;padding:6px 12px}.aco.sm{min-height:44px;font-size:14px;padding:4px 8px}.acp,.acg{font-size:14.5px;line-height:1.25;gap:3px}.acg{gap:4px}.acs{min-height:42px;font-size:15px;padding:5px 8px}.acw{gap:6px;padding-bottom:8px}.acwt{padding:4px 12px}.acw .acp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:8px}.acw .acok{grid-column:2}
+#acC:not(:disabled),.mstack:has(#acB)>.tnav:has(#mNext:not([hidden])){position:sticky;bottom:8px;z-index:2}#acC:not(:disabled){box-shadow:0 6px 18px #000a}}
 </style>
 </head>
 <body>
@@ -4771,10 +4782,10 @@ const MDEF = [
 LESSONS.mates = MDEF.map(([lvl, t, k, text, gen], i) => ({ id:'m' + (i + 1), lvl, type:'math', t, k, text, gen, n:lvl === 1 ? 6 : 8 }));
 // ===== Inglés: 16 niveles, de los 5 años hasta el nivel Proficiency (C2) =====
 const ELEVELS = ['Colores y números · 5 años', 'Animales y familia · 6 años', 'Comida, cuerpo y ropa · 7 años', 'Saludos y días · 8 años', 'To be y have got · 9 años', 'Presente simple · 10 años', 'Pasado · 11 años', 'Futuro y comparativos · 12 años'];
-const SW = c => `<svg class="esw" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${c}" stroke="#fbf5ee" stroke-width="2"/></svg>`;
+const SW = (c, n) => `<svg class="esw" viewBox="0 0 40 40" role="img" aria-label="${n}"><circle cx="20" cy="20" r="17" fill="${c}" stroke="#fbf5ee" stroke-width="2"/></svg>`;
 // [inglés, castellano, dibujo]
 const VOC = {
-  colors:[['red', 'rojo', SW('#e8343c')], ['blue', 'azul', SW('#2f6fd0')], ['green', 'verde', SW('#2fa860')], ['yellow', 'amarillo', SW('#ffd23a')], ['orange', 'naranja', SW('#ff8a1f')], ['purple', 'morado', SW('#8a4bd0')], ['black', 'negro', SW('#111111')], ['white', 'blanco', SW('#ffffff')], ['pink', 'rosa', SW('#ff8ab8')], ['brown', 'marrón', SW('#8d5a3b')]],
+  colors:[['red', 'rojo', SW('#e8343c', 'rojo')], ['blue', 'azul', SW('#2f6fd0', 'azul')], ['green', 'verde', SW('#2fa860', 'verde')], ['yellow', 'amarillo', SW('#ffd23a', 'amarillo')], ['orange', 'naranja', SW('#ff8a1f', 'naranja')], ['purple', 'morado', SW('#8a4bd0', 'morado')], ['black', 'negro', SW('#111111', 'negro')], ['white', 'blanco', SW('#ffffff', 'blanco')], ['pink', 'rosa', SW('#ff8ab8', 'rosa')], ['brown', 'marrón', SW('#8d5a3b', 'marrón')]],
   numbers:['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].map((w, i) => [w, String(i + 1), `<b class="enum">${i + 1}</b>`]),
   animals:[['dog', 'perro', '🐶'], ['cat', 'gato', '🐱'], ['bird', 'pájaro', '🐦'], ['fish', 'pez', '🐟'], ['horse', 'caballo', '🐴'], ['cow', 'vaca', '🐮'], ['pig', 'cerdo', '🐷'], ['lion', 'león', '🦁'], ['elephant', 'elefante', '🐘'], ['monkey', 'mono', '🐵'], ['rabbit', 'conejo', '🐰'], ['duck', 'pato', '🦆']],
   family:[['mother', 'madre', '👩'], ['father', 'padre', '👨'], ['sister', 'hermana', '👧'], ['brother', 'hermano', '👦'], ['grandmother', 'abuela', '👵'], ['grandfather', 'abuelo', '👴'], ['baby', 'bebé', '👶']],
