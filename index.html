@@ -394,7 +394,8 @@ body.viendo{overflow:hidden}
 #tNe{transform:translateX(180px);transition:transform .09s linear;fill:#6b5a7a;opacity:.5}#tNe.on{fill:#ff6a3d;opacity:1}#tNe.good{fill:#1b1024}#tNe.good path{fill:#3fd1c0}
 .tbtn{gap:8px}.tbtn button{min-height:44px;padding:6px 14px;font-size:15px;flex:1 1 auto}#tAu[aria-pressed=true]{background:#3fd1c026;color:var(--tl);box-shadow:inset 0 0 0 2px var(--tl)}
 .tsay{background:var(--paper);color:var(--dk);border-radius:16px;padding:10px 12px;position:relative}.tsay::before{content:'';position:absolute;left:44px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}.tsay p{margin:0 0 8px;font-weight:600;font-size:16px;line-height:1.3;min-height:3.9em}.tsay .row{gap:6px}.tsay button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;background:var(--dk);color:var(--paper)}
-#tLg{flex-basis:100%}#tGo,#tAu,#tRef{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}[hidden].tbtn,[hidden].tsay{display:none}
+.calrows{display:flex;flex-direction:column;gap:12px}.calrow{display:flex;align-items:center;gap:12px}.calrow svg{flex:none;color:var(--tl)}.calrow b{display:block;font-size:16px}.calrow small{display:block;color:var(--mut);font-size:14px}.calrow small.calbad{color:#ff9b7a}.calrow input[type=range]{width:100%;accent-color:var(--tl);min-height:32px}.calrow button{min-height:38px;padding:4px 12px;flex:none}.caltest .note.ok{background:var(--tl);color:var(--dk)}.caltest .note.err{background:#ff4d6d33}
+#tLg{flex-basis:calc(100% - 60px)}#tCal{flex:0 0 52px;padding:0;display:flex;align-items:center;justify-content:center}#tGo,#tAu,#tRef{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}[hidden].tbtn,[hidden].tsay{display:none}
 .thead{display:block;width:100%;height:clamp(270px,calc(100dvh - 420px),560px);touch-action:manipulation}
 .tk{cursor:pointer;outline:none}.tke{fill:#3a2a4a;stroke:#fff8ee;stroke-width:3;transition:fill .2s}.tkt{font-size:20px;font-weight:800;fill:#fff8ee;pointer-events:none}.tkn{font-size:12px;font-weight:600;fill:#cbb9d9;pointer-events:none}.tkok,.tkf{opacity:0;transition:opacity .15s}
 .tk:focus-visible .tke{stroke:#ffb020;stroke-width:5}.tk.ok .tke{fill:#1f8f84;stroke:#3fd1c0}.tk.ok .tkok{opacity:1}.tk.ok .tkn{fill:#d8fff9}
@@ -523,8 +524,9 @@ body.viendo{overflow:hidden}
   .lh>.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.lh>.grid2 .tile{min-height:58px}
   .mtrain-l>.grid2,.ll>.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lp{--lw:clamp(230px,36vw,300px)}.lp .lside .seg button{min-height:34px}.lp .lside .pbar{flex-wrap:wrap}
-  .tuner{gap:12px}.tcard{grid-template-columns:64px 1fr;padding:8px 12px}.tlo{width:64px;height:64px}.tinf .big{font-size:30px}.tbtn button{min-height:38px;padding:4px 10px;font-size:14px}#tLg{flex-basis:auto}
+  .tuner{gap:12px}.tcard{grid-template-columns:64px 1fr;padding:8px 12px}.tlo{width:64px;height:64px}.tinf .big{font-size:30px}.tbtn button{min-height:38px;padding:4px 10px;font-size:14px}
   .thead{height:calc(100dvh - 64px)!important}
+  .calib .lside p{display:none}.calrows{gap:6px}.calib .card{padding:10px 12px}
   .kb{height:112px;padding:5px 6px 10px}.kb .w{padding-bottom:6px}.kb .w .ko{height:auto}.kb .w .ko:empty{display:none}.kb .w.next::after{bottom:34px}
 }
 @media(max-width:600px),(orientation:landscape) and (max-height:560px){.covoz{width:38px;height:38px;right:2px;top:1px}.comut{top:38px}.cobub{padding:8px 44px 9px 12px;min-height:80px;max-height:none;overflow:visible}.back{width:46px;min-height:46px}.pcoach .cobub{padding-right:42px;min-height:42px}.mclock{width:124px;height:124px}.shopit button{min-height:40px}}
@@ -2106,11 +2108,15 @@ function ctx() {
   return ac;
 }
 // Todo el sonido sale por aquí: un compresor sube lo flojo y un tope evita que distorsione
+// Volumen propio de la app (0,1 a 1), elegido en «Ajustes de sonido»
+const appVolF = () => { const v = typeof P === 'object' && P && P.appVol; return v > 0 ? Math.min(100, v) / 100 : 1; };
+function setAppVol(v) { P.appVol = v; save(); if (ac && ac.__mv) ac.__mv.gain.value = 1.15 * appVolF(); }
 function salida(c) {
   if (c.__out) return c.__out;
   const i = c.createGain(), k = c.createDynamicsCompressor(), m = c.createGain(), w = c.createWaveShaper(), n = 1025, v = new Float32Array(n);
   for (let q = 0; q < n; q++) { const x = q / (n - 1) * 2 - 1, a = Math.abs(x); v[q] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); }
   k.threshold.value = -16; k.knee.value = 12; k.ratio.value = 5; k.attack.value = .003; k.release.value = .18; m.gain.value = 1.15; w.curve = v;
+  c.__mv = m; m.gain.value = 1.15 * appVolF();
   i.connect(k); k.connect(m); m.connect(w); w.connect(c.destination); return c.__out = i;
 }
 // El altavoz de un móvil casi no da graves: se refuerzan los armónicos que sí se oyen, y el oído reconoce igual la nota
@@ -2589,7 +2595,7 @@ const Mic = {
 window.__mic = Mic;
 // El micrófono se enciende solo en las pantallas que lo usan, salvo que la persona lo haya apagado
 const micAuto = () => P.micAuto !== false;
-const MIC_VIEWS = ['tuner', 'mic', 'practice', 'theory'];
+const MIC_VIEWS = ['tuner', 'mic', 'practice', 'theory', 'calib'];
 const LAT = 0.05;
 const micMsg = () => Mic.err === 'denied'
   ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Lolalá › Permisos) y vuelve a intentarlo.'
@@ -2738,6 +2744,7 @@ function landLeft(st) {
   if (K[0] && K[0].classList.contains('hud') && g > 0) return [K.slice(0, g), 'lh'];
   if (VIEW === 'mic') { const i = K.findIndex(c => c.classList.contains('card')); return [K.slice(0, i + 1), 'll']; }
   if (VIEW === 'mtrain' && g > 0) return [K.slice(0, g), 'll'];
+  if (VIEW === 'calib') return [K.slice(0, 2), 'lh'];
   return null;
 }
 function landApply() {
@@ -2760,12 +2767,13 @@ new MutationObserver(landApply).observe(app, { childList:true });
 new MutationObserver(landApply).observe(document.body, { attributes:true, attributeFilter:['class'] });
 function go(view, arg) {
   view = lGo(tGo(view), arg);
+  if (view === 'tuner' && !(arg && arg.cal) && calibNeed()) view = 'calib';
   cleanup.forEach(f => f()); cleanup = []; hush(); VIEW = view; LEAVE = null;
   FLAT = false;
   window.scrollTo(0, 0);
   backBtn.hidden = view === 'home' || TLOCK;
   const from = arg && arg.from;
-  backTo = ['practice', 'theory', 'tuner', 'chess', 'math'].includes(view) ? from || 'path' : view === 'profEdit' ? 'profiles' : view === 'cplay' && from === 'cplay' ? 'cplay' : view === 'diploma' ? from || 'badges' : 'home';
+  backTo = ['practice', 'theory', 'tuner', 'chess', 'math', 'calib'].includes(view) ? from || 'path' : view === 'profEdit' ? 'profiles' : view === 'cplay' && from === 'cplay' ? 'cplay' : view === 'diploma' ? from || 'badges' : 'home';
   const cel = document.getElementById('cel'); if (!cel.hidden) { cel.hidden = true; cel.innerHTML = ''; document.body.classList.remove('modal'); }
   const u = curProf(), pb = document.getElementById('profBtn');
   pb.innerHTML = `<span class="pav" style="background:${u.color}">${esc(u.name.slice(0, 1).toUpperCase())}</span>${esc(u.name)}`;
@@ -6850,6 +6858,89 @@ function guia(A) {
     tuned(i) { if (G.on && i === G.i) { clearTimeout(G.wait); next(pick(X.bien)); } } });
   say(X.hola, () => next()); return G;
 }
+
+// ===== Ajustes de sonido (calibración) antes del afinador =====
+// Qué micrófono y qué salida se usan, el volumen del móvil y el de la app, y una nota de prueba que el micro debe oír
+const CAL_IN = { mic:'Micrófono del móvil', wired:'Micrófono de los auriculares', usb:'Micrófono o interfaz USB' };
+const CAL_OUT = { spk:'Altavoz del móvil', wired:'Auriculares con cable', usb:'Salida USB', bt:'Auriculares Bluetooth' };
+const audioDevs = () => { try { if (window.AndroidApp && AndroidApp.audioDevs) return JSON.parse(AndroidApp.audioDevs() || '{}'); } catch (e) {} return null; };
+// Se pide la primera vez, si cambia la salida (auriculares, altavoz…) o si el volumen del móvil está muy bajo
+function calibNeed() {
+  const c = P.calib, d = audioDevs();
+  if (!c) return true;
+  if (d && d.out && c.out && d.out !== c.out) return true;
+  return !!(d && d.vol >= 0 && d.vol < 20);
+}
+Object.assign(I18N.ca, { 'Ajustes de sonido':'Ajustos de so', 'Antes de afinar':'Abans d\'afinar', 'Lola hará sonar una nota para comprobar que el micrófono la oye.':'La Lola farà sonar una nota per comprovar que el micròfon la sent.', 'Micrófono':'Micròfon', 'Salida del sonido':'Sortida del so', 'Volumen de Lolalá':'Volum de Lolalá', 'Volumen del móvil':'Volum del mòbil', 'Subir':'Apujar', 'Hacer sonar la nota de prueba':'Fer sonar la nota de prova', 'Ir al afinador':'Anar a l\'afinador', 'Omitir':'Ometre', 'Micrófono del móvil':'Micròfon del mòbil', 'Micrófono de los auriculares':'Micròfon dels auriculars', 'Micrófono o interfaz USB':'Micròfon o interfície USB', 'Altavoz del móvil':'Altaveu del mòbil', 'Auriculares con cable':'Auriculars amb cable', 'Salida USB':'Sortida USB', 'Auriculares Bluetooth':'Auriculars Bluetooth', 'Altavoz del dispositivo':'Altaveu del dispositiu', 'Escuchando… no hagas ruido':'Escoltant… no facis soroll', 'Suena la nota…':'Sona la nota…', '¡Te oigo perfecto! El micro y el altavoz van bien.':'Et sento perfecte! El micro i l\'altaveu van bé.', 'Oigo sonido, pero no la nota con claridad: hay ruido alrededor. Busca un sitio más tranquilo.':'Sento so, però no la nota amb claredat: hi ha soroll al voltant. Busca un lloc més tranquil.', 'No oigo la nota: sube el volumen del móvil y vuelve a probar.':'No sento la nota: apuja el volum del mòbil i torna a provar.', 'No oigo la nota. Mira que no tapes el micrófono con la mano.':'No sento la nota. Mira de no tapar el micròfon amb la mà.', 'Con auriculares el micrófono no oye la nota de prueba. Para afinar no pasa nada: puedes omitir este paso.':'Amb auriculars el micròfon no sent la nota de prova. Per afinar no passa res: pots ometre aquest pas.', 'El volumen del móvil está bajo.':'El volum del mòbil és baix.', 'Ruido de fondo: poco':'Soroll de fons: poc', 'Ruido de fondo: algo':'Soroll de fons: una mica', 'Ruido de fondo: mucho':'Soroll de fons: molt', 'Activa el micrófono para la prueba.':'Activa el micròfon per a la prova.', 'Pulsa el botón y no hagas ruido: Lola tocará una nota.':'Prem el botó i no facis soroll: la Lola tocarà una nota.' });
+VIEWS.calib = arg => {
+  const back = arg.back || arg, ico = d => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  app.innerHTML = `<div class="stack calib">
+    <div><div class="mut small">Antes de afinar</div><h1 tabindex="-1">Ajustes de sonido</h1><p class="mut small" style="margin:4px 0 0">Lola hará sonar una nota para comprobar que el micrófono la oye.</p></div>
+    <div class="card calrows">
+      <div class="calrow">${ico('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<div><b>Micrófono</b><small id="cIn">–</small></div></div>
+      <div class="calrow">${ico('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>')}<div><b>Salida del sonido</b><small id="cOut">–</small></div><button class="sec" id="cUp" hidden>Subir</button></div>
+      <div class="calrow">${ico('<path d="M4 18V6M10 18v-8M16 18v-5M22 18V9"/>')}<div style="flex:1;min-width:0"><b>Volumen de Lolalá: <span id="cAv"></span></b><input type="range" id="cVol" min="10" max="100" step="5" aria-label="Volumen de Lolalá"></div></div>
+    </div>
+    <div class="card stack caltest" style="gap:10px">
+      <div class="meter" aria-label="Lo que oye el micrófono"><i id="cLvl"></i></div>
+      <div id="cRes" class="note" aria-live="polite">Pulsa el botón y no hagas ruido: Lola tocará una nota.</div>
+      <div class="row"><button class="pri" id="cTest">Hacer sonar la nota de prueba</button></div>
+    </div>
+    <div id="mErr"></div>
+    <div class="row"><button class="sec" id="cGo">Ir al afinador</button><button id="cSkip">Omitir</button></div>
+  </div>`;
+  const $ = q => app.querySelector(q), res = $('#cRes');
+  let dev = audioDevs(), busy = false, lastRms = 0, frames = null;
+  const say = (t, cls) => { res.textContent = tr(t); res.className = 'note' + (cls ? ' ' + cls : ''); };
+  const paintDev = () => {
+    dev = audioDevs() || dev;
+    const tk = Mic.stream && Mic.stream.getAudioTracks()[0];
+    $('#cIn').textContent = tr(dev ? CAL_IN[dev.in] || CAL_IN.mic : tk && tk.label ? tk.label : CAL_IN.mic);
+    const v = dev && dev.vol >= 0 ? dev.vol : null;
+    $('#cOut').textContent = tr(dev ? CAL_OUT[dev.out] || CAL_OUT.spk : 'Altavoz del dispositivo') + (v != null ? ` · ${tr('Volumen del móvil')}: ${v} %` : '');
+    $('#cOut').classList.toggle('calbad', v != null && v < 35);
+    $('#cUp').hidden = !(window.AndroidApp && AndroidApp.volUp) || v == null || v >= 100;
+  };
+  const vol = $('#cVol'); vol.value = Math.round(appVolF() * 100); $('#cAv').textContent = vol.value + ' %';
+  vol.oninput = () => { $('#cAv').textContent = vol.value + ' %'; setAppVol(+vol.value); };
+  vol.onchange = () => tone(69, null, .6, 'piano', .5);
+  $('#cUp').onclick = () => { try { AndroidApp.volUp(); } catch (e) {} setTimeout(paintDev, 250); };
+  const sub = ev => {
+    if (ev.kind !== 'frame') return;
+    lastRms = ev.rms; $('#cLvl').style.width = Math.min(100, ev.rms / .12 * 100) + '%';
+    if (frames) frames.push(ev);
+  };
+  Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
+  const poll = setInterval(() => { if (!res.isConnected) return clearInterval(poll); paintDev(); }, 1000); cleanup.push(() => clearInterval(poll));
+  const startMic = async () => { if (await Mic.start()) { $('#mErr').innerHTML = ''; paintDev(); return true; } $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; return false; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  $('#cTest').onclick = async () => {
+    if (busy) return; if (!Mic.on && !(await startMic())) return say('Activa el micrófono para la prueba.', 'err');
+    busy = true; $('#cTest').disabled = true; hush();
+    // 1) ruido de fondo; 2) la nota de prueba (La 440) por el altavoz
+    say('Escuchando… no hagas ruido'); frames = []; await wait(700);
+    const quiet = frames.slice(); const noise = quiet.length ? quiet.reduce((a, f) => a + f.rms, 0) / quiet.length : 0;
+    say('Suena la nota…'); frames = []; tone(69, null, 1.3, 'piano', .6); await wait(1300);
+    const loud = frames.slice(250 / 16 | 0); frames = null;
+    if (!res.isConnected) return;
+    const lv = loud.length ? loud.reduce((a, f) => a + f.rms, 0) / loud.length : 0;
+    const hit = loud.filter(f => f.midi != null && f.c > .8 && pcOf(Math.round(f.midi)) === 9).length / Math.max(1, loud.length);
+    const nz = noise < .006 ? 'Ruido de fondo: poco' : noise < .02 ? 'Ruido de fondo: algo' : 'Ruido de fondo: mucho';
+    if (noise > 0) Mic.noise = Math.min(Mic.noise, Math.max(.002, noise));
+    const v = dev && dev.vol >= 0 ? dev.vol : 100, head = dev && ['wired', 'bt', 'usb'].includes(dev.out);
+    let ok = false;
+    if (hit > .35 && lv > noise * 2) { ok = true; say('¡Te oigo perfecto! El micro y el altavoz van bien.', 'ok'); buzz && buzz('good'); }
+    else if (head) say('Con auriculares el micrófono no oye la nota de prueba. Para afinar no pasa nada: puedes omitir este paso.');
+    else if (lv > noise * 2.5 && lv > .01) say('Oigo sonido, pero no la nota con claridad: hay ruido alrededor. Busca un sitio más tranquilo.', 'err');
+    else say(v < 40 ? 'No oigo la nota: sube el volumen del móvil y vuelve a probar.' : 'No oigo la nota. Mira que no tapes el micrófono con la mano.', 'err');
+    res.textContent += ' · ' + tr(nz);
+    P.calib = { t:Date.now(), out:dev && dev.out, ok:ok ? 1 : 0 }; save();
+    busy = false; $('#cTest').disabled = false;
+  };
+  const leave = () => { if (!P.calib) { P.calib = { t:Date.now(), out:dev && dev.out, ok:0 }; save(); } go('tuner', { ...back, cal:1 }); };
+  $('#cGo').onclick = leave; $('#cSkip').onclick = leave;
+  paintDev(); if (Mic.on || micAuto()) startMic();
+};
 Object.assign(I18N.ca, { 'Apagar micro':'Apagar el micro' });
 VIEWS.tuner = ({ l }) => {
   volAviso();
@@ -6862,7 +6953,7 @@ VIEWS.tuner = ({ l }) => {
       <svg id="tDial" viewBox="0 0 360 84" role="img" aria-label="Aguja del afinador"><rect x="165" y="8" width="30" height="50" rx="8" class="tz"/>${Array.from({ length:11 }, (_, k) => { const c = (k - 5) * 10; return `<path d="M${180 + X(c)} ${c % 50 ? 22 : 12}V${c % 50 ? 44 : 54}" stroke="${c ? '#8f7ca0' : '#fff8ee'}" stroke-width="${c % 50 ? 3 : 4}" stroke-linecap="round"/>`; }).join('')}
         <text x="22" y="78" font-size="14">Grave</text><text x="338" y="78" text-anchor="end" font-size="14">Aguda</text><g id="tNe"><path d="M0 60L-10 74H10Z"/><rect x="-3.500" y="4" width="7" height="58" rx="3.500"/></g></svg></div>
       <div class="tsay" id="tSay" hidden><p id="tTx" translate="no" aria-live="polite"></p><div class="row"><button id="gR">Repetir</button><button id="gO">Oír</button><button id="gS">Saltar</button><button id="gP">Parar</button></div></div>
-      <div class="row tbtn" id="tBt"><button class="pri" id="tLg">Afinar con Lola</button><button class="sec" id="tGo">Activar micrófono</button><button id="tAu" aria-pressed="true">Automático</button><button class="sec" id="tRef">Oír la nota</button>${l ? '<button id="tDone">Terminar</button>' : ''}</div><div id="mErr"></div></div>
+      <div class="row tbtn" id="tBt"><button class="pri" id="tLg">Afinar con Lola</button><button class="sec" id="tCal" aria-label="Ajustes de sonido" title="Ajustes de sonido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button><button class="sec" id="tGo">Activar micrófono</button><button id="tAu" aria-pressed="true">Automático</button><button class="sec" id="tRef">Oír la nota</button>${l ? '<button id="tDone">Terminar</button>' : ''}</div><div id="mErr"></div></div>
     <div class="tbig">${palaSVG(ti, TS)}</div></div>`;
   const $ = s => app.querySelector(s), K = [...app.querySelectorAll('.tk')], S = [...app.querySelectorAll('.ts')], msg = $('#tMsg'), ne = $('#tNe'), lo = lola($('#tLo'), { bust:1, mute:1, calm:1, mood:Mic.on ? 'calma' : 'hola' });
   const feel = (m, ms) => { const n = performance.now(); if (m === mood || n - mAt < 900) return; mood = m; mAt = n; ms ? lo.act(m, ms) : lo.mood(m); };
@@ -6882,6 +6973,7 @@ VIEWS.tuner = ({ l }) => {
     G = guia({ TS, ti, ok, pick:i => { sel = i; sm = null; inTune = 0; cur = -1; heard = 0; rest(); }, oir:i => { mute = performance.now() + 2200; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); }, show:t => { $('#tTx').textContent = t; mood = ''; mAt = 0; },
       end() { G = null; if (!msg.isConnected) return; $('#tBt').hidden = false; $('#tSay').hidden = true; $('.tuner').classList.remove('guia'); sel = -1; rest(); } });
   };
+  $('#tCal').onclick = () => go('calib', { l, from:'tuner', back:{ l, from:'path' } });
   $('#tLg').onclick = guide; $('#gR').onclick = () => G && G.again(); $('#gS').onclick = () => G && G.skip(); $('#gP').onclick = () => G && G.stop(true); $('#gO').onclick = () => { if (G && !G.busy()) { G.quiet = performance.now(); $('#tRef').onclick(); } };
   cleanup.push(() => { if (G) G.stop(true); });
   const sub = ev => {
