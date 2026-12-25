@@ -8,11 +8,11 @@ const { Mic, P, hora } = new Function(`let ac = { currentTime:0 }; const P = { i
 const sr = 48000, pc = m => m % 12; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const CUERDAS = { bajo:[28, 33, 38, 43], guitarra:[40, 45, 50, 55, 59, 64], ukelele:[67, 60, 64, 69], piano:null };
 // Cuerda pulsada (Karplus-Strong)
-function pulsa(buf, at, m, dur, inst) {
+function pulsa(buf, at, m, dur, inst, ap0 = .05) { // ap0: lo que tarda en apagarse
   const f = 440 * 2 ** ((m - 69) / 12), per = sr / f - .5, N = Math.floor(per), fr = per - N, r = new Float32Array(N + 1), k = Math.floor(N * .18); let lp = 0, e = 0;
   for (let i = 0; i <= N; i++) { lp += (inst === 'bajo' ? .25 : .5) * (rnd() * 2 - 1 - lp); r[i] = lp; } const c = r.slice(); for (let i = 0; i <= N; i++) { r[i] = c[i] - c[(i + k) % (N + 1)]; e += r[i] * r[i]; }
   const g = .09 * (.85 + .3 * rnd()) / Math.sqrt(e / N), dec = 10 ** (-3 / ((inst === 'ukelele' ? 1.6 : 3.5) * f)), a1 = (1 - fr) / (1 + fr), s0 = Math.floor(at * sr); let p = 0, prev = 0, ap = 0, apx = 0;
-  for (let i = 0; i < (dur + .05) * sr && s0 + i < buf.length; i++) { const y = r[p], z = dec * .5 * (y + prev); prev = y; ap = a1 * z + apx - a1 * ap; apx = z; r[p] = ap; p = (p + 1) % N; buf[s0 + i] += y * g * Math.min(1, i / 60) * Math.max(0, Math.min(1, 1 - (i / sr - dur) / .05)); }
+  for (let i = 0; i < (dur + ap0) * sr && s0 + i < buf.length; i++) { const y = r[p], z = dec * .5 * (y + prev); prev = y; ap = a1 * z + apx - a1 * ap; apx = z; r[p] = ap; p = (p + 1) % N; buf[s0 + i] += y * g * Math.min(1, i / 60) * Math.max(0, Math.min(1, 1 - (i / sr - dur) / ap0)); }
 }
 let mal = 0;
 for (const inst of Object.keys(CUERDAS)) {
@@ -58,5 +58,32 @@ for (const inst of Object.keys(CUERDAS)) {
   const V = N.filter(n => n.oida && n.pide), esCorta = n => n.fin != null && n.fin - Math.min(n.oida, 1 + n.b * sec) < n.pide, L = V.filter(n => !n.corta), C = V.filter(n => n.corta), falsas = L.filter(esCorta).length, vistas = C.filter(esCorta).length;
   console.log(`piano, cuánto se mantiene la tecla: ${N.filter(n => n.oida).length} de ${N.length} notas oídas; ${falsas} de ${L.length} mantenidas dadas por cortas; ${vistas} de ${C.length} cortas reconocidas`);
   if (V.length < N.filter(n => n.pide).length - 2 || C.length < 10 || falsas > 1 || vistas < C.length * .9) mal++;
+}
+// Bajo: lo mismo con una cuerda pulsada. Hay notas cortadas antes de tiempo, notas repetidas (el dedo para la cuerda un instante) y
+// repetidas que no se tocan: la cuerda sigue sonando y no se puede dar por tocada otra vez
+{
+  const aguanta = new Function('mode', trozo('const saltoS = ', '\n') + ' return aguanta;')('mic'), sec = .75, N = [], E = [28, 29, 31, 33, 35, 36, 38, 40, 41, 43, 45, 47, 48]; let b = 0, i = 4; P.inst = 'bajo';
+  while (N.length < 72) {
+    const d = [1, 1, 2, .5, 2, 1.5][Math.floor(rnd() * 6)], D = d * sec, pide = aguanta(D), ant = N[N.length - 1], rep = ant && rnd() < .45, no = rep && !ant.no && !ant.corta && rnd() < .5, corta = !no && pide > .15 && rnd() < .35; if (!rep) i = Math.max(0, Math.min(12, i + Math.floor(rnd() * 5) - 2));
+    N.push({ b, d, pide, corta, no, m:E[i], at:1 + b * sec + (rnd() - .5) * .04, dur:corta ? Math.max(.1, pide * (.3 + .4 * rnd())) : D * (.82 + .14 * rnd()) }); b += d;
+  }
+  const fin = 1 + b * sec + 1.5, buf = new Float32Array(Math.ceil(fin * sr)), S = CUERDAS.bajo, cuerda = m => S.filter(s => s <= m).length;
+  N.forEach((n, k) => { if (n.no) return; let j = k + 1, dur = n.dur; if (N[j] && N[j].no) { dur = N[j].at + N[j].dur - n.at; j++; } const y = N[j], pega = y && cuerda(y.m) === cuerda(n.m) && y.at - n.at - dur < .05; if (pega) dur = y.at - n.at - .02; pulsa(buf, n.at, n.m, dur, 'bajo', pega ? .015 : .05); });
+  { let y = 0, x1 = 0; const a = 1 / (1 + 2 * Math.PI * 90 / sr); for (let i = 0; i < buf.length; i++) { const x = buf[i]; y = a * (y + x - x1); x1 = x; buf[i] = y + (rnd() - .5) * .003; } }
+  for (let k = 0; k * sec + 1 < fin; k++) for (let i = 0, s0 = Math.floor((1 + k * sec) * sr); i < .045 * sr && s0 + i < buf.length; i++) buf[s0 + i] += .02 * Math.sign(Math.sin(2 * Math.PI * (k % 4 ? 1100 : 1600) * i / sr)) * Math.exp(-i / sr / .01);
+  const cerca = at => N.reduce((m, n) => { const d = Math.abs(at - 1 - n.b * sec); return !n.oida && d < .3 && d < (m ? Math.abs(at - 1 - m.b * sec) : 9) ? n : m; }, null);
+  let ahora = 0, man = null; Mic.prep(sr); Mic.reset(); Mic.noise = .003; Mic.dura = true; Mic.an = { getFloatTimeDomainData(o) { const e = Math.floor(ahora * sr); for (let i = 0; i < o.length; i++) o[i] = buf[e - o.length + i] || 0; } }; Mic.want = (at, ya) => { const n = cerca(at); return n && (!ya || Math.abs(at - 1 - n.b * sec) < .15) ? n.m : null; };
+  const suelta = at => { if (man) { man.fin = at; man = null; } }, oye = ev => { if (ev.kind === 'off' && man && pc(man.m) === pc(ev.m)) suelta(ev.t); if (ev.kind !== 'note') return; const n = cerca(ev.t); if (n && pc(ev.m) === pc(n.m)) { suelta(ev.t); n.oida = ev.t; man = n; } };
+  Mic.subs.add(oye); for (let k = 0; k / 60 < fin; k++) { ahora = k / 60; hora(ahora); Mic.tick(); } Mic.subs.delete(oye); Mic.dura = false;
+  const T = N.filter(n => !n.no), NO = N.filter(n => n.no), V = T.filter(n => n.oida && n.pide), esCorta = n => n.fin != null && n.fin - Math.min(n.oida, 1 + n.b * sec) < n.pide, L = V.filter(n => !n.corta), C = V.filter(n => n.corta), oidas = T.filter(n => n.oida).length, falsas = L.filter(esCorta).length, vistas = C.filter(esCorta).length, gratis = NO.filter(n => n.oida).length;
+  console.log(`bajo, cuánto se mantiene la nota: ${oidas} de ${T.length} notas oídas; ${falsas} de ${L.length} mantenidas dadas por cortas; ${vistas} de ${C.length} cortas reconocidas; ${gratis} de ${NO.length} repetidas sin tocar dadas por buenas`);
+  if (oidas < T.length - 2 || C.length < 10 || NO.length < 5 || falsas > 1 || vistas < C.length * .9 || gratis > 1) mal++;
+}
+// Varias cuerdas que se quedan sonando no son ruido de fondo: si la app las toma por ruido, sube el listón y deja de oír las notas
+for (const inst of ['bajo', 'guitarra']) {
+  P.inst = inst; const fin = 16, buf = new Float32Array(fin * sr), aprende = b => { let ahora = 0, max = 0; Mic.prep(sr); Mic.reset(); Mic.noise = .003; Mic.want = null; Mic.an = { getFloatTimeDomainData(o) { const e = Math.floor(ahora * sr); for (let i = 0; i < o.length; i++) o[i] = b[e - o.length + i] || 0; } }; for (let k = 0; k / 60 < fin; k++) { ahora = k / 60; hora(ahora); Mic.tick(); max = Math.max(max, Mic.noise); } return max; };
+  for (let at = .5; at < fin - 3; at += 3) CUERDAS[inst].forEach((m, k) => pulsa(buf, at + k * .02, m, 2.9, inst)); let e = 0; for (const v of buf) e += v * v; const g = .012 / Math.sqrt(e / buf.length), cuerdas = aprende(buf.map(v => v * g + (rnd() - .5) * .003)), ruido = aprende(buf.map(() => (rnd() - .5) * .035));
+  console.log(`${inst}, ruido de fondo que aprende: ${cuerdas.toFixed(4)} con las cuerdas sonando y ${ruido.toFixed(4)} con ruido de verdad`);
+  if (cuerdas > .005 || ruido < .006) mal++;
 }
 if (mal) { console.error('La escucha falla'); process.exit(1); }

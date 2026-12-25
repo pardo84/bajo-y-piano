@@ -146,6 +146,10 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 .fret button.open{background:#5e3b2a}
 .fret button.next{background:var(--tl);color:var(--dk)}
 .fret button.hit{background:var(--paper);color:var(--dk)}
+.fret button.man{background:linear-gradient(to right,var(--k) calc(var(--h,0)*100%),color-mix(in srgb,var(--k) 26%,#fbf5ee) calc(var(--h,0)*100%));color:var(--dk)}
+.mant .fret{user-select:none;-webkit-user-select:none}
+/* Al deslizarse el mástil, los nombres de las cuerdas se quedan a la vista */
+.mant .fret .lab,.mant .fret>:first-child{position:sticky;left:0;z-index:1;margin-left:-8px;padding-left:8px;background:#3a2016}
 .fret .fn{color:#cbb9a5;font-size:13px;text-align:center}
 /* Teclado: cada nota con su color del arcoíris (también en la etiqueta del pentagrama) */
 .kb{position:relative;height:clamp(160px,calc(100dvh - 520px),210px);display:flex;gap:4px;min-width:calc(var(--n,15) * 40px);padding:8px 8px 14px;background:linear-gradient(#2b1b3a,#211430);border-radius:18px;user-select:none;touch-action:manipulation;box-shadow:inset 0 3px 0 #ffffff12}
@@ -402,6 +406,8 @@ body.viendo{overflow:hidden}
 .bola{position:fixed;inset:0;z-index:8000;background:#170a33;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}.bola.rot{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 .bocv{position:absolute;inset:0;width:100%;height:100%;display:block}.boex{position:absolute;left:14px;top:12px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#ffffff24;color:#fff;display:flex;align-items:center;justify-content:center}
 .bola .chip{top:10px;z-index:2;left:auto;right:100px;transform:none;max-width:calc(100% - 400px)}.bola .count{color:#fff;font-size:110px;text-shadow:0 6px 0 #1b1024;padding-bottom:30%}body.enbola{overflow:hidden}
+/* Bajo: la cuenta atrás deja sitio arriba al aviso de mantener la nota */
+.bola.lar .count{inset:24% 0 46px;padding:0;font-size:92px}
 /* Piano: el teclado va abajo, de lado a lado y con todas las teclas a la vista */
 .bola.tec .count{inset:22% 0 calc(var(--kh,96px) + 20px);padding:0;font-size:92px}
 .bola .inpad{display:block!important;position:absolute;left:0;right:0;bottom:0;height:var(--kh,96px)}.bola .inpad .scroll{height:100%;overflow:hidden}.bola .kb{height:100%;min-width:0;border-radius:0;padding:5px 8px 11px;box-shadow:inset 0 2px 0 #ffffff2a}.bola .kb .b{top:5px;height:54%}.bola .kb .w .ko:empty{display:none}.bola .kb .w{padding-bottom:6px}.bola .kb .w.next::after{bottom:32px}
@@ -475,6 +481,7 @@ body.viendo{overflow:hidden}
   .pstack .kb{min-width:0;gap:clamp(2px,calc(30px/var(--n,8)),4px)}.pstack .kb .w{padding-left:0;padding-right:0}.pstack .kb .w .kn{padding:2px clamp(1px,calc(28px/var(--n,8)),3px);font-size:clamp(10px,calc(34vw/var(--n,8)),14px)}
   .resul{gap:10px}.resul .card{padding:12px}.resul h1{font-size:26px;line-height:1.15}.resul>.row{gap:8px}.resul .row>button{flex:1 1 40%;min-height:44px;padding:4px 8px;font-size:15px}
   .pstack[data-mode=tap] .lrow{display:none}
+  .mant .fret:not([style]){min-width:0;grid-template-columns:28px repeat(6,minmax(0,1fr))}.mant .fret:not([style]) .fn{font-size:12px;white-space:nowrap;letter-spacing:-.02em} /* el mástil entero a la vista: con el dedo puesto no se puede deslizar */
   .pstack[data-mode=mic] .inpad{display:none}
   .ccard{background:none;padding:0;gap:8px!important}.ccard #ctask,.ccard #gTurn{font-size:15px;line-height:1.3}.ccard #cfb,.ccard #gMsg{font-size:14px;line-height:1.35}.cb{margin-bottom:6px}
   .capt:empty{display:none}
@@ -2298,10 +2305,10 @@ function tone(m, when, dur, inst, vol, dest) {
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(v * a * sus, t + d); g.gain.exponentialRampToValueAtTime(v * a * sus * .3, t + L * .8); g.gain.exponentialRampToValueAtTime(.0005, t + L); o.start(t); o.stop(t + L + .03);
   });
 }
-// Una tecla de piano: suena mientras está pulsada, cada vez más floja, y se apaga al soltarla. Devuelve la función que la suelta.
+// Una tecla de piano o una cuerda de bajo: suena mientras está pulsada, cada vez más floja, y se apaga al soltarla. Devuelve la función que la suelta.
 // Con «dur» se suelta sola, y así al escuchar una pieza se oye el largo de cada nota
-function tecla(m, when, dur, vol, dest) {
-  const c = ctx(), t = when ?? c.currentTime, T = timbre(c, 'piano', m), v = (vol ?? .35) / .35 * T.g, s = c.createGain(), O = []; s.connect(dest || salida(c));
+function tecla(m, when, dur, vol, dest, inst) {
+  const c = ctx(), t = when ?? c.currentTime, T = timbre(c, inst || 'piano', m), v = (vol ?? .35) / .35 * T.g, s = c.createGain(), O = []; s.connect(dest || salida(c));
   [[T.lo, 1, .55, 6], [T.hi, 1.1, .3, 1.1]].forEach(([w, a, sus, L]) => {
     const o = c.createOscillator(), g = c.createGain(); o.setPeriodicWave(w); o.frequency.value = hz(m); o.connect(g); g.connect(s); O.push(o);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(v * a * sus, t + .16); g.gain.exponentialRampToValueAtTime(v * a * sus * .3, t + L * .8); g.gain.exponentialRampToValueAtTime(.0005, t + L); o.start(t); o.stop(t + L + .03);
@@ -2675,7 +2682,7 @@ function fft(re, im) {
 const RANGO = { bajo:[26, 67], guitarra:[38, 84], ukelele:[52, 84], piano:[33, 84] };
 const Mic = {
   on:false, err:null, subs:new Set(), noise:.003, lastOn:-1, pending:null, frame:null, rango:null, want:null, // want(t): la nota que toca en ese momento, si se sabe
-  dura:false, man:null, // dura: avisar también de cuándo se suelta la tecla (piano); man: la nota que se está manteniendo
+  dura:false, man:null, // dura: avisar también de cuándo se suelta la tecla (piano) o se para la cuerda (bajo); man: la nota que se está manteniendo
   gen:0, busy:null,
   // Varias llamadas a la vez comparten el mismo encendido
   start() {
@@ -2736,21 +2743,27 @@ const Mic = {
       if (m != null && p.m != null && Math.abs(m - p.m) < .5) p.q = Math.round(m); // la misma altura dos veces seguidas
       p.m = m;
       // Con la tecla aún pulsada, la misma nota otra vez puede ser un golpe nuevo, un clic o la cuerda que ondula. Se decide cuando
-      // el clic ya no está: tiene que subir el volumen o, si tocaba repetirla, notarse el golpe en la cuerda
-      if (this.man && p.q != null && pcOf(p.q) === pcOf(this.man.m)) { if (dt >= .115) { if (E(C, 0) > p.b * 1.5 || (this.repite(p.t) && this.otra(this.man, p.t, t))) this.nota(p.t, p.q); this.pending = null; } }
+      // el clic ya no está: tiene que subir el volumen, haberse cortado un instante (el dedo para la cuerda al volver a tocarla) o,
+      // si tocaba repetirla, notarse el golpe en la cuerda. En el bajo, además, lo que suena se tiene que sostener: si se va apagando es que se ha soltado
+      if (this.man && p.q != null && pcOf(p.q) === pcOf(this.man.m)) { if (dt >= .115) {
+        const nivel = x => E(C, Math.max(0, Math.round((dt - x) * sr / hop))), antes = nivel(-.07), ya = E(C, 0); let hueco = antes; for (let x = -.02; x < .035; x += .005) hueco = Math.min(hueco, nivel(x));
+        const medio = (a, b) => { const v = []; for (let x = a; x <= b; x += .005) v.push(nivel(x)); return v.sort((x, y) => x - y)[v.length >> 1]; }, bajo = P.inst === 'bajo', queda = !bajo || medio(dt - .03, dt) > medio(.05, .08) * .75;
+        if (ya > p.b * 1.5 || (hueco < antes * .7 && ya > hueco * 1.4) || (queda && this.repite(p.t) && this.otra(this.man, p.t, t, bajo))) this.nota(p.t, p.q); this.pending = null; } }
       else if (p.v && p.q != null && (w == null || pcOf(p.q) === pcOf(w))) { this.nota(p.t, p.q); this.pending = null; }
       else if (dt > .3 || (dt > .15 && w != null)) { if (!p.v || this.fin(p) || dt > .3) this.pending = null; }
     } else r = yin(this.x, sr);
     if (this.fine && r.f && !p) { const d = this.fac * 2, q = 16384 / d; if (!this.xl) this.xl = new Float32Array(q); for (let i = 0; i < q; i++) { let a = 0; for (let k = 0; k < d; k++) a += this.raw[i * d + k]; this.xl[i] = a / d; } r.f = refinePitch(this.xl, sr * this.fac / d, r.f); }
     const midi = r.f ? 69 + 12 * Math.log2(r.f / 440) : null;
-    if (!r.f && r.rms < .02 && !p) this.noise = this.noise * .97 + r.rms * .03;
+    // El ruido de fondo se aprende solo de lo que parece ruido: varias cuerdas que se quedan sonando tampoco dan una altura clara, y si
+    // contaran como ruido la app se iría quedando sorda
+    if (!r.f && r.c < .3 && r.rms < .02 && !p) this.noise = this.noise * .97 + r.rms * .03;
     // Nota ligada: la altura cambia sin golpe. Solo se avisa como «suave»: suma si es la que tocaba, pero nunca es un error
     if (!p && midi != null && r.c > .9 && r.rms > thr && this.ult != null) { const m = Math.round(midi), q = this.cam; if (m === this.ult) this.cam = null; else if (q && q.m === m) { if (++q.n >= 3) { this.nota(q.t, m, true); this.cam = null; } } else this.cam = { m, n:1, t:t - .05 }; }
     this.frame = { t, f:r.f, midi, rms:r.rms, c:r.c, thr };
     if (this.man) this.sigue(t);
     this.emit({ kind:'frame', ...this.frame });
   },
-  // Piano: ¿sigue pulsada la tecla? Al soltarla, el apagador corta la cuerda y todos sus armónicos caen de golpe. Mientras se
+  // ¿Sigue pulsada la tecla, o sonando la cuerda del bajo? Al soltarla se apaga y todos sus armónicos caen de golpe. Mientras se
   // mantiene se van apagando poco a poco, y si alguno ondula, los demás no. Se compara cada uno con lo que sonaba un poco antes
   sigue(t) {
     const q = this.man; if (t - q.t < .07) return; if (!q.h) { q.h = []; for (let a = t - q.t - .07; a > .005; a -= .01) this.mide(q, t, a); }
@@ -2769,8 +2782,9 @@ const Mic = {
   // ¿Tocaba repetir ahora la tecla que se mantiene?
   repite(t) { const w = this.man && this.want ? this.want(t, true) : null; return w != null && pcOf(w) === pcOf(this.man.m); },
   // ¿Se ha vuelto a tocar en t0 la cuerda que ya sonaba? Si nadie la toca, sus armónicos siguen su vaivén y se sabe por dónde irán
-  // un momento después; si llegan a destiempo o con más fuerza, el martillo la ha golpeado otra vez
-  otra(q, t0, t) {
+  // un momento después; si llegan a destiempo o con más fuerza, el martillo la ha golpeado otra vez. Con «floja» también vale que lleguen con bastante menos y
+  // algo descolocados: la cuerda del bajo, pulsada más flojo que antes (en el piano no, que sus cuerdas bajan solas de volumen)
+  otra(q, t0, t, floja) {
     const z = this.z, sr = this.sr, n = z.length, L = Math.round(sr * .06), at = x => n - Math.round((t - x) * sr), i0 = Math.max(0, at(q.t + .04), at(t0 - .25)), i1 = at(t0 - .004) - L, giro = x => Math.atan2(Math.sin(x), Math.cos(x)); if (i1 - i0 < sr * .05) return false;
     let c = 0, k = 0, A = 0, B = 0;
     for (let h = 1; h <= 4; h++) {
@@ -2782,9 +2796,9 @@ const Mic = {
       const m = (S * xy - sx * sy) / (S * xx - sx * sx || 1e-9), [a, f] = X(n - L), a0 = P.slice(-4).reduce((s, x) => s + x[2], 0) / Math.min(4, P.length), g = Math.min(a, a0);
       c += g * Math.cos(f - (sy - m * sx) / S - m * (n - L - i1) / sr); k += g; A += a; B += a0;
     }
-    return c < k * .85 || A > B * 1.3;
+    return c < k * .85 || A > B * 1.3 || (floja && A < B * .8 && c < k * .96);
   },
-  nota(t, m, soft) { this.ult = m; const R = this.rango || RANGO[P.inst] || RANGO.piano; if (m < R[0] || m > R[1]) return; if (this.dura && !soft) { const w = this.want && this.want(t), si = w != null && pcOf(w) === pcOf(m); if (si || !this.man) this.man = { m:si ? w : m, t }; } this.emit({ kind:'note', t, m, soft:!!soft }); },
+  nota(t, m, soft) { this.ult = m; const R = this.rango || RANGO[P.inst] || RANGO.piano; if (m < R[0] || m > R[1]) return; if (this.dura) { const w = this.want && this.want(t), si = w != null && pcOf(w) === pcOf(m); if (si || (!soft && !this.man)) this.man = { m:si ? w : m, t }; } this.emit({ kind:'note', t, m, soft:!!soft }); },
   // Se acaba el tiempo de decidir qué nota era: si la que tocaba está en el sonido nuevo, vale; si no, la que se ha leído
   fin(p, t1) { const w = this.want && this.want(p.t), m = w != null && this.suena(w, p.t, p.q, t1) ? w : p.q == null || w == null || this.ult == null || pcOf(p.q) !== pcOf(this.ult) || this.suena(p.q, p.t, null, t1) ? p.q : null; if (m != null) this.nota(p.t, m); return m != null; },
   // ¿Ha empezado a sonar m en t0? Se comparan las frecuencias de antes y de después del golpe, y lo que ya sonaba no cuenta:
@@ -2899,7 +2913,7 @@ function drawStatic(cv, inst, ms, durs, z) {
 }
 
 // ===== Tablatura: solo cuerdas, compases y trastes. Es lo que se ve en las canciones que añade cada uno =====
-// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, bb, bar0, line, chords, sel, col(n), ini y fin (en bucle, de dónde a dónde se dibuja) }
+// o: { inst, notes, h, top, sp, r, ppb, x0 (píxel del tiempo 0), total, bb, bar0, line, chords, sel, col(n), ini y fin (en bucle, de dónde a dónde se dibuja), hecho(n) (de qué tiempo a qué tiempo de la nota se ha mantenido) }
 function tabDraw(g, w, o) {
   const S = strsOf(o.inst), NS = S.length, r = o.r || 11, yS = n => o.top + (n - 1) * o.sp, X = b => o.x0 + b * o.ppb, y1 = yS(1), y2 = yS(NS), T0 = o.ini || 0, T1 = o.fin || o.total;
   g.fillStyle = '#2b1b3a'; g.fillRect(0, 0, w, o.h); g.textAlign = 'left';
@@ -2913,10 +2927,15 @@ function tabDraw(g, w, o) {
   if (o.chords) for (let v = T0; v < T1; v += o.total) { let b = -(o.off || 0); o.chords.forEach(([n, len]) => { const x = X(b + v) - r; if (b >= 0 && b < o.total && x > 30 && x < w) { g.fillStyle = '#ffd23a'; g.font = '700 15px Outfit, sans-serif'; g.fillText(chordLabel(n), x, Math.max(16, y1 - r - 14)); } b += len; }); }
   if (o.line != null) { g.fillStyle = '#ff6a3d'; g.fillRect(o.line - 2, 0, 4, o.h); }
   const V = o.notes.filter(n => X(n.b + n.d) > -r && X(n.b) < w + r).map(n => ({ n, p:fretPos(n.m, o.inst) })).filter(v => v.p);
-  V.forEach(({ n, p }) => { const c = o.col && o.col(n), l = n.d * o.ppb - r * .7; if (l < r + 4) return; g.globalAlpha = c ? .5 : .75; g.fillStyle = c || BCOL[p.s.num]; rrect(g, X(n.b) - r * .8, yS(p.s.num) - r * .62, l, r * 1.24, r * .62); g.fill(); }); g.globalAlpha = 1;
+  V.forEach(({ n, p }) => {
+    const c = o.col && o.col(n), v = o.hecho && o.hecho(n), l = n.d * o.ppb - r * .7, x = X(n.b) - r * .8, y = yS(p.s.num) - r * .62; if (l < r + 4) return;
+    g.globalAlpha = v ? .4 : c ? .5 : .75; g.fillStyle = v && n.res !== 'miss' ? BCOL[p.s.num] : c || BCOL[p.s.num]; rrect(g, x, y, l, r * 1.24, r * .62); g.fill();
+    if (v && v[1] > 0) { const a = v[0] > .06 ? X(n.b + v[0]) : x, z = Math.min(x + l, X(n.b + v[1])); if (z > a + 3) { g.globalAlpha = 1; rrect(g, a, y, z - a, r * 1.24, r * .62); g.fill(); } }
+  }); g.globalAlpha = 1;
   V.forEach(({ n, p }) => {
     const x = X(n.b), y = yS(p.s.num), on = o.sel === n;
     if (on) { g.fillStyle = '#ffb020'; g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fill(); }
+    if (o.hecho && n.res) { g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, r + 2, 0, 7); g.fill(); }
     g.fillStyle = o.col && o.col(n) || '#fbf5ee'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     g.fillStyle = '#1b1024'; g.font = `800 ${Math.round(r * 1.28)}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + r * .45);
   });
@@ -3614,7 +3633,7 @@ const VIEWS = {
     const slowly = !!(l && arg.slow), rehearse = !l || slowly;
     const title = song ? song.t : l.t;
     const all = song ? song.n : l.n;
-    const inst = P.inst, esP = inst === 'piano';
+    const inst = P.inst, esP = inst === 'piano', largo = esP || inst === 'bajo'; // largo: también cuenta cuánto se mantiene cada nota
     const allBeats = all.length ? all[all.length - 1].b + all[all.length - 1].d : 4;
     const BB = song && song.bar || 4; // tiempos por compás
     const nBars = Math.max(1, Math.ceil(allBeats / BB - 1e-9));
@@ -3650,12 +3669,12 @@ const VIEWS = {
       <div class="stage${soloTab ? ' stab' : ''}"><canvas id="cv" role="img" aria-label="${soloTab ? 'Tablatura' : 'Partitura'} que avanza hacia la línea de tocar"></canvas><div class="chip" id="chip" hidden></div><div class="count" id="count"></div><div class="chdia" id="chdia" hidden aria-hidden="true"></div></div>
       ${rehearse && nBars > 1 ? `<div class="tline hideplay" id="tline"><canvas></canvas><button class="tlh" id="tlA" aria-label="Empieza en el compás"></button><button class="tlh" id="tlB" aria-label="Acaba en el compás"></button><span class="tlt small" id="tlT"></span></div>` : ''}
       <div class="row hideplay lrow" style="justify-content:space-between">
-        <div class="legend"><span><i class="dot" style="background:var(--tl)"></i>Bien</span><span><i class="dot" style="background:var(--yel)"></i>A destiempo</span>${esP ? '<span><i class="dot" style="background:#7db8ff"></i>Muy corta</span>' : ''}<span><i class="dot" style="background:var(--red)"></i>Nota equivocada</span><span><i class="dot" style="background:#8f7ca0"></i>No te he oído</span></div>
+        <div class="legend"><span><i class="dot" style="background:var(--tl)"></i>Bien</span><span><i class="dot" style="background:var(--yel)"></i>A destiempo</span>${largo ? '<span><i class="dot" style="background:#7db8ff"></i>Muy corta</span>' : ''}<span><i class="dot" style="background:var(--red)"></i>Nota equivocada</span><span><i class="dot" style="background:#8f7ca0"></i>No te he oído</span></div>
         <div class="row" style="flex:0 1 220px"><span class="small mut" id="heard">Oigo: –</span><div class="meter" style="flex:1"><i id="lvl"></i></div></div>
       </div>
       <div class="row${song && song.mine ? ' r3' : ''}"><button class="pri" id="start">Empezar</button><button class="sec" id="listen">Escuchar primero</button>${song && song.mine ? '<button class="hideplay" id="pEdit" aria-label="Editar mi canción"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14 6.5l3.5 3.5"/></svg></button>' : ''}</div>
-      <div class="inpad">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(...kbRange(all.filter(n => !n.rest && n.m != null).map(n => n.m)))}</div>
-      <p class="mut small hideplay" id="tip">${isFret(inst) ? P.vista !== 'part' ? 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).' : 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba. Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
+      <div class="inpad${largo && !esP ? ' mant' : ''}">${isFret(inst) ? fretHTML(inst, Math.max(...all.map(n => { const p = fretPos(n.m, inst); return p ? p.f : 0; }))) : keyboardHTML(...kbRange(all.filter(n => !n.rest && n.m != null).map(n => n.m)))}</div>
+      <p class="mut small hideplay" id="tip">${isFret(inst) ? P.vista !== 'part' ? 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).' : 'En la tablatura, el número es el traste y la línea es la cuerda (0 = al aire).' : 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba. Teclas del ordenador: A S D F G H J K = Do Re Mi Fa Sol La Si Do. También sirve un teclado MIDI.'}${largo && !esP ? ' Mantén cada nota hasta que se acabe.' : ''}${hasAud ? ' Con tu audio y el micrófono, usa auriculares: si la canción suena por el altavoz, el micrófono también la oye. Con − y + la ralentizas.' : rehearse ? ' Con acompañamiento y micrófono, usa auriculares.' : ''}</p>
     </div>`;
     const $ = s => app.querySelector(s);
     if (song && song.mine) $('h1').setAttribute('translate', 'no'); $('h1').textContent = title; $('h1').classList.toggle('lg', title.length > 14);
@@ -3670,7 +3689,7 @@ const VIEWS = {
     let G = fitCanvas(cv, H, escala());
     // En bucle se ven y se juzgan también la pasada de antes (hechas) y la siguiente (cola)
     let notes = [], hechas = [], cola = [], sils = [], total = 4, off = 0;
-    const bucle = () => rehearse && R.loop && !useAud(), todas = () => hechas.length || cola.length ? [...hechas, ...notes, ...cola] : notes, limpia = n => Object.assign(n, { res:null, rt:0, lab:'', man:null, vivo:false, f0:0, f1:null, k:null }), copia = L => L.map(n => limpia({ ...n, b:n.b + total }));
+    const bucle = () => rehearse && R.loop && !useAud(), todas = () => hechas.length || cola.length ? [...hechas, ...notes, ...cola] : notes, limpia = n => Object.assign(n, { res:null, rt:0, lab:'', man:null, lista:false, vivo:false, f0:0, f1:null, k:null }), copia = L => L.map(n => limpia({ ...n, b:n.b + total }));
     const ini = () => hechas.length ? -total : 0, fin = () => cola.length ? 2 * total : total;
     function section() {
       off = (R.from - 1) * BB;
@@ -3684,12 +3703,15 @@ const VIEWS = {
     let st = null, demo = null, chipT = 0, ret = 0;
     // La hora de lo que se está oyendo, que va algo por detrás del reloj del sonido. Con tu audio, la grabación ya lo tiene en cuenta
     const hora = () => { const T = st || demo; return ac.currentTime - (T && T.aud ? 0 : ret); };
-    // Piano: también cuenta cuánto se mantiene cada tecla. Lola se queda en la nota mientras dura y salta un poco antes de que
-    // acabe, para dar tiempo a cambiar de tecla; hay que aguantar casi hasta ese salto. Las notas muy cortas basta con tocarlas.
-    // Con el micrófono se pide menos: un piano se va apagando solo y no siempre se oye hasta el final
+    // Piano y bajo: también cuenta cuánto se mantiene cada nota. Lola se queda en ella mientras dura y salta un poco antes de que
+    // acabe, para dar tiempo a cambiar de tecla o de traste; hay que aguantar casi hasta ese salto. Las muy cortas basta con tocarlas.
+    // Con el micrófono se pide menos: el sonido se va apagando solo y no siempre se oye hasta el final
     const saltoS = D => Math.min(.45 * D, Math.max(.2, Math.min(.4, .28 * D))), aguanta = D => D < .37 ? 0 : mode === 'mic' ? Math.min(1, .7 * (D - saltoS(D))) : .85 * (D - saltoS(D));
-    const abajo = new Map(), dedos = new Map(); // abajo: la nota que se mantiene con cada tecla; dedos: la tecla que pulsa cada dedo
-    const bola = bolaView({ inst, salto:d => saltoS(d * 60 / bpm) * bpm / 60, guia:() => mode === 'mic' && Mic.on, notes:() => notes, todas, ini, fin, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:esP ? null : n => { const x = todas().find(y => !y.res && pos(y.m) && pos(y.m).s.num === n && Math.abs((hora() - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1); tapNote(x ? x.m : strsOf(inst).find(q => q.num === n).m); } });
+    const abajo = new Map(), dedos = new Map(); // abajo: la nota que se mantiene con cada tecla; dedos: la tecla, o la cuerda y el traste, que pulsa cada dedo
+    const bola = bolaView({ inst, salto:largo ? d => saltoS(d * 60 / bpm) * bpm / 60 : null, guia:() => mode === 'mic' && Mic.on, notes:() => notes, todas, ini, fin, total:() => total, bpb:BB, chords:song && song.ch, off:() => off, onExit:() => { if (demo) stopDemo(); else if (st) { if (rehearse) $('#start').click(); else { stop(); go('practice', { ...arg, bpm, mode, band:R.band, guide:R.guide }); } } else bola.leave(true); }, onTap:esP ? null : (n, id) => {
+      const aqui = y => !y.res && pos(y.m) && pos(y.m).s.num === n, c = largo && st && cerca(hora() - .03), x = c && aqui(c) ? c : todas().find(y => aqui(y) && Math.abs((hora() - (st ? st.t0 : 0)) * bpm / 60 - y.b) < 1), m = x ? x.m : strsOf(inst).find(q => q.num === n).m;
+      if (largo) pulsa('p' + id, m, false, n); else tapNote(m);
+    } });
     // Diagramas del acorde que suena y del siguiente (guitarra y ukelele)
     const chEl = $('#chdia'), CHS = song && song.ch && CHORD_SH[inst] ? song.ch : null; let chI = -2;
     function chUpd(beat) {
@@ -3703,13 +3725,14 @@ const VIEWS = {
     bolaCaras(); cleanup.push(() => bola.leave(true)); const vis = v => { P.vista = v; save(); $('#vBo').setAttribute('aria-pressed', v !== 'part'); $('#vPa').setAttribute('aria-pressed', v === 'part'); }; $('#vBo').onclick = () => vis('bola'); $('#vPa').onclick = () => vis('part');
     const PPB = () => Math.max(70, Math.min(110, G.w / 7), Math.min(100, 25 / junta)); // con semicorcheas, más ancho
     const COL = { ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', short:'#7db8ff', bad:'#ff4d6d', miss:'#8f7ca0', demo:'#8a7dff' };
+    const llega = (n, beat) => n.vivo || n.man === 'si' || n.res === 'demo' ? Math.min(n.d, beat - n.b) : n.f1; // hasta qué tiempo de la nota se ha mantenido
 
     function draw() {
       { const T0 = st || demo; chUpd(T0 ? (hora() - T0.t0) * bpm / 60 : -2); }
       if (bola.on) { const T = st || demo; bola.draw(T ? (hora() - T.t0) * bpm / 60 : -2); return; }
       if (soloTab) {
         const { g, w } = G, T = st || demo, beat = T ? (hora() - T.t0) * bpm / 60 : 0, ph = Math.max(74, w * .2), r = Math.min(17, Math.max(12, H * .06)), top = Math.max(48, H * .24), sp = (H - top - r - 26) / (NS - 1), ppb = Math.max(62, Math.min(130, Math.max((w - ph) / 4, (2 * r + 3) / junta))), x0 = ph - beat * ppb;
-        tabDraw(g, w, { inst, notes:todas(), ini:ini(), fin:fin(), h:H, top, sp, r, ppb, x0, total, bb:BB, bar0:off / BB + 1, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res] });
+        tabDraw(g, w, { inst, notes:todas(), ini:ini(), fin:fin(), h:H, top, sp, r, ppb, x0, total, bb:BB, bar0:off / BB + 1, line:ph, chords:song.ch, off, col:n => n.res && COL[n.res], hecho:largo && (n => [n.f0 || 0, llega(n, beat)]) });
         todas().forEach(n => { const u = n.rt && n.lab ? (performance.now() - n.rt) / 900 : 1, p = u < 1 && pos(n.m); if (!p) return; const y = top + (p.s.num - 1) * sp - r - 10 - u * 14; g.globalAlpha = 1 - u * u; g.font = `800 ${n.lab.length > 2 ? 17 : 24}px Outfit, sans-serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1b1024'; g.strokeText(tr(n.lab), x0 + n.b * ppb, y); g.fillStyle = COL[n.res] || '#fbf5ee'; g.fillText(tr(n.lab), x0 + n.b * ppb, y); g.globalAlpha = 1; });
         return;
       }
@@ -3734,13 +3757,16 @@ const VIEWS = {
         if (x + n.d * ppb < -20 || x > w + 20) return;
         const col = n.res ? COL[n.res] : '#1b1024';
         // Piano: detrás de la nota, una barra tan larga como dura, que se llena mientras se mantiene la tecla
-        if (esP) { const y = yOf(n.m, inst), L = n.d * ppb - 10, z = n.vivo || n.man === 'si' || n.res === 'demo' ? Math.min(n.d, beat - n.b) : n.f1, a = (n.f0 || 0) * ppb; g.fillStyle = n.res === 'miss' ? COL.miss : nCol(n.m); g.globalAlpha = .32; rrect(g, x, y - 5, L, 10, 5); g.fill(); g.globalAlpha = 1; if (z > 0 && z * ppb - a > 3 && a < L - 3) { rrect(g, x + a, y - 5, Math.min(L, z * ppb) - a, 10, 5); g.fill(); } }
+        if (esP) { const y = yOf(n.m, inst), L = n.d * ppb - 10, z = llega(n, beat), a = (n.f0 || 0) * ppb; g.fillStyle = n.res === 'miss' ? COL.miss : nCol(n.m); g.globalAlpha = .32; rrect(g, x, y - 5, L, 10, 5); g.fill(); g.globalAlpha = 1; if (z > 0 && z * ppb - a > 3 && a < L - 3) { rrect(g, x + a, y - 5, Math.min(L, z * ppb) - a, 10, 5); g.fill(); } }
         n.fig.forEach(([db, d], k) => { noteGlyph(g, x + db * ppb, n.m, d, col, inst, k ? null : nm(n.m), n.res ? col : '#6d5a7c'); if (k) ligadura(g, x + n.fig[k - 1][0] * ppb, x + db * ppb, n.m, inst, col); });
         if (n.rt && n.lab) { const u = (performance.now() - n.rt) / 900; if (u < 1) { g.globalAlpha = 1 - u * u; g.fillStyle = n.res === 'ok' ? '#1a9e8f' : COL[n.res] || '#1b1024'; g.font = `800 ${n.lab.length > 2 ? 16 : 22}px Outfit, sans-serif`; g.textAlign = 'center'; const ly = Math.max(60, yOf(n.m, inst) - 30) - u * 16; g.lineWidth = 4; g.strokeStyle = '#fbf5ee'; g.strokeText(tr(n.lab), x, ly); g.fillText(tr(n.lab), x, ly); g.globalAlpha = 1; } }
         if (isFret(inst)) {
           const p = pos(n.m); if (!p) return;
           const y = 166 + (p.s.num - 1) * 20, bw = n.d * ppb - 8;
-          if (bw > 24) { g.globalAlpha = n.res ? .5 : .75; g.fillStyle = n.res ? col : BCOL[p.s.num] || '#fbf5ee'; rrect(g, x - 9, y - 7, bw, 14, 7); g.fill(); g.globalAlpha = 1; }
+          if (bw > 24 && largo) { // Bajo: la barra de la cuerda se llena mientras se mantiene la nota
+            const a = n.f0 > .06 ? n.f0 * ppb : -9, z = Math.min(bw - 9, llega(n, beat) * ppb); g.globalAlpha = .45; g.fillStyle = n.res === 'miss' ? col : BCOL[p.s.num]; rrect(g, x - 9, y - 7, bw, 14, 7); g.fill(); g.globalAlpha = 1; if (z > 0 && z > a + 3) { rrect(g, x + a, y - 7, z - a, 14, 7); g.fill(); }
+          } else if (bw > 24) { g.globalAlpha = n.res ? .5 : .75; g.fillStyle = n.res ? col : BCOL[p.s.num] || '#fbf5ee'; rrect(g, x - 9, y - 7, bw, 14, 7); g.fill(); g.globalAlpha = 1; }
+          if (largo && n.res) { g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.fill(); }
           g.fillStyle = n.res ? col : '#fbf5ee'; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill();
           g.fillStyle = '#1b1024'; g.font = '800 14px Outfit, sans-serif'; g.textAlign = 'center'; g.fillText(String(p.f), x, y + 5);
         }
@@ -3752,19 +3778,23 @@ const VIEWS = {
     const ro = new ResizeObserver(resize); ro.observe(cv); cleanup.push(() => ro.disconnect());
 
     const inputEl = isFret(inst) ? $('#fret') : $('#kb');
+    // Dónde se toca la nota m: su tecla, o su traste en el mástil
+    const sitio = m => { if (!isFret(inst)) return inputEl.querySelector(`[data-m="${m}"]`); const p = pos(m); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); };
+    // Con el dedo puesto no se puede deslizar el mástil: si el traste que viene no se ve, se acerca solo
+    const acerca = k => { const sc = k && largo && !esP && k.closest('.scroll'); if (!sc || sc.scrollWidth < sc.clientWidth + 3) return; const a = k.getBoundingClientRect(), b = sc.getBoundingClientRect(); if (a.left < b.left + 54 || a.right > b.right - 6) sc.scrollTo({ left:sc.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior:'smooth' }); };
+    // La tecla o el traste que se mantiene se va llenando de su color (--h, de 0 a 1)
+    const llena = k => { if (!k) return; k.style.setProperty('--h', 0); if (k.dataset.s) k.style.setProperty('--k', BCOL[k.dataset.s]); k.classList.add('man'); };
     function markNext() {
       inputEl.querySelectorAll('.next').forEach(e => e.classList.remove('next'));
       // La tecla que viene no se enciende hasta que la de ahora ha durado lo suyo: si no, invita a soltarla antes de tiempo
-      if ([...abajo.values()].some(n => !n.man)) return;
-      const n = notes.find(n => !n.res) || cola.find(n => !n.res); if (!n) return;
-      if (isFret(inst)) { const p = pos(n.m); p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`)?.classList.add('next'); }
-      else inputEl.querySelector(`[data-m="${n.m}"]`)?.classList.add('next');
+      if ([...abajo.values()].some(n => !n.man && !n.lista)) return;
+      const n = notes.find(n => !n.res) || cola.find(n => !n.res), k = n && sitio(n.m); if (!k) return;
+      k.classList.add('next'); if (st || demo) acerca(k);
     }
     markNext();
     if (inst === 'piano' && notes.length) centerKb(app, Math.min(...notes.map(n => n.m)));
     function flash(m, ms) {
-      const el = isFret(inst) ? (() => { const p = pos(m); return p && inputEl.querySelector(`[data-s="${p.s.num}"][data-f="${p.f}"]`); })() : inputEl.querySelector(`[data-m="${m}"]`);
-      if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), ms || 180);
+      const el = sitio(m); if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), ms || 180);
     }
     function showChip(text, res, ms) {
       chip.hidden = false; chip.textContent = text; chip.style.background = COL[res] || 'var(--paper)';
@@ -3791,54 +3821,58 @@ const VIEWS = {
       if (!st || !st.running) return;
       const best = cerca(t); if (!best || (suave && pcOf(m) !== pcOf(best.m))) return;
       const sec = 60 / bpm, dt = t - (st.t0 + best.b * sec);
-      if (esP) { if (mode === 'mic') callan(t); else sube(m, t); }
+      if (largo) { if (mode === 'mic') callan(t); else sube(m, t); }
       best.rt = performance.now();
       if (pcOf(m) !== pcOf(best.m)) { best.res = 'bad'; best.lab = '✗'; showChip(`Tocaste ${nm(m)}; era ${nm(best.m)}${where(best.m)}`, 'bad'); }
       else if (Math.abs(dt) <= best.okw) { best.res = 'ok'; const pf = Math.abs(dt) <= best.okw * .4; best.lab = pf ? '¡Perfecto!' : '¡Bien!'; showChip(`${best.lab} ${nm(best.m)}`, 'ok'); }
       else { best.res = dt < 0 ? 'early' : 'late'; best.lab = dt < 0 ? 'Pronto' : 'Tarde'; showChip(dt < 0 ? `Un poco pronto · ${nm(best.m)}` : `Un poco tarde · ${nm(best.m)}`, best.res); }
       live(best.res);
       if (!isFret(inst)) { const k = inputEl.querySelector(`[data-m="${m}"]`); if (k) { const c = best.res === 'bad' ? 'oops' : 'good'; k.classList.remove('good', 'oops'); void k.offsetWidth; k.classList.add(c); setTimeout(() => k.classList.remove(c), 450); } }
-      if (esP && best.res !== 'bad') {
-        const D = aguanta(best.d * sec); best.vivo = true; best.f0 = Math.max(0, dt / sec); best.des = t; best.hasta = t - Math.max(0, dt) + D; best.man = D ? null : 'si';
-        best.k = inputEl.querySelector(`[data-m="${m}"]`) || inputEl.querySelector(`[data-m="${best.m}"]`); if (best.k && D) { best.k.style.setProperty('--h', 0); best.k.classList.add('man'); } abajo.set(m, best);
+      if (largo && best.res !== 'bad') {
+        const D = aguanta(best.d * sec); best.vivo = true; best.f0 = Math.max(0, dt / sec); best.des = t; best.hasta = t - Math.max(0, dt) + D; best.man = D ? null : 'si'; best.lista = !D;
+        best.k = ([...dedos.values()].find(d => d.m === m) || {}).k || sitio(m) || sitio(best.m); if (D) llena(best.k); abajo.set(m, best);
       }
       markNext();
     }
-    // Se suelta la tecla m: si ha sido antes de tiempo, la nota queda corta y cuenta la mitad, como a destiempo
+    // Se suelta la tecla o la cuerda que daba la nota m: si ha sido antes de tiempo, la nota queda corta y cuenta la mitad, como a destiempo
     function sube(m, t) {
       const n = abajo.get(m); if (!n) return; abajo.delete(m); n.vivo = false; if (n.k) n.k.classList.remove('man'); if (!st) return;
       if (!n.man && t >= n.hasta) n.man = 'si';
-      if (!n.man) { n.man = 'corta'; n.f1 = Math.max(n.f0, (t - st.t0) * bpm / 60 - n.b); n.rt = performance.now(); n.lab = 'Aguanta más'; if (n.res === 'ok') n.res = 'short'; showChip(`Aguanta más la tecla · ${nm(n.m)}`, 'short'); bola.di('¡Aguanta más!'); live('short'); }
+      if (!n.man) { n.man = 'corta'; n.f1 = Math.max(n.f0, (t - st.t0) * bpm / 60 - n.b); n.rt = performance.now(); n.lab = 'Aguanta más'; if (n.res === 'ok') n.res = 'short'; showChip(`Aguanta más la ${esP ? 'tecla' : 'nota'} · ${nm(n.m)}`, 'short'); bola.di('¡Aguanta más!'); live('short'); }
       markNext();
     }
     // Con el micrófono: ha empezado otra nota o se ha callado una (q); un ruido tomado por otra nota no suelta la que se mantiene
     const callan = (t, q) => [...abajo.keys()].forEach(m => { if ((q == null || pcOf(q) === pcOf(m)) && ![...dedos.values()].some(d => d.m === m)) sube(m, t); });
-    // Las teclas que se mantienen se van llenando; al llegar a su medida, la nota está completa y se enciende la siguiente
-    const aguantan = now => abajo.forEach(n => { if (n.k) n.k.style.setProperty('--h', n.hasta > n.des ? Math.max(0, Math.min(1, (now - n.des) / (n.hasta - n.des))) : 1); if (!n.man && now >= n.hasta) { n.man = 'si'; markNext(); } });
+    // Las teclas que se mantienen se van llenando; al llegar a su medida, la nota está completa y se enciende la siguiente. El micrófono
+    // tarda algo más de una décima en oír que se ha soltado: hasta entonces la nota no se da por buena
+    const aguantan = now => abajo.forEach(n => { if (n.k) n.k.style.setProperty('--h', n.hasta > n.des ? Math.max(0, Math.min(1, (now - n.des) / (n.hasta - n.des))) : 1); if (!n.lista && now >= n.hasta) { n.lista = true; markNext(); } if (!n.man && now >= n.hasta + (st && mode === 'mic' ? retMic() + .15 : 0)) n.man = 'si'; });
     function tapNote(m) {
       tone(m, null, .5, inst, .3); flash(m);
       if (mode === 'tap' || !Mic.on) judge(m, hora() - .03); // el toque en la pantalla tarda un poco en llegar
     }
-    // Piano: cada dedo, tecla del ordenador o tecla MIDI (id) pulsa y suelta la suya, y suena mientras está abajo. Un teclado MIDI ya suena solo
-    function pulsa(id, m, midi) {
-      levanta(id); const k = inputEl.querySelector(`[data-m="${m}"]`); if (k) k.classList.add('hit');
-      dedos.set(id, { m, k, midi, calla:midi ? null : tecla(m, null, 0, .3) });
+    // Piano y bajo: cada dedo, tecla del ordenador o tecla MIDI (id) pulsa y suelta la suya, y suena mientras está abajo. Un teclado MIDI ya
+    // suena solo. c: la cuerda, en el bajo. En una cuerda solo cabe una nota: al volver a tocarla se corta la que estaba
+    function pulsa(id, m, midi, c, el) {
+      levanta(id); if (c) [...dedos].forEach(([q, d]) => { if (d.c === c) levanta(q); }); const k = el || sitio(m); if (k) k.classList.add('hit');
+      dedos.set(id, { m, k, c, midi, calla:midi ? null : tecla(m, null, 0, .3, null, inst) });
       if (midi || mode === 'tap' || !Mic.on) judge(m, hora() - (midi ? 0 : .03));
     }
     function levanta(id) {
       const d = dedos.get(id); if (!d) return; dedos.delete(id); if (d.calla) d.calla(); if ([...dedos.values()].some(x => x.m === d.m)) return;
       if (d.k) d.k.classList.remove('hit'); sube(d.m, hora() - (d.midi ? 0 : .03));
     }
-    // Al escuchar, la app pulsa cada tecla y la mantiene lo que dura la nota, para que se vea
-    const toca = (n, now, D) => { levanta('demo'); const k = inputEl.querySelector(`[data-m="${n.m}"]`); if (k) k.classList.add('hit', 'man'); dedos.set('demo', { m:n.m, k }); Object.assign(n, { vivo:true, man:null, f0:0, k, des:now, hasta:now + D - saltoS(D), fin:now + D * .93 }); abajo.set(n.m, n); };
+    // Al escuchar, la app pulsa cada tecla o traste y lo mantiene lo que dura la nota, para que se vea
+    const toca = (n, now, D) => { levanta('demo'); const k = sitio(n.m); if (k) k.classList.add('hit'); llena(k); dedos.set('demo', { m:n.m, k }); Object.assign(n, { vivo:true, man:null, lista:false, f0:0, k, des:now, hasta:now + D - saltoS(D), fin:now + D * .93 }); abajo.set(n.m, n); };
     const sueltaTodo = () => [...dedos.keys()].forEach(levanta);
-    inputEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.preventDefault(); if (esP) pulsa('p' + e.pointerId, +b.dataset.m); else tapNote(+b.dataset.m); });
-    if (esP) {
-      // Mientras se toca, el móvil no debe tomar una tecla mantenida por un desplazamiento o una pulsación larga: cortaría la nota
+    inputEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.preventDefault(); if (largo) pulsa('p' + e.pointerId, +b.dataset.m, false, +b.dataset.s || 0, b); else tapNote(+b.dataset.m); });
+    if (largo) {
+      // Mientras se toca, el móvil no debe tomar un dedo que se mantiene por un desplazamiento o una pulsación larga: cortaría la nota
       inputEl.addEventListener('touchstart', e => { if (st || bola.on) e.preventDefault(); }, { passive:false }); inputEl.oncontextmenu = e => e.preventDefault();
       const kh = e => { if (e.target.closest && e.target.closest('input,select,textarea')) return; const m = KEYMAP[e.key.toLowerCase()]; if (m && !e.repeat && !e.metaKey && !e.ctrlKey) pulsa(e.code, m); };
-      const oye = { keydown:kh, keyup:e => levanta(e.code), pointerup:e => levanta('p' + e.pointerId), pointercancel:e => levanta('p' + e.pointerId), blur:sueltaTodo };
+      const oye = { ...(esP ? { keydown:kh, keyup:e => levanta(e.code) } : {}), pointerup:e => levanta('p' + e.pointerId), pointercancel:e => levanta('p' + e.pointerId), blur:sueltaTodo };
       Object.keys(oye).forEach(t => addEventListener(t, oye[t])); cleanup.push(() => { Object.keys(oye).forEach(t => removeEventListener(t, oye[t])); sueltaTodo(); });
+    }
+    if (esP) {
       try {
         navigator.requestMIDIAccess?.().then(acc => {
           const on = e => { const [s, m, v] = e.data, q = s & 0xf0; if (q === 0x90 && v > 0) { ctx(); pulsa('m' + m, m, true); } else if (q === 0x80 || q === 0x90) levanta('m' + m); };
@@ -3859,7 +3893,7 @@ const VIEWS = {
     const alTocar = t => t - retMic() - (st && st.aud ? 0 : ret);
     // La nota que toca en ese momento; con ya, solo si toca justo entonces
     Mic.want = (t, ya) => { const x = alTocar(t), n = st && st.running && mode === 'mic' && cerca(x); return n && (!ya || Math.abs(x - st.t0 - n.b * 60 / bpm) < .15) ? n.m : null; };
-    Mic.dura = esP; Mic.subs.add(micSub); cleanup.push(() => { Mic.subs.delete(micSub); Mic.want = null; Mic.dura = false; });
+    Mic.dura = largo; Mic.subs.add(micSub); cleanup.push(() => { Mic.subs.delete(micSub); Mic.want = null; Mic.dura = false; });
 
     // Mientras no elijas otra cosa, «Melodía» va puesta en táctil y quitada con el micrófono, que la oiría
     const guiaSola = () => { if (!rehearse && P.guide === undefined) { R.guide = mode === 'tap'; $('#rGuide').checked = R.guide; } gWarn(); };
@@ -3920,7 +3954,7 @@ const VIEWS = {
       while (R.guide && T.k < notes.length && T.t0 + notes[T.k].b * sec < now + .25) { const n = notes[T.k++], t = T.t0 + n.b * sec; if (t > now - .06) sue(n.m, Math.max(now, t), n.d * sec * .9, .3, T.bus); }
     }
     $('#metro').onchange = e => { P.metro = e.target.checked; save(); };
-    const co = coach($('#coach'), slowly ? 'Vamos despacio y en bucle. Con dos pasadas buenas seguidas, subo la velocidad.' : l && l.place ? 'Toca la pieza entera. Con un 80 % de precisión, empiezas en el nivel 2.' : hasSolo && deMezcla(song.audio) ? 'Esta tablatura es de toda la canción. Con el lápiz saco solo el bajo.' : rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : esP ? 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.' : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y ¡a tocar!`, { quiet:!!arg.bpm });
+    const co = coach($('#coach'), slowly ? 'Vamos despacio y en bucle. Con dos pasadas buenas seguidas, subo la velocidad.' : l && l.place ? 'Toca la pieza entera. Con un 80 % de precisión, empiezas en el nivel 2.' : hasSolo && deMezcla(song.audio) ? 'Esta tablatura es de toda la canción. Con el lápiz saco solo el bajo.' : rehearse ? `Vamos a ensayar. Escúchala primero y luego elige un tramo para repetirlo.` : esP ? 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.' : largo ? 'Escucha primero. Luego mantén cada nota lo que dure.' : `Escucha primero y mira dónde se toca. Luego pulsa «Empezar» y ¡a tocar!`, { quiet:!!arg.bpm });
     // Comentarios mientras tocas: solo texto (la voz la oiría el micrófono) y sin agobiar
     let cStreak = 0, cBad = 0, cLast = 0, cAlmost = false;
     function live(res) {
@@ -3935,7 +3969,7 @@ const VIEWS = {
         cBad++;
         if (cStreak >= 3 || cBad === 1 || cBad % 4 === 0) { t = res === 'miss' && mode === 'mic' ? 'Esa no la he oído.' : cBad >= 4 ? 'Si quieres, bájale el tempo con el −.' : 'La siguiente sale.'; mood = 'oops'; }
         cStreak = 0;
-      } else if (res === 'short') { t = 'Mantén la tecla hasta que se acabe la nota.'; cStreak = 0; }
+      } else if (res === 'short') { t = esP ? 'Mantén la tecla hasta que se acabe la nota.' : 'Mantén la nota hasta que se acabe.'; cStreak = 0; }
       if (!t && !cAlmost && left === 3 && notes.length > 8) { cAlmost = true; t = '¡Ya casi está!'; mood = 'good'; }
       if (!t || now - cLast < 2200) return;
       cLast = now; co.say(t, mood, { quiet:true });
@@ -3949,7 +3983,7 @@ const VIEWS = {
       // Barra de la canción: se arrastran las asas para elegir el tramo que se toca (o se repite en bucle)
       const tl = $('#tline'), tlc = tl && tl.querySelector('canvas');
       function tlDraw() {
-        if (!tl) return; const w = tl.clientWidth, h = 34, d = Math.min(2, devicePixelRatio || 1); tlc.width = w * d; tlc.height = h * d; tlc.style.height = h + 'px';
+        if (!tl || !tl.isConnected) return; const w = tl.clientWidth, h = 34, d = Math.min(2, devicePixelRatio || 1); tlc.width = w * d; tlc.height = h * d; tlc.style.height = h + 'px';
         const g = tlc.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
         const X = b => 8 + (w - 16) * b / (nBars * BB), ms = all.filter(n => n.m != null), lo = Math.min(...ms.map(n => n.m)), hi = Math.max(lo + 1, ...ms.map(n => n.m));
         g.fillStyle = '#ffffff14'; rrect(g, 0, 0, w, h, 12); g.fill();
@@ -3975,8 +4009,8 @@ const VIEWS = {
       if (hasSolo) $('#rSolo').onchange = e => soloBajo(e.target.checked);
     }
 
-    // Una nota de la pieza. En el piano dura justo lo suyo, para que se oiga cuánto hay que mantener la tecla
-    const sue = (m, t, d, vol, bus) => esP ? tecla(m, t, d, vol, bus) : tone(m, t, d, inst, vol, bus);
+    // Una nota de la pieza. En el piano y en el bajo dura justo lo suyo, para que se oiga cuánto hay que mantenerla
+    const sue = (m, t, d, vol, bus) => largo ? tecla(m, t, d, vol, bus, inst) : tone(m, t, d, inst, vol, bus);
     // Todo el sonido de una sesión pasa por "bus": al parar se corta de golpe
     function schedulePass(t0, bus) {
       const sec = 60 / bpm;
@@ -4013,14 +4047,15 @@ const VIEWS = {
         notes.forEach(n => sue(n.m, demo.t0 + n.b * sec, n.d * sec * .95, .35, bus));
         if (R.band) { const g = R.guide; R.guide = false; const mt = P.metro; P.metro = false; schedulePass(demo.t0, bus); R.guide = g; P.metro = mt; }
       }
-      $('#listen').textContent = 'Parar'; abre(); if (esP && !bola.on) document.body.classList.add('playing'); // se ve el teclado y cuánto se mantiene cada tecla
+      $('#listen').textContent = 'Parar'; abre();
+      if ((esP || (largo && mode === 'tap')) && !bola.on) { document.body.classList.add('playing'); if (soloTab) resize(); acerca(inputEl.querySelector('.next')); } // se ve el teclado o el mástil, y cuánto se mantiene cada nota
       showChip('Escucha y mira dónde se toca', 'demo', 2000);
       const tick = () => {
         if (!demo) return;
         if (demo.aud) audFollow(demo, ac.currentTime, sec); ret += (retSal() - ret) * .05;
         const now = hora(), beat = (now - demo.t0) / sec;
-        notes.forEach(n => { if (!n.res && now >= demo.t0 + n.b * sec) { n.res = 'demo'; if (esP) toca(n, now, n.d * sec); else flash(n.m, Math.max(180, n.d * sec * 900)); markNext(); } });
-        if (esP) { aguantan(now); if ([...abajo.values()].some(n => now >= n.fin)) levanta('demo'); }
+        notes.forEach(n => { if (!n.res && now >= demo.t0 + n.b * sec) { n.res = 'demo'; if (largo) toca(n, now, n.d * sec); else flash(n.m, Math.max(180, n.d * sec * 900)); markNext(); } });
+        if (largo) { aguantan(now); if ([...abajo.values()].some(n => now >= n.fin)) levanta('demo'); }
         if (beat > total + .5) { stopDemo(); return; }
         draw(); demo.raf = requestAnimationFrame(tick);
       };
@@ -4031,7 +4066,7 @@ const VIEWS = {
       try { const b = demo.bus; b.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => b.disconnect(), 100); } catch (e) {}
       cancelAnimationFrame(demo.raf); demo = null; levanta('demo'); bola.leave(); if (!st) document.body.classList.remove('playing');
       if (!app.contains(cv)) return;
-      notes.forEach(n => n.res = null); $('#listen').textContent = 'Escuchar primero'; markNext(); draw();
+      notes.forEach(n => n.res = null); $('#listen').textContent = 'Escuchar primero'; markNext(); if (soloTab) resize(); else draw();
     }
     cleanup.push(stopDemo);
 
@@ -4065,7 +4100,7 @@ const VIEWS = {
       stopDemo(); hush();
       if (!notes.length) { showChip('Este tramo no tiene notas', 'miss'); return; }
       cStreak = 0; cBad = 0; cAlmost = false; cLast = performance.now();
-      co.say(esP ? '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.' : '¡Allá vamos! Espera la cuenta y toca cuando la nota llegue a la línea.', null, { quiet:true });
+      co.say(esP ? '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.' : largo ? '¡Allá vamos! Toca cuando la nota llegue a la línea y mantenla lo que dure.' : '¡Allá vamos! Espera la cuenta y toca cuando la nota llegue a la línea.', null, { quiet:true });
       if (mode === 'mic' && !(await Mic.start()) && app.contains(cv)) await setMode('mic');
       if (audLoad) await audLoad; if (st || !app.contains(cv)) return; // dos toques seguidos o ya en otra pantalla
       const c = ctx(), sec = 60 / bpm;
@@ -4081,8 +4116,8 @@ const VIEWS = {
         schedulePass(st.t0, bus);
       }
       $('#start').textContent = rehearse ? 'Parar' : 'Reiniciar';
-      awake(true); document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); if (soloTab) resize(); abre();
-      if (esP && conBola() && notes.some(n => aguanta(n.d * sec))) showChip('Mantén cada tecla hasta que Lola salte', 'demo', Math.min(5000, (st.t0 - c.currentTime) * 1000));
+      awake(true); document.body.classList.add('playing'); document.body.classList.toggle('micmode', mode === 'mic'); if (soloTab) resize(); abre(); acerca(inputEl.querySelector('.next'));
+      if (largo && conBola() && notes.some(n => aguanta(n.d * sec))) showChip(esP ? 'Mantén cada tecla hasta que Lola salte' : 'Mantén cada nota hasta que Lola salte', 'demo', Math.min(5000, (st.t0 - c.currentTime) * 1000));
       if (matchMedia('(orientation:landscape) and (max-height:560px)').matches) requestAnimationFrame(() => { $('.stage').scrollIntoView({ block:'start' }); resize(); });
       $('#slow').disabled = $('#fast').disabled = $('#listen').disabled = true;
       $('#mMic').disabled = $('#mTap').disabled = true;
@@ -4135,7 +4170,7 @@ const VIEWS = {
       const early = r.filter(x => x === 'early').length, late = r.filter(x => x === 'late').length;
       let tip = badBars.length === 0 ? '¡Perfecto! Prueba a subir el tempo.' : `Repasa ${badBars.length === 1 ? 'el compás' : 'los compases'} ${badBars.slice(0, 5).join(', ')}.`;
       if (cnt.time > 1) tip += early > late ? ' Tiendes a adelantarte: escucha el metrónomo y espera a la línea.' : ' Tiendes a llegar tarde: mira la nota siguiente antes de que llegue.';
-      if (cnt.short > 1) tip += ' Mantén cada tecla hasta que se acabe la nota.';
+      if (cnt.short > 1) tip += esP ? ' Mantén cada tecla hasta que se acabe la nota.' : ' Mantén cada nota hasta que se acabe.';
       if (cnt.miss > n / 3) tip += mode === 'mic' ? ' Muchas notas no se oyeron: acerca el micrófono, sube el volumen o prueba en modo táctil.' : ' Muchas notas se quedaron sin tocar: baja el tempo.';
       if (rehearse && badBars.length) tip += ` Elige el tramo ${badBars[0]} a ${Math.min(nBars, badBars[0] + 1)} y ensáyalo en bucle.`;
       const L = lessonList(), i = l ? L.indexOf(l) : -1;
@@ -4145,7 +4180,7 @@ const VIEWS = {
         <div id="coach"></div>
         <div class="card stack" style="gap:8px">
           <div class="rescab"><div class="stars" aria-label="${s} de 3 estrellas">${[0,1,2].map(k => `<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="${k < s ? '#ff6a3d' : '#3a2a4a'}"/></svg>`).join('')}</div><div><span class="small mut">Precisión${passes.length > 1 ? ' (última pasada)' : ''}</span><b>${acc} %</b></div></div>
-          ${[['Bien', cnt.ok, 'var(--tl)'], ['A destiempo', cnt.time, 'var(--yel)'], ...(esP ? [['Muy corta', cnt.short, '#7db8ff']] : []), ['Nota equivocada', cnt.bad, 'var(--red)'], ['No te he oído', cnt.miss, '#8f7ca0']].map(([t, v, c]) => `<div class="res"><span>${t}</span><div class="meter"><i style="width:${v / n * 100}%;background:${c}"></i></div><b>${v}</b></div>`).join('')}
+          ${[['Bien', cnt.ok, 'var(--tl)'], ['A destiempo', cnt.time, 'var(--yel)'], ...(largo ? [['Muy corta', cnt.short, '#7db8ff']] : []), ['Nota equivocada', cnt.bad, 'var(--red)'], ['No te he oído', cnt.miss, '#8f7ca0']].map(([t, v, c]) => `<div class="res"><span>${t}</span><div class="meter"><i style="width:${v / n * 100}%;background:${c}"></i></div><b>${v}</b></div>`).join('')}
         </div>
         ${passes.length > 1 ? `<div class="card pasv"><b>Tus pasadas</b><div>${passes.slice(-6).map(a => `<span><i style="height:${Math.max(3, a * .32)}px;background:${a >= 90 ? 'var(--tl)' : a >= 60 ? 'var(--yel)' : 'var(--red)'}"></i>${a}</span>`).join('')}</div></div>` : ''}
         <div class="row"><button class="sec" id="again">Repetir${bpm > 50 ? ' a ' + (bpm - 10) + ' ppm' : ''}</button><button id="same">Repetir igual</button>${l && !slowly && acc < 90 ? '<button class="sec" id="slowB">Practicar despacio</button>' : ''}
@@ -8100,16 +8135,16 @@ VIEWS.tuner = ({ l }) => {
   if (l) $('#tDone').onclick = () => { const prev = P.done[l.id] || 0; P.done[l.id] = prev || 3; save(); if (!prev) award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }); const L = lessonList(); openLesson(L[L.indexOf(l) + 1], 'path'); };
 };
 // ===== Vista «Bola»: la cabeza de Lola bota de nota en nota sobre las cuerdas, en horizontal y a pantalla completa =====
-// En el piano hay un carril por tecla y Lola se queda en cada nota mientras dura: va por encima de su barra y salta al acabar
-Object.assign(I18N.ca, { 'El volumen del móvil está bajo. Súbelo con los botones laterales.':'El volum del mòbil està baix. Apuja\'l amb els botons laterals.', 'El móvil está sin volumen. Súbelo con los botones laterales.':'El mòbil està sense volum. Apuja\'l amb els botons laterals.', 'Vista':'Vista', 'Bola':'Bola', 'Partitura':'Partitura', 'Cómo lo ves':'Com ho veus', 'Salir':'Sortir', 'al aire':'a l\'aire', 'Precisión':'Precisió', 'Muy corta':'Massa curta', 'Aguanta más':'Aguanta més', '¡Aguanta más!':'Aguanta més!', 'Aguanta más la tecla · {}':'Aguanta més la tecla · {}', 'Mantén cada tecla hasta que Lola salte':'Mantén cada tecla fins que la Lola salti', 'Mantén la tecla hasta que se acabe la nota.':'Mantén la tecla fins que s\'acabi la nota.', 'Mantén cada tecla hasta que se acabe la nota.':'Mantén cada tecla fins que s\'acabi la nota.', 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.':'Escolta primer. Després toca i mantén cada tecla el que duri la nota.', '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.':'Som-hi! Toca quan la nota arribi a la línia i mantén la tecla el que duri.', 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba.':'Mantén cada tecla el que duri la seva nota: la Lola salta quan s\'acaba.', 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).':'Amb la bola, posa el mòbil en horitzontal: la Lola bota sobre la corda que toca i el número és el trast (0 = a l\'aire).' }); I18_PAT = I18_RX = null;
+// En el piano hay un carril por tecla. En el piano y en el bajo Lola se queda en cada nota mientras dura: va por encima de su barra y salta al acabar
+Object.assign(I18N.ca, { 'El volumen del móvil está bajo. Súbelo con los botones laterales.':'El volum del mòbil està baix. Apuja\'l amb els botons laterals.', 'El móvil está sin volumen. Súbelo con los botones laterales.':'El mòbil està sense volum. Apuja\'l amb els botons laterals.', 'Vista':'Vista', 'Bola':'Bola', 'Partitura':'Partitura', 'Cómo lo ves':'Com ho veus', 'Salir':'Sortir', 'al aire':'a l\'aire', 'Precisión':'Precisió', 'Muy corta':'Massa curta', 'Aguanta más':'Aguanta més', '¡Aguanta más!':'Aguanta més!', 'Aguanta más la tecla · {}':'Aguanta més la tecla · {}', 'Mantén cada tecla hasta que Lola salte':'Mantén cada tecla fins que la Lola salti', 'Aguanta más la nota · {}':'Aguanta més la nota · {}', 'Mantén cada nota hasta que Lola salte':'Mantén cada nota fins que la Lola salti', 'Mantén la nota hasta que se acabe.':'Mantén la nota fins que s\'acabi.', 'Mantén cada nota hasta que se acabe.':'Mantén cada nota fins que s\'acabi.', 'Escucha primero. Luego mantén cada nota lo que dure.':'Escolta primer. Després mantén cada nota el que duri.', '¡Allá vamos! Toca cuando la nota llegue a la línea y mantenla lo que dure.':'Som-hi! Toca quan la nota arribi a la línia i mantén-la el que duri.', 'Mantén la tecla hasta que se acabe la nota.':'Mantén la tecla fins que s\'acabi la nota.', 'Mantén cada tecla hasta que se acabe la nota.':'Mantén cada tecla fins que s\'acabi la nota.', 'Escucha primero. Luego toca y mantén cada tecla lo que dure la nota.':'Escolta primer. Després toca i mantén cada tecla el que duri la nota.', '¡Allá vamos! Toca cuando la nota llegue a la línea y mantén la tecla lo que dure.':'Som-hi! Toca quan la nota arribi a la línia i mantén la tecla el que duri.', 'Mantén cada tecla lo que dure su nota: Lola salta cuando se acaba.':'Mantén cada tecla el que duri la seva nota: la Lola salta quan s\'acaba.', 'Con la bola, pon el móvil en horizontal: Lola bota sobre la cuerda que toca y el número es el traste (0 = al aire).':'Amb la bola, posa el mòbil en horitzontal: la Lola bota sobre la corda que toca i el número és el trast (0 = a l\'aire).' }); I18_PAT = I18_RX = null;
 const BCOL = ['', '#ff7fa8', '#ffd23a', '#ff9d52', '#8fb8ff', '#f4e3c8', '#c39bff'];
 const BRES = { ok:'#3fd1c0', early:'#ffb020', late:'#ffb020', short:'#7db8ff', bad:'#ff4d6d', miss:'#7a6a8c', demo:'#a89bff' };
 const BOLAS = {}; let bolaCar = null;
 const bolaCaras = () => bolaCar || (bolaCar = Promise.all([['n', 'calma'], ['ok', 'bien'], ['bad', 'uy'], ['big', 'fiesta']].map(async ([k, m]) => { BOLAS[k] = await svgImg(lolaSVG(m, { head:1 }).replace('<svg ', '<svg width="240" height="240" ')); })));
-// o: { inst, notes(), todas(), ini(), fin(), total(), bpb, chords, off(), onExit(), onTap(cuerda) }; en el piano, además,
-// salto(d): lo que dura el salto al acabar una nota de d tiempos, y guia(): el teclado solo enseña qué tecla es, no se toca
+// o: { inst, notes(), todas(), ini(), fin(), total(), bpb, chords, off(), onExit(), onTap(cuerda, dedo) }; en el piano y en el bajo, además,
+// salto(d): lo que dura el salto al acabar una nota de d tiempos; y en el piano, guia(): el teclado solo enseña qué tecla es, no se toca
 function bolaView(o) {
-  const K = o.inst === 'piano', NS = K ? 0 : strsOf(o.inst).length, dl = Array.from({ length:44 }, (_, k) => [((k * 7919 + 13) % 997) / 997, ((k * 6271 + 37) % 991) / 991, 1 + k % 3]);
+  const K = o.inst === 'piano', Q = !!o.salto, NS = K ? 0 : strsOf(o.inst).length, dl = Array.from({ length:44 }, (_, k) => [((k * 7919 + 13) % 997) / 997, ((k * 6271 + 37) % 991) / 991, 1 + k % 3]);
   let el = null, cv = null, g = null, W = 0, H = 0, bg = null, out = 0, face = 'n', faceT = 0, fx = [], combo = 0, best = 0, seen = new Map(), back = [], vib = {}, globo = null;
   // Piano: un carril por tecla blanca, de la más grave a la más aguda que se toca (c0 a c1); las negras van entre dos
   let c0 = 0, c1 = 4; const carril = m => SH[pcOf(m)] ? stepOf(m - 1) + .5 : stepOf(m), blanca = c => (Math.floor(c / 7) + 1) * 12 + [0, 2, 4, 5, 7, 9, 11][c % 7];
@@ -8126,30 +8161,34 @@ function bolaView(o) {
   const kx = y => (K ? .9 : .8) + (K ? .2 : .34) * (y - hor()) / Math.max(1, bot() - hor());
   const phx = () => Math.round(o.chords && CHORD_SH[o.inst] ? Math.max(W * .27, 258) : W * .27); // que los diagramas de acordes no tapen a Lola
   const ppb = () => { let m = 9; const N = o.notes(); for (let i = 1; i < N.length; i++) { const d = N[i].b - N[i - 1].b; if (d > .01) m = Math.min(m, d); } return Math.max(W / 6.2, Math.min(W / 3.2, 50 / m)); };
-  // Piano: la nota es una barra tan larga como dura. Lo que pasa por la línea con la tecla pulsada se queda encendido, con una
-  // raya blanca que avanza; lo que pasa sin pulsarla se apaga. x: donde empieza; u: tiempos desde entonces; pt: píxeles por tiempo
-  function barra(n, x, y, w, hh, sig, u, pt) {
-    const h2 = hh / 2, x0 = x - h2, col = n.res === 'miss' ? BRES.miss : nCol(n.m), neg = SH[pcOf(n.m)] && n.res !== 'miss', sue = n.vivo || n.man === 'si' || n.res === 'demo', xl = x + u * pt, a = n.f0 > .06 ? x + n.f0 * pt : x0, z = sue ? xl : n.f1 != null ? x + n.f1 * pt : x0;
+  // Piano y bajo: la nota es una barra tan larga como dura. Lo que pasa por la línea con la nota mantenida se queda encendido, con una
+  // raya blanca que avanza; lo que pasa sin tocarla se apaga. x: donde empieza; u: tiempos desde entonces; pt: píxeles por tiempo; p: cuerda y traste
+  function barra(n, x, y, w, hh, sig, u, pt, p) {
+    const h2 = hh / 2, x0 = x - h2, col = n.res === 'miss' ? BRES.miss : K ? nCol(n.m) : BCOL[p.s.num], neg = K && SH[pcOf(n.m)] && n.res !== 'miss', sue = n.vivo || n.man === 'si' || n.res === 'demo', xl = x + u * pt, a = n.f0 > .06 ? x + n.f0 * pt : x0, z = sue ? xl : n.f1 != null ? x + n.f1 * pt : x0;
     g.fillStyle = '#00000050'; rrect(g, x0, y - h2 + 4, w, hh, h2); g.fill();
     g.save(); rrect(g, x0, y - h2, w, hh, h2); g.clip(); g.fillStyle = neg ? '#1b1024' : col; g.fillRect(x0, y - h2, w, hh); if (!neg) { g.fillStyle = '#ffffff38'; rrect(g, x0 + 5, y - h2 + 3, Math.max(8, w - 10), hh * .24, hh * .12); g.fill(); }
     if (u > 0 && n.res !== 'miss') { g.fillStyle = '#1b1024a6'; if (a > x0) g.fillRect(x0, y - h2, a - x0, hh); if (xl > Math.max(z, x0)) g.fillRect(Math.max(z, x0), y - h2, xl - Math.max(z, x0), hh); if (z > a) { if (neg) { g.fillStyle = col; g.fillRect(a, y - h2, z - a, hh); } g.fillStyle = '#fffffff0'; rrect(g, Math.max(a, x), y - hh * .13, Math.max(2, z - Math.max(a, x)), hh * .26, hh * .13); g.fill(); } }
+    // Bajo: detrás del traste, el nombre de la nota; en blanco donde la barra se ha apagado
+    if (!K && w > hh * 2.1) { const t = c => { g.fillStyle = c; g.fillText(nm(n.m), x + h2 + 4, y + hh * .15); }; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; t('#1b1024'); if (u > 0 && n.res !== 'miss') [[x0, a], [Math.max(z, x0), xl]].forEach(([i, f]) => { if (f <= i) return; g.save(); g.beginPath(); g.rect(i, y - h2, f - i, hh); g.clip(); t('#fff'); g.restore(); }); }
     g.restore();
     if (neg) { g.strokeStyle = col; g.lineWidth = 2.5; rrect(g, x0 + 1.2, y - h2 + 1.2, w - 2.4, hh - 2.4, h2 - 1.2); g.stroke(); }
     if (sig) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x0, y - h2, w, hh, h2); g.stroke(); }
-    // El principio de la barra lleva el nombre, y al tocarla toma el color del resultado
-    const t = nm(n.m); g.fillStyle = n.res && n.res !== 'miss' ? BRES[n.res] : '#1b1024'; g.beginPath(); g.arc(x, y, h2 - 2.5, 0, 7); g.fill(); g.fillStyle = n.res && n.res !== 'miss' ? '#1b1024' : '#fff'; g.font = `800 ${Math.round(hh * (t.length > 3 ? .34 : t.length > 2 ? .42 : .5))}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(t, x, y + hh * (t.length > 3 ? .12 : t.length > 2 ? .15 : .175));
+    // El principio de la barra lleva el nombre de la tecla o el número del traste, y al tocarla toma el color del resultado
+    const t = K ? nm(n.m) : String(p.f); if (!K) { g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, h2 - 2.5, 0, 7); g.fill(); } // en el bajo, con un aro oscuro: el color de una cuerda puede parecerse al del resultado
+    g.fillStyle = n.res && n.res !== 'miss' ? BRES[n.res] : '#1b1024'; g.beginPath(); g.arc(x, y, h2 - (K ? 2.5 : 5), 0, 7); g.fill(); g.fillStyle = n.res && n.res !== 'miss' ? '#1b1024' : '#fff'; g.font = `800 ${Math.round(hh * (!K ? p.f > 9 ? .52 : .66 : t.length > 3 ? .34 : t.length > 2 ? .42 : .5))}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(t, x, y + hh * (!K ? p.f > 9 ? .19 : .235 : t.length > 3 ? .12 : t.length > 2 ? .15 : .175));
   }
   const V = {
     nat:false, slow:false, get on() { return !!el; },
     enter(nodes) {
       clearTimeout(out); if (el) { V.reset(); return; }
-      bolaCaras(); el = document.createElement('div'); el.className = 'bola' + (K ? ' tec' : ''); el.innerHTML = `<canvas class="bocv" role="img" aria-label="${tr('Bola')}"></canvas><button class="boex" aria-label="${tr('Salir')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>`;
+      bolaCaras(); el = document.createElement('div'); el.className = 'bola' + (K ? ' tec' : Q ? ' lar' : ''); el.innerHTML = `<canvas class="bocv" role="img" aria-label="${tr('Bola')}"></canvas><button class="boex" aria-label="${tr('Salir')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>`;
       document.body.appendChild(el); document.body.classList.add('enbola'); cv = el.querySelector('canvas');
       back = nodes.map(n => [n, n.parentNode, n.nextSibling]); nodes.forEach(n => el.appendChild(n));
       V.nat = land(); V.slow = false; if (V.nat) setTimeout(() => { if (el && innerHeight > innerWidth) { V.slow = true; size(); } }, 1200);
       size(); addEventListener('resize', size); barColor('#170a33'); V.reset();
       el.querySelector('.boex').onclick = () => o.onExit();
-      cv.onpointerdown = e => { if (!o.onTap) return; e.preventDefault(); let b = 1, d = 1e9; for (let n = 1; n <= NS; n++) { const q = Math.abs(ys(n) - e.offsetY); if (q < d) { d = q; b = n; } } if (e.offsetY > hor() - 20) { vib[b] = performance.now(); o.onTap(b); } };
+      if (Q && !K) { cv.addEventListener('touchstart', e => e.preventDefault(), { passive:false }); cv.oncontextmenu = e => e.preventDefault(); } // mantener el dedo no es una pulsación larga
+      cv.onpointerdown = e => { if (!o.onTap) return; e.preventDefault(); let b = 1, d = 1e9; for (let n = 1; n <= NS; n++) { const q = Math.abs(ys(n) - e.offsetY); if (q < d) { d = q; b = n; } } if (e.offsetY > hor() - 20) { vib[b] = performance.now(); o.onTap(b, e.pointerId); } };
       el.querySelector('.boex').focus({ preventScroll:true });
     },
     reset() { seen = new Map(); combo = 0; best = 0; fx = []; face = 'n'; globo = null; if (K) carriles(); },
@@ -8182,7 +8221,7 @@ function bolaView(o) {
       TN.forEach(n => { if (!next && n.b >= beat - .02) next = n; });
       for (let i = TN.length - 1; i >= 0; i--) { const n = TN[i], p = pos(n.m); if (!p) continue; const y = ys(p.s.num), x = X(n.b, y), w = Math.max(hh, n.d * P1 * kx(y) - 7); if (x > W + 10 || x + w < -10) continue;
         const col = n.res ? BRES[n.res] : BCOL[p.s.num], h2 = hh / 2; g.globalAlpha = n.res === 'miss' ? .6 : 1;
-        if (K) barra(n, x, y, w, hh, n === next, beat - n.b, P1 * kx(y)); else {
+        if (Q) { barra(n, x, y, w, hh, n === next, beat - n.b, P1 * kx(y), p); if (!K && (n.vivo || (n.res === 'demo' && beat < n.b + n.d))) vib[p.s.num] = Math.max(vib[p.s.num] || 0, now - 250); } else {
         g.fillStyle = '#00000050'; rrect(g, x - h2, y - h2 + 5, w, hh, h2); g.fill(); g.fillStyle = col; rrect(g, x - h2, y - h2, w, hh, h2); g.fill(); g.fillStyle = '#ffffff38'; rrect(g, x - h2 + 5, y - h2 + 4, Math.max(8, w - 10), hh * .28, hh * .14); g.fill();
         if (n === next) { g.strokeStyle = '#fff'; g.lineWidth = 3; rrect(g, x - h2, y - h2, w, hh, h2); g.stroke(); }
         g.fillStyle = '#1b1024'; g.beginPath(); g.arc(x, y, h2 - 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 ${Math.round(hh * .66)}px Outfit, sans-serif`; g.textAlign = 'center'; g.fillText(String(p.f), x, y + hh * .235);
@@ -8193,15 +8232,15 @@ function bolaView(o) {
       a = g.createLinearGradient(0, 0, 54, 0); a.addColorStop(0, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, 54, by - hy);
       if (K) { const e = ys(c0) - ys(c0 + 1), f = Math.round(Math.max(10, Math.min(15, e * 1.05))); g.font = `800 ${f}px Outfit, sans-serif`; g.textAlign = 'left'; for (let c = c0; c <= c1; c++) { if (e < 9.5 && (c - c0) % 2) continue; g.fillStyle = nCol(blanca(c)); g.fillText(nm(blanca(c)), 10, ys(c) + f * .35); } }
       else strsOf(o.inst).forEach(s => { g.fillStyle = BCOL[s.num]; g.font = '800 15px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(nm(s.m), 10, ys(s.num) + 5); });
-      // La bola: cae justo en cada nota. En el piano no salta hasta e, cuando la nota se acaba
+      // La bola: cae justo en cada nota. En el piano y en el bajo no salta hasta e, cuando la nota se acaba
       const pts = []; let L = null; TN.forEach(n => { const p = pos(n.m); if (p && !(L && n.b - L.b < .01)) { L = { b:n.b, y:ys(p.s.num), n }; pts.push(L); } });
-      if (K) pts.forEach((p, i) => { const q = pts[i + 1]; p.e = q ? Math.max(p.b, Math.min(p.b + p.n.d, q.b - o.salto(p.n.d))) : p.b + p.n.d; });
+      if (Q) pts.forEach((p, i) => { const q = pts[i + 1]; p.e = q ? Math.max(p.b, Math.min(p.b + p.n.d, q.b - o.salto(p.n.d))) : p.b + p.n.d; });
       if (pts.length) {
         const f = pts[0], z = pts[pts.length - 1]; for (let k = 1; f.b - k > -5.5; k++) pts.unshift({ b:f.b - k, y:f.y }); pts.push({ b:Math.max(T1, z.b + 1, (z.e || 0) + .4), y:z.y }, { b:Math.max(T1, z.b + 1, (z.e || 0) + .4) + 1, y:z.y });
         const R = Math.max(19, Math.min(29, H * (K || NS > 4 ? .062 : .075))), at = b => { let i = 0; while (i < pts.length - 2 && pts[i + 1].b <= b) i++; const p = pts[i], q = pts[i + 1], e = p.e || p.b; if (b < e) return { y:p.y, g:p.y, u:0, d:e - p.b, n:p.n, a:b - p.b, z:e - b }; const d = q.b - e, u = Math.max(0, Math.min(1, (b - e) / d)), y = p.y + (q.y - p.y) * u, h = Math.min(Math.min(p.y, q.y) - hh * .42 - R * 2.1 - 4, 34 + Math.min(d, 2) * H * .17); return { y:y - Math.max(10, h) * 4 * u * (1 - u), g:y, u, d }; };
         for (let k = -14; k <= 46; k++) { const b = Math.round(beat * 14) / 14 + k / 14; if (b < pts[0].b) continue; const q = at(b); if (q.n) continue; const x = px + (b - beat) * P1 * kx(q.g); if (x < 0 || x > W) continue; g.fillStyle = k < 0 ? '#ffd23a' : '#fff'; g.globalAlpha = k < 0 ? .5 + k / 30 : Math.max(0, .75 - k / 62); g.beginPath(); g.arc(x, q.y - hh * .42 - R * .5, k < 0 ? 3.2 + k * .12 : 2.3, 0, 7); g.fill(); } g.globalAlpha = 1;
         const q = at(beat), low = q.n ? Math.min(q.a, q.z) : Math.min(q.u, 1 - q.u) * q.d, sq = low < .09 ? 1 - .28 * (1 - low / .09) : q.n ? 1 + .03 * Math.sin(now / 70) : 1 + .06 * Math.sin(q.u * 3.14), sue = !!q.n && (q.n.vivo || q.n.res === 'demo');
-        // Mientras la tecla está pulsada, saltan chispas por donde pasa
+        // Mientras la nota se mantiene, saltan chispas por donde pasa
         if (sue) for (let k = 0; k < 7; k++) { const u = (now / 420 + k * .37) % 1, an = 2.5 + ((k * 7919) % 97) / 97 * 1.5; g.globalAlpha = 1 - u; g.fillStyle = k % 2 ? '#fff' : '#ffd23a'; g.beginPath(); g.arc(px + Math.cos(an) * u * 44, q.y - hh * .3 + Math.sin(an) * u * 20 + u * u * 26, 3.4 * (1 - u) + .8, 0, 7); g.fill(); } g.globalAlpha = 1;
         g.fillStyle = '#00000055'; g.beginPath(); g.ellipse(px, q.g + 2, R * (.95 - Math.min(.5, (q.g - q.y) / H)), 6, 0, 0, 7); g.fill();
         fx = fx.filter(e => now - e.t < 520); fx.forEach(e => { const u = (now - e.t) / 520; g.strokeStyle = e.c; g.globalAlpha = 1 - u; g.lineWidth = 6 * (1 - u) + 1; g.beginPath(); g.ellipse(px, e.y, 24 + u * 60, 10 + u * 24, 0, 0, 7); g.stroke(); if (e.ok) for (let k = 0; k < 8; k++) { const an = k * .785 + .3; g.fillStyle = k % 2 ? '#ffd23a' : e.c; g.beginPath(); g.arc(px + Math.cos(an) * u * 74, e.y - 10 + Math.sin(an) * u * 50 + u * u * 26, 4.5 * (1 - u) + 1, 0, 7); g.fill(); } g.globalAlpha = 1; });
@@ -8210,7 +8249,7 @@ function bolaView(o) {
         if (globo && now - globo.t < 1300) { const u = (now - globo.t) / 1300, s = Math.min(1, u * 9), bx = px + R * 1.5, bh = 26, by2 = Math.max(4 + bh / 2, q.y - hh * .42 - R * 1.1); g.font = '800 15px Outfit, sans-serif'; const bw = g.measureText(globo.txt).width + 22; g.save(); g.globalAlpha = u > .8 ? (1 - u) * 5 : 1; g.translate(bx, by2); g.scale(s, s); g.fillStyle = '#fbf5ee'; g.beginPath(); g.moveTo(-9, 5); g.lineTo(6, -5); g.lineTo(6, 8); g.fill(); rrect(g, 0, -bh / 2, bw, bh, 13); g.fill(); g.fillStyle = '#1b1024'; g.textAlign = 'left'; g.fillText(globo.txt, 11, 5); g.restore(); }
       }
       // Marcador
-      const ok = N.filter(n => n.res === 'ok' && (!K || n.man)).length, done = N.filter(n => n.res && n.res !== 'demo').length; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 30px Outfit, sans-serif'; { g.font = '700 17px Outfit, sans-serif'; const wz = g.measureText('/' + N.length).width; g.font = '800 30px Outfit, sans-serif'; g.fillText(String(ok), W - 21 - wz, 38); } g.font = '700 17px Outfit, sans-serif'; g.fillStyle = '#ffffffaa'; g.fillText('/' + N.length, W - 18, 38);
+      const ok = N.filter(n => n.res === 'ok' && (!Q || n.man)).length, done = N.filter(n => n.res && n.res !== 'demo').length; g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '800 30px Outfit, sans-serif'; { g.font = '700 17px Outfit, sans-serif'; const wz = g.measureText('/' + N.length).width; g.font = '800 30px Outfit, sans-serif'; g.fillText(String(ok), W - 21 - wz, 38); } g.font = '700 17px Outfit, sans-serif'; g.fillStyle = '#ffffffaa'; g.fillText('/' + N.length, W - 18, 38);
       if (combo >= 3) { g.textAlign = 'left'; g.fillStyle = '#ffd23a'; g.font = `800 ${28 + Math.min(12, combo)}px Outfit, sans-serif`; g.fillText('×' + combo, 74, 42); }
       // Avance de la pieza, con las notas en pequeño
       const bx = 20, bw = W - 40, bz = by + (K ? 4 : 10), bh = K ? 12 : 26; g.fillStyle = '#ffffff17'; rrect(g, bx, bz, bw, bh, bh / 2); g.fill(); g.save(); rrect(g, bx, bz, bw, bh, bh / 2); g.clip(); g.fillStyle = '#ffffff2e'; g.fillRect(bx, bz, bw * Math.max(0, Math.min(1, beat / tot)), bh); N.forEach(n => { const p = pos(n.m); if (!p) return; g.fillStyle = n.res ? BRES[n.res] : K ? nCol(n.m) : BCOL[p.s.num]; g.fillRect(bx + 8 + n.b / tot * (bw - 16), K ? bz + 1.5 + (c1 - p.s.num) * (bh - 5) / (c1 - c0) : bz + 4 + (p.s.num - 1) * (bh - 11) / (NS - 1), Math.max(3, n.d / tot * (bw - 16) - 1.5), K ? 2.4 : 3.4); }); g.restore(); g.fillStyle = '#ff6a3d'; g.fillRect(bx + 8 + Math.max(0, Math.min(1, beat / tot)) * (bw - 16) - 1.5, bz - 3, 4, bh + 6);
