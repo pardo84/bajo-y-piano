@@ -33,11 +33,11 @@ for (const l of [...E.LESSONS.ajedrez, ...E.TRAIN]) {
 { const k = (pos, ep) => E.posKey(E.mkState(E.chessPos(pos), 'b', '', ep)); // comer al paso solo distingue la posición si se puede hacer
   if (k('Kg1 Pe4 kg8 pa5', 'e3') !== k('Kg1 Pe4 kg8 pa5')) fail('la posición cambia por una captura al paso imposible');
   if (k('Kg1 Pe4 kg8 pd4', 'e3') === k('Kg1 Pe4 kg8 pd4')) fail('la posición no distingue una captura al paso posible'); }
-// El móvil da mate con dama y rey contra rey, en difícil y en medio, sin repetir jugadas
+// El móvil da mate con dama, en difícil y en medio, y con torre, en medio, sin repetir jugadas
 let n = 0;
-for (const lv of [3, 2]) { let st = E.mkState(E.chessPos('Ke1 Qd1 ke5'), 'w'), h = 0, end; const reps = { [E.posKey(st)]:1 };
+for (const [lv, pos] of [[3, 'Ke1 Qd1 ke5'], [2, 'Ke1 Qd1 ke5'], [2, 'Ke1 Ra1 ke5']]) { let st = E.mkState(E.chessPos(pos), 'w'), h = 0, end; const reps = { [E.posKey(st)]:1 };
   while (!end && h < 100) { st = E.makeMove(st, E.aiMove(st, st.turn === 'w' ? lv : 2, st.turn === 'w' ? reps : null)); h++; const k = E.posKey(st); reps[k] = (reps[k] || 0) + 1; end = E.gameStatus(st) || (reps[k] > 2 ? 'rep' : null); }
-  if (end !== 'mate') fail(`el móvil no da mate con dama en el nivel ${lv}: ${end}`); if (lv === 3) n = h; }
+  if (end !== 'mate') fail(`el móvil no da mate con «${pos}» en el nivel ${lv}: ${end}`); if (lv === 3) n = h; }
 console.log(`${E.LESSONS.ajedrez.length} lecciones de ajedrez en ${E.CLEVELS.length} niveles · ${E.TRAIN.reduce((n, l) => n + l.puzzles.length, 0)} mates típicos · mate con dama en ${n} medias jugadas`);
 console.log(bad ? `${bad} fallos` : 'Todo correcto');
 process.exit(bad ? 1 : 0);

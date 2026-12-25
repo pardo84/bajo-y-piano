@@ -5007,6 +5007,18 @@ const moveStr = m => sqName(m.f) + sqName(m.t) + (m.pr ? m.pr.toLowerCase() : ''
 // ===== Ajedrez: el rival del móvil =====
 const VAL = { p:100, n:320, b:330, r:500, q:900, k:0 };
 const CENT = i => { const f = i % 8, r = i >> 3; return 3.5 - Math.max(Math.abs(f - 3.5), Math.abs(r - 3.5)); }; // 0 borde … 3 centro
+// Por cuántas casillas puede andar el rey que se ha quedado solo sin que le ataquen. Acorralarlo es ir quitándoselas. k: dónde está; c: el color del que lo persigue
+const RECTAS = [[1, 0], [-1, 0], [0, 1], [0, -1]], DIAGS = [[1, 1], [1, -1], [-1, 1], [-1, -1]], ROSA = [...RECTAS, ...DIAGS], SALTOS = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+function corral(b, k, c) {
+  const at = new Uint8Array(64), q = [k]; let n = 0;
+  for (let i = 0; i < 64; i++) {
+    const p = b[i]; if (!p || pcol(p) !== c) continue; const t = p.toLowerCase(), uno = 'nkp'.includes(t);
+    for (const [dx, dy] of t === 'p' ? (c === 'w' ? [[1, -1], [-1, -1]] : [[1, 1], [-1, 1]]) : t === 'n' ? SALTOS : t === 'r' ? RECTAS : t === 'b' ? DIAGS : ROSA)
+      for (let x = (i & 7) + dx, y = (i >> 3) + dy; x >= 0 && x < 8 && y >= 0 && y < 8; x += dx, y += dy) { const j = y * 8 + x; at[j] = 1; if (uno || (b[j] && j !== k)) break; }
+  }
+  at[k] = 1; while (q.length) { const i = q.pop(); n++; for (const [dx, dy] of ROSA) { const x = (i & 7) + dx, y = (i >> 3) + dy, j = y * 8 + x; if (x >= 0 && x < 8 && y >= 0 && y < 8 && !at[j]) { at[j] = 1; q.push(j); } } }
+  return n;
+}
 function evaluate(b) {
   let s = 0, mat = 0;
   for (let i = 0; i < 64; i++) if (b[i] && b[i].toLowerCase() !== 'k' && b[i].toLowerCase() !== 'p') mat += VAL[b[i].toLowerCase()];
@@ -5028,8 +5040,8 @@ function evaluate(b) {
     const wk = kingSq(b, 'w'), bk = kingSq(b, 'b');
     if (wk >= 0 && bk >= 0) {
       const dist = Math.max(Math.abs(wk % 8 - bk % 8), Math.abs((wk >> 3) - (bk >> 3)));
-      if (s > 300) s += (3 - CENT(bk)) * 20 + (7 - dist) * 8;
-      if (s < -300) s -= (3 - CENT(wk)) * 20 + (7 - dist) * 8;
+      const acorrala = (k, c) => b.every(p => !p || p.toLowerCase() === 'k' || pcol(p) === c) ? (64 - corral(b, k, c)) * 4 + (3 - CENT(k)) * 6 + (7 - dist) * 9 : (3 - CENT(k)) * 20 + (7 - dist) * 8;
+      if (s > 300) s += acorrala(bk, 'w'); else if (s < -300) s -= acorrala(wk, 'b');
     }
   }
   return s;
@@ -5066,15 +5078,16 @@ function aiMove(st, level, reps) {
   const ms = genMoves(st); if (!ms.length) return null;
   if (level === 4 || level === 5) return weakMove(st, ms, level);
   if (level <= 1 && Math.random() < .2) return ms[Math.floor(Math.random() * ms.length)];
-  const noise = level <= 1 ? 120 : level === 2 ? 20 : 4;
   // Con pocas piezas y ventaja, el medio mira más lejos: con dos jugadas no sabe rematar
   const fin = level === 2 && st.b.filter(Boolean).length <= 5 && (st.turn === 'w' ? 1 : -1) * evaluate(st.b) > 300;
-  const maxD = level >= 3 ? 5 : fin ? 4 : level === 2 ? 2 : 1, ctx = { n: 0, q: level >= 2, deadline: Date.now() + (level >= 3 || fin ? 1400 : 4000) };
+  const noise = level <= 1 ? 120 : level === 2 && !fin ? 20 : 4; // rematando, el medio no se despista
+  const poco = st.b.filter(Boolean).length <= 5, maxD = level >= 3 ? 5 : fin ? 5 : level === 2 ? 2 : 1, ctx = { n: 0, q: level >= 2, deadline: Date.now() + (level >= 3 || fin ? 1400 : 4000) };
   let root = order(ms).map(m => ({ m, v: 0, r: (Math.random() - .5) * noise }));
   for (let d = 1; d <= maxD; d++) {
     try {
-      // Si va ganando, volver a una posición que ya ha salido vale la mitad; a la tercera son tablas
-      const sc = root.map(x => { const n = makeMove(st, x.m), v = -negamax(n, d - 1, -1e9, 1e9, 1, ctx), c = reps && reps[posKey(n)] || 0; return { ...x, v:v > 0 && c ? (c > 1 ? 0 : v / 2) : v }; });
+      // Si va ganando, volver a una posición que ya ha salido vale la mitad; a la tercera son tablas. Con pocas piezas no hace falta saber
+      // cuánto vale una jugada que es peor que la mejor: así da tiempo a mirar más lejos
+      let tope = -1e9; const sc = root.map(x => { const n = makeMove(st, x.m), v0 = -negamax(n, d - 1, -1e9, poco ? -(tope - 2 * noise) : 1e9, 1, ctx), c = reps && reps[posKey(n)] || 0, v = v0 > 0 && c ? (c > 1 ? 0 : v0 / 2) : v0; tope = Math.max(tope, v); return { ...x, v }; });
       root = sc.sort((a, c) => (c.v + c.r) - (a.v + a.r));
       if (root[0].v > 90000) break;
     } catch (e) { if (e !== 'T') throw e; break; }
