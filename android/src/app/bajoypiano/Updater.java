@@ -19,12 +19,13 @@ import java.net.URL;
 
 /** Descarga la APK de la última versión publicada en GitHub y abre el instalador de Android. */
 class Updater {
-    private static final String ACTION = "app.bajoypiano.INSTALL_STATUS";
+    // Con un final al azar: hasta Android 12 otra app podría mandar este aviso si supiera el nombre
+    private static final String ACTION = "app.bajoypiano.INSTALL_STATUS." + java.util.UUID.randomUUID();
     private final Activity act;
     private final WebView web;
     private final String repo;
     private String pendingUrl;
-    private boolean registered;
+    private BroadcastReceiver receptor;
 
     Updater(Activity act, WebView web) {
         this.act = act; this.web = web;
@@ -45,7 +46,8 @@ class Updater {
         if (!act.getPackageManager().canRequestPackageInstalls()) {
             pendingUrl = url;
             report(-1, "Permite «Instalar aplicaciones desconocidas» para Lolalá y vuelve a la app.", false);
-            act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName())));
+            try { act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName()))); }
+            catch (Exception e) { pendingUrl = null; report(-1, "Este móvil no deja dar ese permiso desde aquí. Puedes descargarla de GitHub.", true); }
             return;
         }
         new Thread(() -> download(url)).start();
@@ -60,7 +62,7 @@ class Updater {
     }
 
     private void download(String url) {
-        HttpURLConnection c = null;
+        HttpURLConnection c = null; PackageInstaller pi = act.getPackageManager().getPackageInstaller(); int id = -1;
         try {
             registerReceiver();
             c = (HttpURLConnection) new URL(url).openConnection();
@@ -68,11 +70,10 @@ class Updater {
             c.setConnectTimeout(15000); c.setReadTimeout(30000);
             if (c.getResponseCode() != 200) throw new Exception("GitHub respondió " + c.getResponseCode());
             long len = c.getContentLengthLong();
-            PackageInstaller pi = act.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             p.setAppPackageName(act.getPackageName());
             if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-            int id = pi.createSession(p);
+            id = pi.createSession(p);
             try (PackageInstaller.Session s = pi.openSession(id)) {
                 try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("base.apk", 0, len > 0 ? len : -1)) {
                     byte[] buf = new byte[65536]; long got = 0; int n, lastPct = -1;
@@ -90,6 +91,8 @@ class Updater {
                 s.commit(pend.getIntentSender());
             }
         } catch (Exception e) {
+            // Una descarga a medias no se queda ocupando sitio
+            if (id >= 0) try { pi.abandonSession(id); } catch (Exception x) { }
             report(-1, "No se pudo actualizar: " + e.getMessage(), true);
         } finally {
             if (c != null) c.disconnect();
@@ -97,9 +100,8 @@ class Updater {
     }
 
     private void registerReceiver() {
-        if (registered) return;
-        registered = true;
-        BroadcastReceiver r = new BroadcastReceiver() {
+        if (receptor != null) return;
+        BroadcastReceiver r = receptor = new BroadcastReceiver() {
             @Override
             @SuppressWarnings("deprecation")
             public void onReceive(Context ctx, Intent it) {
@@ -119,6 +121,9 @@ class Updater {
         if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
         else act.registerReceiver(r, f);
     }
+
+    /** Al cerrar la pantalla de la app. */
+    void cerrar() { if (receptor != null) try { act.unregisterReceiver(receptor); } catch (Exception e) { } receptor = null; }
 
     private void report(int pct, String msg, boolean done) {
         String js = "window.__updProgress&&window.__updProgress(" + pct + "," + JSONObject.quote(msg) + "," + done + ")";

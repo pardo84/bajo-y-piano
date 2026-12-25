@@ -59,7 +59,7 @@ public class RachaAviso extends BroadcastReceiver {
         boolean ca = "ca".equals(p.optString("lang")); String id = p.optString("id");
         NotificationChannel c = new NotificationChannel(CANAL, ca ? "Avisos de ratxa" : "Avisos de racha", NotificationManager.IMPORTANCE_DEFAULT);
         nm.createNotificationChannel(c);
-        String[] t = Racha.texto(ca, ultimo, p.optString("name"), Math.max(1, viva), p.optInt("frz"));
+        String[] t = Racha.texto(ca, ultimo, p.optString("name"), Math.max(1, viva), Racha.libres(hechos(p), LocalDate.now(), p.optInt("frz")));
         Intent it = new Intent(ctx, MainActivity.class).putExtra("perfil", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         nm.notify("racha_" + id, 1, new Notification.Builder(ctx, CANAL).setSmallIcon(R.drawable.ic_aviso).setColor(0xFFFF6A3D)
             .setContentTitle(t[0]).setContentText(t[1]).setAutoCancel(true)

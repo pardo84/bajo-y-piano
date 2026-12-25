@@ -43,7 +43,8 @@ public class RachaWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_racha);
         String perfil = sp.getString("w_" + wid, null);
         if (perfil == null) {   // widget nuevo: para quien lo pidió desde la app, o para el usuario actual
-            perfil = sp.getString("pin_pending", null);
+            // Solo si se acaba de pedir: si se canceló, el siguiente widget no es para esa persona
+            perfil = System.currentTimeMillis() - sp.getLong("pin_t", 0) < 180000 ? sp.getString("pin_pending", null) : null;
             if (perfil != null) sp.edit().putString("w_" + wid, perfil).remove("pin_pending").apply();
         }
         try {

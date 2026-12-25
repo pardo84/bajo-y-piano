@@ -13,6 +13,12 @@ class Racha {
         return 0;
     }
 
+    /** Protectores que quedan hoy: los días sin practicar desde la última vez que se abrió la app ya se han llevado los suyos. */
+    static int libres(Set<String> hechos, LocalDate hoy, int protectores) {
+        for (int k = 1; k <= 7; k++) if (hechos.contains(hoy.minusDays(k).toString())) return Math.max(0, protectores - (k - 1));
+        return 0;
+    }
+
     /** Cómo está Lola en el widget. */
     static String gesto(boolean hecho, int viva, boolean perdida, int hora) {
         if (hecho) return hora >= 22 || hora < 6 ? "dormida" : "bien";

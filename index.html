@@ -476,7 +476,7 @@ body.viendo{overflow:hidden}
   .grid2 .tile{min-height:50px;justify-content:center}.grid2 .tile b,.grid2 .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}.grid2 .tile b{font-size:14.5px}
   .txt2 .tile b,.txt2 .tile small{white-space:normal!important}
   #ver{font-size:11.5px;text-align:center}
-  .big{font-size:48px}.tinf .big{font-size:38px}#tGo,#tAu,#tRef{padding:2px 4px!important;font-size:14px;line-height:1.1;white-space:normal!important}
+  .big{font-size:48px}.tinf .big{font-size:38px}#tGo,#tAu,#tRef{padding:2px 4px!important;font-size:14px;line-height:1.1;white-space:normal!important}.tbtn:has(#tDone) :is(#tGo,#tAu,#tRef,#tDone){flex:1 1 0;min-width:0;padding:2px!important;font-size:13px}.tbtn:has(#tDone) #tAu{flex-grow:1.3}
   .mgraph{max-width:290px}.mopt{min-height:58px}
   .pstack>div:empty{display:none}
   .coach.full .cobub{max-height:none}
@@ -1371,6 +1371,7 @@ function rinit(p, u) {
   def('xp', 0); def('coins', 0); def('days', {}); def('goal', u && u.kind === 'nino' ? 10 : 30); def('frz', 1); def('frozen', []);
   def('badges', {}); def('dipl', {}); def('own', []); def('wins', {}); def('av', avDefault(u)); def('daily', {}); def('rev', {});
   if (!p.av.on) p.av.on = {};
+  Object.keys(p.rev).forEach(k => { if (!isObj(p.rev[k])) delete p.rev[k]; });
   // Quien ya tenía lecciones hechas empieza con sus puntos y monedas
   if (!p.rv) { const st = Object.values(p.done || {}).reduce((a, s) => a + (+s || 0), 0); p.xp += st * 10; p.coins += st * 5; p.rv = 1; }
   return p;
@@ -1419,7 +1420,7 @@ function checkBadges(p) {
 }
 // Suma puntos y monedas. o: { id, s (estrellas 0-3), prev, xp, coins, course, lvl }
 function award(o) {
-  const p = P, t = todayS();
+  nuevoDia(); const p = P, t = todayS();
   let xp, coins;
   if (o.xp != null) { xp = o.xp; coins = o.coins || 0; }
   else if (!o.s) { xp = 2; coins = 0; }
@@ -1434,7 +1435,9 @@ function award(o) {
   if (!day.met && day.xp >= p.goal) { day.met = true; met = true; }
   const st = streakOf(p);
   p.best = Math.max(p.best || 0, st);
-  if (newDay && st > 0 && st % 7 === 0 && p.frz < FRZ_MAX) { p.frz++; frzWon = true; }
+  // Uno cada 7 días de racha, aunque el séptimo lo salvara un protector
+  let g = 0; while (p.frozen.includes(dayAdd(t, -1 - g)) && !lit(p, dayAdd(t, -1 - g))) g++;
+  if (newDay && st > 0 && Math.floor(st / 7) > Math.floor((st - 1 - g) / 7) && p.frz < FRZ_MAX) { p.frz++; frzWon = true; }
   let dipl = null;
   if (o.course && o.lvl) {
     const key = o.course + '-' + o.lvl;
@@ -1449,7 +1452,7 @@ function peekP(u) {
   if (u.id === PROF.cur) return P;
   let p = {}; try { p = JSON.parse(localStorage.getItem(profKey(u.id)) || '{}'); } catch (e) {}
   if (!p.done) p.done = {};
-  return rinit(p, u);
+  rinit(p, u); settle(p); return p;
 }
 
 // Anillo de la meta diaria
@@ -2101,7 +2104,7 @@ function cleanProf(x) {
   if (!isObj(x) || !Array.isArray(x.list)) return null;
   const list = x.list.filter(u => isObj(u) && /^[a-z0-9]{1,24}$/i.test(u.id)).map(u => ({
     id:u.id, name:String(u.name || 'Yo').slice(0, 20), kind:u.kind === 'nino' ? 'nino' : 'adulto',
-    color:/^#[0-9a-f]{6}$/i.test(u.color) ? u.color : PCOLORS[0], courses:(Array.isArray(u.courses) ? u.courses : []).filter(c => COURSES[c]) }))
+    color:/^#[0-9a-f]{6}$/i.test(u.color) ? u.color : PCOLORS[0], courses:(Array.isArray(u.courses) ? u.courses : []).filter(c => COURSES.hasOwnProperty(c)) }))
     .filter((u, i, a) => a.findIndex(v => v.id === u.id) === i);
   list.forEach(u => { if (!u.courses.length) u.courses = ['bajo']; });
   return list.length ? { cur:list.some(u => u.id === x.cur) ? x.cur : list[0].id, list } : null;
@@ -2110,35 +2113,39 @@ function cleanP(x) {
   if (!isObj(x)) return null;
   const safe = v => typeof v === 'string' ? /^[#\w-]{0,40}$/.test(v) : isObj(v) ? Object.values(v).every(safe) : v == null || typeof v !== 'object';
   const o = copyJ(x);
-  if (o.av && !safe(o.av)) delete o.av;
+  if (o.av && (!isObj(o.av) || !safe(o.av))) delete o.av; else if (o.av) { o.av = { ...avDefault(), ...o.av }; if (!isObj(o.av.on)) o.av.on = {}; }
+  // Fechas y claves con la forma que usa la app: lo demás se descarta
+  const DIA = /^\d{4}-\d\d-\d\d$/, cribar = (k, f) => { if (isObj(o[k])) o[k] = Object.fromEntries(Object.entries(o[k]).filter(([a, b]) => f(a, b))); };
+  cribar('days', (d, v) => DIA.test(d) && isObj(v)); Object.values(isObj(o.days) ? o.days : {}).forEach(v => { v.xp = +v.xp || 0; v.les = +v.les || 0; });
+  cribar('dipl', (k, v) => /^[a-z]+-\d+$/.test(k) && DIA.test(v)); cribar('badges', (k, v) => DIA.test(v)); cribar('rev', (k, v) => isObj(v) && DIA.test(v.due));
+  if ('ach' in o) o.ach = (Array.isArray(o.ach) ? o.ach : []).filter(a => isObj(a) && DIA.test(a.d)).map(a => ({ d:a.d, n:+a.n || 0, p:+a.p || 0 }));
   ['tl', 'use', 'ext'].forEach(k => { if (k in o && !isObj(o[k])) delete o[k]; }); if (o.tl) o.tl = Object.fromEntries(['wd', 'we', 'from', 'to', 'cut'].map(k => [k, Math.max(0, +o.tl[k] || 0)]));
   ['days', 'done', 'badges', 'dipl', 'wins', 'daily', 'rev'].forEach(k => { if (k in o && !isObj(o[k])) delete o[k]; });
   ['frozen', 'own', 'mine'].forEach(k => { if (k in o && !Array.isArray(o[k])) delete o[k]; });
   ['xp', 'coins', 'goal', 'frz'].forEach(k => { if (k in o && !Number.isFinite(o[k])) delete o[k]; });
   return o;
 }
-let PROF = readJ(PKEY);
-if (!PROF || !Array.isArray(PROF.list) || !PROF.list.length)
-  PROF = { cur:'p1', list:[{ id:'p1', name:'Yo', kind:'adulto', color:'#3fd1c0', courses:['bajo','guitarra','ukelele','piano','ajedrez'] }] };
-if (!PROF.list.some(u => u.id === PROF.cur)) PROF.cur = PROF.list[0].id;
+let PROF = cleanProf(readJ(PKEY)) || { cur:'p1', list:[{ id:'p1', name:'Yo', kind:'adulto', color:'#3fd1c0', courses:['bajo','guitarra','ukelele','piano','ajedrez'] }] };
 const saveProf = () => {
   const raw = lsGet(PKEY);
   if (raw && RAW[PKEY] && raw !== RAW[PKEY]) { try { const o = JSON.parse(raw); PROF.list = Object.values(merge3(byId(JSON.parse(RAW[PKEY]).list), byId(PROF.list), byId(o.list), 'u')).filter(Boolean); } catch (e) {} }
-  if (!PROF.list.some(u => u.id === PROF.cur)) PROF.cur = PROF.list[0].id;
+  if (!PROF.list.some(u => u.id === PROF.cur)) { PROF.cur = PROF.list[0].id; loadP(); }
   writeJ(PKEY, PROF); if (SYNC) syncSoon();
 };
 const profKey = id => id === 'p1' ? KEY : KEY + '-' + id;
 const curProf = () => PROF.list.find(u => u.id === PROF.cur);
 const myCourses = () => curProf().courses.filter(c => COURSES[c]);
 const myInsts = () => myCourses().filter(c => c !== 'ajedrez' && c !== 'mates' && c !== 'ingles' && !isRd(c));
-let P, SETTLED = null;
+let P, SETTLED = null, SDAY = '';
 function loadP() {
   P = { inst: myCourses()[0] || 'bajo', done:{}, mode:'mic' };
   Object.assign(P, readJ(profKey(PROF.cur)) || {}); if (!isObj(P.done)) P.done = {};
   if (!myCourses().includes(P.inst)) P.inst = myCourses()[0] || 'bajo';
-  rinit(P, curProf()); SETTLED = settle(P);
+  rinit(P, curProf()); SETTLED = settle(P); SDAY = todayS();
   setLang(P.lang);
 }
+// La app puede quedarse abierta de un día para otro: al cambiar el día se vuelven a mirar la racha y los protectores
+function nuevoDia() { const t = todayS(); if (t === SDAY) return false; const g = t > SDAY ? settle(P) : null; SDAY = t; if (g) SETTLED = g; return true; }
 loadP(); saveProf();
 const save = () => {
   const k = profKey(PROF.cur), raw = lsGet(k);
@@ -2645,14 +2652,22 @@ function playList(ms, inst, gap) {
 // ===== Micrófono =====
 const Mic = {
   on:false, err:null, subs:new Set(), noise:.003, hist:[], lastOn:-1, pending:null, frame:null,
-  async start() {
-    if (this.on) return true;
+  gen:0, busy:null,
+  // Varias llamadas a la vez comparten el mismo encendido
+  start() {
+    if (this.on) return Promise.resolve(true);
+    if (!this.busy) { const p = this.busy = this.open(this.gen).finally(() => { if (this.busy === p) this.busy = null; }); }
+    return this.busy;
+  },
+  async open(g) {
     this.err = null;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomedia');
       const c = ctx();
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
-      this.src = c.createMediaStreamSource(this.stream);
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+      // Mientras se encendía se ha salido de la pantalla (se apaga) o se ha bloqueado el móvil (espera a que se vuelva a ver la app)
+      if (g !== this.gen || SND_OFF) { st.getTracks().forEach(t => t.stop()); if (g !== this.gen) return false; await new Promise(ok => alVolver.push(ok)); return g === this.gen && this.open(g); }
+      this.stream = st; this.src = c.createMediaStreamSource(this.stream);
       this.an = c.createAnalyser(); this.an.fftSize = 16384;
       this.src.connect(this.an);
       this.raw = new Float32Array(16384); this.raw4 = this.raw.subarray(16384 - 4096);
@@ -2661,7 +2676,7 @@ const Mic = {
       this.sr = c.sampleRate / this.fac;
       this.on = true;
       document.getElementById('micState').hidden = false;
-      const loop = () => { if (!this.on) return; this.tick(); requestAnimationFrame(loop); };
+      const loop = () => { if (!this.on || g !== this.gen) return; this.tick(); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       return true;
     } catch (e) {
@@ -2694,7 +2709,7 @@ const Mic = {
   emit(ev) { this.subs.forEach(fn => fn(ev)); },
   // Apaga el micrófono (se vuelve a pedir con start)
   stop() {
-    this.on = false; this.pending = null; this.hist = [];
+    this.gen++; this.busy = null; this.on = false; this.pending = null; this.hist = [];
     try { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
     try { if (this.src) this.src.disconnect(); } catch (e) {}
     this.stream = null; this.src = null;
@@ -2708,6 +2723,7 @@ const MIC_VIEWS = ['tuner', 'mic', 'practice', 'theory', 'calib'];
 const LAT = 0.05;
 const micMsg = () => Mic.err === 'denied'
   ? 'Has bloqueado el micrófono. Permítelo en los ajustes (en el navegador, en el candado de la barra de direcciones; en Android, en Ajustes › Aplicaciones › Lolalá › Permisos) y vuelve a intentarlo.'
+  : window.AndroidApp ? 'No puedo usar el micrófono. Puede que lo tenga otra app: ciérrala y vuelve a intentarlo, o usa el modo táctil.'
   : 'Aquí no se puede usar el micrófono. Abre la app descargada (archivo index.html) en Chrome, Edge o Safari, o usa el modo táctil.';
 
 // ===== Pentagrama (canvas) =====
@@ -2796,6 +2812,14 @@ Object.assign(I18N.ca, {"Has bloqueado el micrófono. Permítelo en los ajustes 
 Object.assign(I18N.ca, {"{#} vez": "{#} vegada", "{#} veces": "{#} vegades", "negras": "negres", "¡Bien!": "Bé!", "Movimientos: {#} · Te falta {#} estrella · Lo mejor posible: {#}": "Moviments: {#} · Et falta {#} estel · El millor possible: {#}"});
 Object.assign(I18N.ca, {"juegan blancas": "juguen blanques", "{#} estrellas": "{#} estels", "{#} de {#} estrellas": "{#} de {#} estels", "Acorde {}": "Acord {}", "{} al aire ({}ª cuerda)": "{} a l'aire ({}a corda)", "al aire ({}ª cuerda)": "a l'aire ({}a corda)"});
 Object.assign(I18N.ca, { y:'i', rey:'rei' });
+Object.assign(I18N.ca, {
+  'Ha cambiado la hora del móvil':'Ha canviat l\'hora del mòbil', 'Pide a un adulto que lo confirme para seguir.':'Demana a un adult que ho confirmi per continuar.', 'Soy un adulto':'Soc un adult',
+  'No se ha podido guardar. Puede que falte espacio.':'No s\'ha pogut desar. Potser falta espai.', 'Ahora no hay preguntas para esto. Prueba otra cosa.':'Ara no hi ha preguntes per a això. Prova una altra cosa.',
+  'Ocho preguntas, sin ayuda. Si fallas dos o menos, y no son del mismo tema, empiezas en el nivel {#}.':'Vuit preguntes, sense ajuda. Si en falles dues o menys, i no són del mateix tema, comences al nivell {#}.', 'Unas preguntas, sin ayuda. Si fallas una como mucho, empiezas en el nivel {#}.':'Unes preguntes, sense ajuda. Si en falles una com a màxim, comences al nivell {#}.',
+  'La copia no cabe en este dispositivo y no se ha cambiado nada. Libera espacio y vuelve a cargarla.':'La còpia no cap en aquest dispositiu i no s\'ha canviat res. Allibera espai i torna-la a carregar.',
+  'Guarda una copia con todos los usuarios y su progreso, y cárgala en otro móvil. Cargarla suma: no borra nada.':'Desa una còpia amb tots els usuaris i el seu progrés, i carrega-la en un altre mòbil. Carregar-la suma: no esborra res.',
+  'No puedo usar el micrófono. Puede que lo tenga otra app: ciérrala y vuelve a intentarlo, o usa el modo táctil.':'No puc fer servir el micròfon. Potser el té una altra app: tanca-la i torna-ho a provar, o fes servir el mode tàctil.'
+});
 Object.assign(I18N.ca, { 'Un MP3 o M4A de tu móvil: sonará mientras tocas. Se guarda solo aquí.':'Un MP3 o M4A del teu mòbil: sonarà mentre toques. Es desa només aquí.', 'Insignias':'Insígnies', '{#} de {#} y diplomas':'{#} de {#} i diplomes', 'Canciones por tramos':'Cançons per trams', 'Consejos de Lola':'Consells de la Lola', 'Los 19 temas':'Els 19 temes', '60 preguntas, 100 min':'60 preguntes, 100 min', 'Con el móvil o a dos':'Amb el mòbil o a dos', '¿Te oye la app?':"T'escolta l'app?", 'Curso no oficial. Contenidos de septiembre de 2026.':'Curs no oficial. Continguts de setembre de 2026.', 'Puntos de esta semana':'Punts de la setmana', 'Problemas y mates':'Problemes i mats', 'Problema del día ✓':'Problema del dia ✓', '{#} para repasar':'{#} per repassar', 'Mañana hay otro':"Demà n'hi ha un altre", '{#} pendiente':'{#} pendent', '{#} pendientes':'{#} pendents', 'Seis ejercicios':'Sis exercicis', 'Las que ya sabes':'Les que ja saps', 'Nivel {#} · {#} de {#} · {}':'Nivell {#} · {#} de {#} · {}', '{#} notas · {#} compases':'{#} notes · {#} compassos', '{#} notas · compases {#} a {#} de {#}':'{#} notes · compassos {#} a {#} de {#}', '{#} notas':'{#} notes', 'Tu audio':'El teu àudio', 'Audio recuperado: la tablatura se queda como estaba. Recuerda guardar.':'Àudio recuperat: la tablatura es queda com estava. Recorda desar.', 'Título de la canción':'Títol de la cançó', 'Cambiar':'Canviar', 'Quitar el audio':"Treure l'àudio", 'Tablatura':'Tablatura', 'Tablatura de la canción':'Tablatura de la cançó', 'Sacar la tablatura':'Treure la tablatura', 'Empieza en el segundo':'Comença al segon', 'Acordes y notas escritas':'Acords i notes escrites', 'Acordes y ayuda':'Acords i ajuda',
   'Elige un MP3 o M4A de tu móvil y saco la tablatura del bajo. La canción sonará mientras tocas. Se guarda solo en este dispositivo.':'Tria un MP3 o M4A del teu mòbil i en trec la tablatura del baix. La cançó sonarà mentre toques. Es desa només en aquest dispositiu.',
   'Elige un MP3 o M4A de tu móvil y sonará mientras tocas. Se guarda solo en este dispositivo.':'Tria un MP3 o M4A del teu mòbil i sonarà mentre toques. Es desa només en aquest dispositiu.',
@@ -2983,7 +3007,7 @@ LAND_MQ.addEventListener ? LAND_MQ.addEventListener('change', landApply) : LAND_
 new MutationObserver(landApply).observe(app, { childList:true });
 new MutationObserver(landApply).observe(document.body, { attributes:true, attributeFilter:['class'] });
 function go(view, arg) {
-  view = lGo(tGo(view), arg);
+  nuevoDia(); view = lGo(tGo(view), arg);
   if (view === 'tuner' && !(arg && arg.cal) && calibNeed()) view = 'calib';
   cleanup.forEach(f => f()); cleanup = []; onHide = []; hush(); audioCut(true); VIEW = view; LEAVE = null;
   FLAT = false;
@@ -2995,7 +3019,7 @@ function go(view, arg) {
   const u = curProf(), pb = document.getElementById('profBtn');
   pb.innerHTML = `<span class="pav" style="background:${u.color}">${esc(u.name.slice(0, 1).toUpperCase())}</span>${esc(u.name)}`;
   pb.hidden = view === 'profiles' || view === 'profEdit';
-  if (Mic.on && !MIC_VIEWS.includes(view)) Mic.stop();
+  if ((Mic.on || Mic.busy) && !MIC_VIEWS.includes(view)) Mic.stop();
   document.getElementById('micState').hidden = !Mic.on;
   awake(['tuner', 'calib', 'mic'].includes(view));
   VIEWS[view](arg || {});
@@ -3012,18 +3036,18 @@ function widgetSync() {
   try {
     const t = todayS(), profiles = PROF.list.map(u => {
       let p = u.id === PROF.cur ? P : null;
-      if (!p) { p = {}; try { p = JSON.parse(localStorage.getItem(profKey(u.id)) || '{}'); } catch (e) {} rinit(p, u); }
+      if (!p) { p = {}; try { p = JSON.parse(localStorage.getItem(profKey(u.id)) || '{}'); } catch (e) {} rinit(p, u); settle(p); }
       const ca = p.lang === 'ca', met = []; for (let k = 0; k < 8; k++) { const d = dayAdd(t, -k); if (dayMet(p, d)) met.push(d); }
       const courses = u.courses.map(c => { const L = LESSONS[c] || [], n = L.filter(l => p.done && p.done[l.id]).length; const nm = COURSES[c]; return `${ca && I18N.ca[nm] ? I18N.ca[nm] : nm} ${n}/${L.length}`; }).join(' · ');
       const ci = u.courses.includes(p.inst) ? p.inst : u.courses[0], cl = LESSONS[ci] || [], cn = COURSES[ci] || '';
-      return { id:u.id, name:u.name, lang:p.lang || 'es', streak:streakOf(p), met, courses, course:`${ca && I18N.ca[cn] ? I18N.ca[cn] : cn} ${cl.filter(l => p.done && p.done[l.id]).length}/${cl.length}`, kid:u.kind === 'nino', frz:p.frz || 0, avi:aviHour(p), to:(p.tl && p.tl.to) || 0 };
+      return { id:u.id, name:u.name, lang:p.lang || 'es', streak:streakOf(p), met, courses, course:`${ca && I18N.ca[cn] ? I18N.ca[cn] : cn} ${cl.filter(l => p.done && p.done[l.id]).length}/${cl.length}`, kid:u.kind === 'nino', frz:p.frz || 0, avi:aviHour(p), to:p.tl && p.tl.to > (p.tl.from || 0) ? p.tl.to : 0 };
     });
     const ls = licGet(), js = JSON.stringify({ cur:PROF.cur, profiles, until:!ls ? 0 : ls.left > 0 ? ls.until : ls.had ? 1 : +new Date(t + 'T00:00') + ls.free * 864e5 });
     if (js !== widgetLast) { widgetLast = js; A.widgetData(js); }
   } catch (e) {}
 }
 // Al abrir desde el widget: entra con ese usuario
-window.__perfil = id => { if (id && id !== PROF.cur && PROF.list.some(u => u.id === id)) return tSwitch(PROF.list.find(u => u.id === id), () => { save(); PROF.cur = id; saveProf(); loadP(); go('home'); }); go('home'); };
+window.__perfil = id => { if (id === PROF.cur && LEAVE && LEAVE()) return; if (!mayLeave()) return; if (id && id !== PROF.cur && PROF.list.some(u => u.id === id)) return tSwitch(PROF.list.find(u => u.id === id), () => { save(); PROF.cur = id; saveProf(); loadP(); go('home'); }); go('home'); };
 backBtn.onclick = () => { if (VIEW === 'welcome') return VIEWS.welcome.back(); if (mayLeave()) go(backTo); };
 document.getElementById('profBtn').onclick = () => { if (mayLeave()) go('profiles'); };
 const instName = () => instOf(P.inst).name;
@@ -3216,7 +3240,7 @@ const VIEWS = {
     };
     Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
     const startMic = async () => {
-      const ok = await Mic.start();
+      const ok = await Mic.start(); if (!$('#mGo')) return;
       if (ok) { set('#c1', 'ok'); $('#mGo').hidden = true; $('#mHz').textContent = 'Toca ' + target.txt.replace(/<\/?b>/g, ''); }
       else { set('#c1', 'bad'); $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; }
     };
@@ -3653,7 +3677,7 @@ const VIEWS = {
       mode = md; P.mode = md; save(); app.querySelector('.pstack').dataset.mode = md;
       $('#mMic').setAttribute('aria-pressed', md === 'mic'); $('#mTap').setAttribute('aria-pressed', md === 'tap');
       $('#mErr').innerHTML = ''; if ($('#gWarn')) gWarn();
-      if (md === 'mic' && !(await Mic.start())) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); }
+      if (md === 'mic' && !(await Mic.start()) && mode === 'mic' && app.contains(cv)) { $('#mErr').innerHTML = `<div class="note err">${micMsg()} De momento sigue en modo táctil.</div>`; mode = 'tap'; $('#mMic').setAttribute('aria-pressed', false); $('#mTap').setAttribute('aria-pressed', true); }
     };
     $('#mMic').onclick = () => setMode('mic');
     $('#mTap').onclick = () => { setMode('tap'); Mic.stop(); };
@@ -3836,7 +3860,7 @@ const VIEWS = {
       if (!notes.length) { showChip('Este tramo no tiene notas', 'miss'); return; }
       cStreak = 0; cBad = 0; cAlmost = false; cLast = performance.now();
       co.say('¡Allá vamos! Espera la cuenta y toca cuando la nota llegue a la línea.', null, { quiet:true });
-      if (mode === 'mic' && !(await Mic.start())) { await setMode('mic'); }
+      if (mode === 'mic' && !(await Mic.start()) && app.contains(cv)) await setMode('mic');
       if (audLoad) await audLoad; if (st || !app.contains(cv)) return; // dos toques seguidos o ya en otra pantalla
       const c = ctx(), sec = 60 / bpm;
       notes.forEach(n => { n.res = null; }); markNext(); windows(sec);
@@ -4763,7 +4787,7 @@ const listenEn = (cb, o) => listenIn('en-GB', cb, o);
 const srWhy = r => { const e = String(r.err); return e === '6' || e === 'no-speech' || e === 'cancel' || (e === '7' && r.snd === false) ? 'mute' : e === '7' ? 'nomatch' : ['1', '2', '4', 'network'].includes(e) ? 'net' : ['noperm', 'not-allowed', 'service-not-allowed', '9'].includes(e) ? 'perm' : ['none', '12', '13', 'language-not-supported'].includes(e) ? 'none' : 'fail'; };
 function listenIn(lang, cb, o) {
   o = o || {}; let wait = 0;
-  try { if (Mic.stream) { Mic.stream.getTracks().forEach(t => t.stop()); Mic.stream = null; Mic.on = false; wait = 350; } } catch (e) {}
+  if (Mic.on || Mic.busy) { Mic.stop(); wait = 350; }
   hush();
   if (window.AndroidApp && AndroidApp.listenEn) {
     let n = 0, dead = false; cleanup.push(() => { dead = true; window.__sr = null; try { AndroidApp.stopListen && AndroidApp.stopListen(); } catch (e) {} });
@@ -4966,6 +4990,7 @@ Object.assign(VIEWS, {
       const f = /^listen:(\w+)$/.exec(l.gen[0]);
       if (en && f && lv <= 3 && !P.done[l.id]) qs.unshift({ kind:'intro', set:f[1], ins:'Mira y toca cada palabra para oírla', free:1 });
     }
+    if (!qs.length) { toast('Ahora no hay preguntas para esto. Prueba otra cosa.'); return go(backTo); }
     if (l.ac) qs.unshift({ kind:'acf', T:l.ac, ins:l.ac.c + ' · ' + l.ac.k, free:1 });
     // Se empieza por lo que Lola acaba de explicar, no por un ejercicio de unir u ordenar
     if (!l.story) { const i = qs.findIndex(q => !q.kind && !q.old); if (i > 0 && qs[0].kind && !qs[0].free) [qs[0], qs[i]] = [qs[i], qs[0]]; }
@@ -4980,7 +5005,7 @@ Object.assign(VIEWS, {
     </div>`;
     const root0 = app.querySelector('#mq'), co = coach(app.querySelector('#coach'), l.text, rd ? { lang:rdLang() } : {}), $ = s => app.querySelector(s);
     let k = 0, fails = 0, count = 0, tries = 0, locked = false, over = false, round = 0, r0 = 0, recap = false, wrong = []; const weak = {};
-    LEAVE = () => !over && (k > (qs[0].free ? 1 : 0) || tries > 0);
+    LEAVE = () => !over && qs.length && (k > (qs[0].free ? 1 : 0) || tries > 0 || count > 0);
     const dots = () => { $('.tdots').innerHTML = qs.slice(r0).map((x, i) => `<i class="${x.miss ? 'miss' : i + r0 < k || recap ? 'done' : i + r0 === k ? 'on' : ''}"></i>`).join(''); };
     // Cada pregunta se apunta por el primer intento. Las falladas vuelven al final, en rondas, hasta que salen bien
     const first = ok => {
@@ -4994,7 +5019,7 @@ Object.assign(VIEWS, {
       over = true;
       const msg = fails ? `Has acertado ${count - fails} de ${count} a la primera y has corregido el resto.` : '¡Todas a la primera!';
       if (l.adapt) return l.adapt(fails <= 1);
-      if (test) return placeDone(l.place, fails <= 2 && !Object.values(weak).some(n => n > 1), Object.keys(weak));
+      if (test) return placeDone(l.place, fails <= (l.max || 2) && !Object.values(weak).some(n => n > 1), Object.keys(weak));
       const s = starsBy(fails);
       if (l.rv) return reviewDone(l, s, msg);
       if (l.tb) return celebrate(award({ xp:8, coins:2 }), { stars:s, msg, buttons:[{ t:'Mis tablas', pri:1, go:() => go('tables') }] });
@@ -7104,10 +7129,10 @@ Object.assign(VIEWS, {
       <div class="card stack" style="gap:8px"><b>¿Cómo funciona la app?</b><p class="small">Lola te explica los puntos, el personaje y los ajustes.</p><div class="row"><button class="sec" id="hoGo">Ver la bienvenida</button></div></div>
       <div class="card stack" style="gap:10px"><b>Versión de la app</b><p class="small">${verText()}</p>
         <div class="row"><button class="sec" id="vChk">Buscar actualización</button></div><p class="small" id="vMsg" aria-live="polite"></p></div>
-      <div class="card stack" style="gap:10px"><b>En varios dispositivos</b>
-        <p class="small" id="syncMsg" aria-live="polite"></p>
-        <p class="mut small">Abre la app con tu misma cuenta de Claude en otro móvil, tableta u ordenador y aparecerán todos los usuarios con su progreso. Solo tu cuenta puede verlo.</p>
-        <div class="row"><button class="sec" id="bkNow">Sincronizar ahora</button><button class="sec" id="bkSave">Guardar copia</button><button class="sec" id="bkLoad">Cargar copia</button></div>
+      <div class="card stack" style="gap:10px"><b>${window.AndroidApp ? 'Copia de seguridad' : 'En varios dispositivos'}</b>
+        ${window.AndroidApp ? '<p class="small">Guarda una copia con todos los usuarios y su progreso, y cárgala en otro móvil. Cargarla suma: no borra nada.</p>' : `<p class="small" id="syncMsg" aria-live="polite"></p>
+        <p class="mut small">Abre la app con tu misma cuenta de Claude en otro móvil, tableta u ordenador y aparecerán todos los usuarios con su progreso. Solo tu cuenta puede verlo.</p>`}
+        <div class="row"><button class="sec" id="bkNow"${window.AndroidApp ? ' hidden' : ''}>Sincronizar ahora</button><button class="sec" id="bkSave">Guardar copia</button><button class="sec" id="bkLoad">Cargar copia</button></div>
         <input type="file" id="bkFile" accept=".json,application/json" hidden><p class="small" id="bkMsg" aria-live="polite"></p></div>
     </div>`;
     app.querySelector('#oVib').onchange = e => { P.vibra = e.target.checked; save(); if (P.vibra) buzz('good'); };
@@ -7166,8 +7191,9 @@ Object.assign(VIEWS, {
     const del = $('#pdel');
     if (del) del.onclick = () => {
       if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '¿Seguro? Pulsa otra vez para borrar'; $('#pmsg').textContent = `Se borrará a ${u.name} y todo su progreso en todos los dispositivos.`; setTimeout(() => { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Borrar usuario'; $('#pmsg').textContent = ''; } }, 6000); return; }
+      (localP(u.id).mine || []).forEach(x => x && x.audio && AudioDB.del(x.id).catch(() => {}));
       PROF.list = PROF.list.filter(x => x.id !== u.id);
-      try { localStorage.removeItem(profKey(u.id)); } catch (e) {}
+      try { localStorage.removeItem(profKey(u.id)); localStorage.removeItem('bp-t-' + u.id); } catch (e) {}
       if (PROF.cur === u.id) { PROF.cur = PROF.list[0].id; loadP(); }
       saveProf(); go('profiles');
     };
@@ -7263,7 +7289,7 @@ VIEWS.welcome = arg => {
   VIEWS.welcome.back = () => { keepWho(); if (st === 'cur') W.cur = [...app.querySelectorAll('.ck input:checked')].map(x => x.value); if (st === 'who') saveProf(); if (W.i > 0) move(-1); else { holaEnd(); go('profiles'); } };
   const end = first => { const again = W.at === 'otra'; holaEnd(); if (again) return go('profiles'); if (!first) return go('home'); const l = nextLesson(); l ? openLesson(l, 'home') : go('home'); };
   $('#hoN').onclick = () => { if (!commit()) return; if (st === 'cur') W.cur = u.courses.slice(); last ? end(true) : move(1); };
-  if ($('#hoS')) $('#hoS').onclick = () => { if (st === 'who' || st === 'cur') { keepWho(); saveProf(); } end(false); };
+  if ($('#hoS')) $('#hoS').onclick = () => { if (st === 'cur') { const c = [...app.querySelectorAll('.ck input:checked')].map(x => x.value); if (c.length) { u.courses = c; if (!c.includes(P.inst)) P.inst = c[0]; save(); } } if (st === 'who' || st === 'cur') { keepWho(); saveProf(); } end(false); };
   if ($('#hoH')) $('#hoH').onclick = () => end(false);
   all('[data-lang]', b => b.onclick = () => { P.lang = b.dataset.lang; W.spoke = 1; save(); setLang(P.lang); go('welcome'); });
   if ($('#hoV')) $('#hoV').onchange = e => { P.voice = e.target.checked; W.spoke = 1; save(); if (P.voice) go('welcome'); else { hush(); go('welcome'); } };
@@ -7301,8 +7327,23 @@ const tFree = p => (p.ext || {})[todayS()] === -1;
 const tLeft = p => { const l = tLimit(p); return !l || tFree(p) ? Infinity : (l + ((p.ext || {})[todayS()] || 0)) * 60 - tUsed(p); };
 const tHours = p => { const t = p.tl; if (!t || (!t.from && !t.to) || (p.pass || 0) > Date.now()) return true; const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), a = t.from || 0, b = t.to || 1440; return a < b ? m >= a && m < b : m >= a || m < b; };
 const tHas = p => !!(p.tl && (p.tl.wd || p.tl.we || p.tl.from || p.tl.to));
-const tBlock = () => !tHours(P) ? 'hours' : tLeft(P) <= 0 ? 'time' : null;
+const tBlock = () => tHas(P) && relojMal() ? 'reloj' : !tHours(P) ? 'hours' : tLeft(P) <= 0 ? 'time' : null;
 const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// Cambiar la hora del móvil no da más tiempo ni adelanta la retirada del PIN: se compara con el contador interno de Android, que nadie puede tocar
+let RELOJ = null;
+const relojMal = () => !!(RELOJ || readRaw('bp-rel') || {}).mal, relojBien = () => { if (RELOJ) { RELOJ.mal = 0; lsSet('bp-rel', JSON.stringify(RELOJ)); } };
+function relojMira() {
+  const A = window.AndroidApp; if (!A || !A.reloj) return;
+  try {
+    const [e, b] = A.reloj().split(' ').map(Number), n = Date.now(), z = new Date().getTimezoneOffset(), o = RELOJ || readRaw('bp-rel') || {}; if (!(e > 0)) return;
+    const dia = q => new Date(n - q * 6e4).toISOString().slice(0, 10);
+    const salto = !!o.n && ((o.b === b ? Math.abs(n - e - o.n + o.e) : o.n - n) > 6e5 || (Math.abs(z - o.z) > 60 && dia(z) !== dia(o.z)));
+    if (salto) { const q = pinGet(); if (q && q.off) { q.off = n; writeJ('bp-pin', q); } }
+    const mal = o.mal || (salto && PROF.list.some(u => tHas(u.id === PROF.cur ? P : localP(u.id)))) ? 1 : 0;
+    if (RELOJ && !salto && mal === o.mal && n - o.n < 6e4) return;
+    RELOJ = { e, b, n, z, mal }; lsSet('bp-rel', JSON.stringify(RELOJ));
+  } catch (e) {}
+}
 // Lo usado se apunta cada pocos segundos aparte, y con el resto del progreso al cambiar de pantalla
 let TU = null, tAt = Date.now(), tTouch = Date.now(), tGrace = 0, tWarn = 0, tHid = 0;
 ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { tTouch = Date.now(); }, true));
@@ -7310,16 +7351,17 @@ function tSync() {
   const d = todayS(), k = 'bp-t-' + PROF.cur; if (!isObj(P.use)) P.use = {};
   if (!TU || TU.id !== PROF.cur || TU.d !== d) { const o = readJ(k), s = o && o.d === d ? +o.s || 0 : 0; TU = { id:PROF.cur, d, s:Math.max(s, +(P.use[d] || {})[TDEV] || 0) }; tGrace = 0; tWarn = 0; }
   if (TU.s) { const u = P.use[d] || (P.use[d] = {}); u[TDEV] = Math.round(Math.max(TU.s, u[TDEV] || 0)); }
-  const old = dayAdd(d, -14); [P.use, P.ext].forEach(o => o && Object.keys(o).forEach(x => { if (x < old) delete o[x]; }));
+  relojMira(); [P.use, P.ext].forEach(o => o && Object.keys(o).sort().slice(0, -15).forEach(x => { if (x !== d) delete o[x]; }));
 }
 function tTick() {
-  const now = Date.now(), dt = Math.min(8, (now - tAt) / 1000); tAt = now; if (document.hidden) return; tSync();
+  const now = Date.now(), dt = Math.max(0, Math.min(8, (now - tAt) / 1000)); tAt = now; if (document.hidden) return; tSync();
   const live = !TFREE.includes(VIEW) && !TLOCK && (now - tTouch < 180000 || VIEW === 'practice' || VIEW === 'tuner');
   if (live) { TU.s += dt; tSync(); lsSet('bp-t-' + PROF.cur, JSON.stringify({ d:TU.d, s:Math.round(TU.s) })); }
   if (TFREE.includes(VIEW)) { if (VIEW === 'timeup' && !tBlock()) go('home'); return; }
   const left = tLeft(P), why = tBlock(), chip = document.getElementById('hcTi');
   if (chip && left !== Infinity) chip.querySelector('b').textContent = Math.max(0, Math.ceil(left / 60));
   if (!why) { tGrace = 0; if (left > 300) tWarn = 0; else if (left <= 60 && tWarn < 2) { tWarn = 2; toast('Te queda 1 minuto.'); } else if (left <= 300 && left > 60 && tWarn < 1) { tWarn = 1; toast('Te quedan 5 minutos.'); } return; }
+  if (why === 'reloj' && TACT.includes(VIEW)) return; // al acabar la lección se pide al adulto
   if (P.tl.cut || !TACT.includes(VIEW)) { if (document.getElementById('cel').hidden || P.tl.cut) go('timeup'); return; }
   if (!tGrace) { tGrace = VIEW === 'acrun' && P.acx ? Math.max(now + 6e5, P.acx.end) : now + 6e5; toast('Se ha acabado el tiempo. Termina lo que estás haciendo.'); }
   else if (now > tGrace) go('timeup');
@@ -7327,9 +7369,9 @@ function tTick() {
 setInterval(tTick, 5000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { tTick0(); tHid = Date.now(); return; }
-  tAt = tTouch = Date.now(); if (tHid && Date.now() - tHid > 6e5 && tAsk() && !TACT.includes(VIEW)) { TLOCK = true; go('profiles'); }
+  tAt = tTouch = Date.now(); if (tHid && Date.now() - tHid > 6e5 && tAsk()) { TLOCK = true; if (!TACT.includes(VIEW)) go('profiles'); else backBtn.hidden = false; }
 });
-function tTick0() { const now = Date.now(), dt = Math.min(8, (now - tAt) / 1000); tAt = now; tSync(); if (!TFREE.includes(VIEW)) { TU.s += dt; tSync(); lsSet('bp-t-' + PROF.cur, JSON.stringify({ d:TU.d, s:Math.round(TU.s) })); } save(); }
+function tTick0() { const now = Date.now(), dt = Math.max(0, Math.min(8, (now - tAt) / 1000)); tAt = now; tSync(); if (!TFREE.includes(VIEW)) { TU.s += dt; tSync(); lsSet('bp-t-' + PROF.cur, JSON.stringify({ d:TU.d, s:Math.round(TU.s) })); } save(); }
 // Antes de cada pantalla: si no queda tiempo, se enseña el aviso; si falta el PIN, la lista de usuarios
 function tGo(view) {
   tSync(); if (TLOCK && view !== 'profiles') return 'profiles';
@@ -7343,7 +7385,7 @@ const tGive = (p, m) => {
   p.pass = Math.max(p.pass || 0, Date.now() + m * 60000);
 };
 // ----- PIN: solo en este dispositivo -----
-let TLOCK = false, pinBad = 0, pinWait = 0;
+let TLOCK = false;
 const pinHash = s => { let h = 2166136261; for (let k = 0; k < 500; k++) for (const c of 'tya' + s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
 const pinGet = () => { const o = readJ('bp-pin'); return o && o.h ? o : null; };
 // Con PIN y algún límite puesto, los usuarios adultos también lo piden al abrir la app
@@ -7358,14 +7400,16 @@ function gateBox(title, text, go2, extra) {
 }
 function pinAsk(then) {
   const B = gateBox('PIN de mayores', 'Pide a un adulto que escriba el PIN.', (v, close, msg, i) => {
-    if (Date.now() < pinWait) return msg('Demasiados intentos. Espera un minuto.');
     const o = pinGet(); if (!o) { close(); return then(); }
-    if (pinHash(v) !== o.h) { i.value = ''; if (++pinBad >= 5) { pinBad = 0; pinWait = Date.now() + 60000; return msg('Demasiados intentos. Espera un minuto.'); } return msg('PIN incorrecto.'); }
-    pinBad = 0; const was = o.off; if (was) { delete o.off; writeJ('bp-pin', o); } close(); then(); if (was) toast('Alguien pidió quitar el PIN. Al escribirlo, lo has cancelado.');
+    const falta = (o.w || 0) - Date.now(); if (falta > 0 && falta <= 60000) return msg('Demasiados intentos. Espera un minuto.');
+    if (!v) return;
+    // Los fallos se guardan: cerrar la app no da más intentos
+    if (pinHash(v) !== o.h) { i.value = ''; o.n = (o.n || 0) + 1; const tope = o.n >= 5; if (tope) { o.n = 0; o.w = Date.now() + 60000; } writeJ('bp-pin', o); return msg(tope ? 'Demasiados intentos. Espera un minuto.' : 'PIN incorrecto.'); }
+    const was = o.off; if (was || o.n || o.w) { delete o.off; delete o.n; delete o.w; writeJ('bp-pin', o); } close(); then(); if (was) toast('Alguien pidió quitar el PIN. Al escribirlo, lo has cancelado.');
   }, true);
   B.d.querySelector('#agF').onclick = () => {
     const o = pinGet(); if (!o) return;
-    if (!o.off) { o.off = Date.now(); writeJ('bp-pin', o); return B.msg('Podrás quitarlo desde aquí dentro de 24 horas. Si alguien escribe el PIN antes, se cancela.'); }
+    if (!o.off || o.off > Date.now()) { o.off = Date.now(); writeJ('bp-pin', o); return B.msg('Podrás quitarlo desde aquí dentro de 24 horas. Si alguien escribe el PIN antes, se cancela.'); }
     const h = 24 - (Date.now() - o.off) / 36e5; if (h > 0) return B.msg(`Faltan ${Math.ceil(h)} h para poder quitar el PIN.`);
     try { localStorage.removeItem('bp-pin'); } catch (e) {} B.close(); toast('PIN quitado. Ya puedes crear otro.');
   };
@@ -7376,13 +7420,14 @@ function pinNew(done) {
     if (!/^\d{4}$/.test(v)) return msg('Escribe 4 cifras.'); i.value = ''; i.focus();
     if (first == null) { first = v; document.getElementById('agP').textContent = 'Repite el PIN'; return msg(''); }
     if (v !== first) { first = null; document.getElementById('agP').textContent = 'Elige 4 cifras que no sepan los niños.'; return msg('No coinciden. Empieza otra vez.'); }
-    const o = pinGet() || {}; writeJ('bp-pin', { h:pinHash(v), ask:o.ask === 0 ? 0 : 1 }); close(); toast('PIN guardado.'); done();
+    const o = pinGet() || {}; if (!writeJ('bp-pin', { h:pinHash(v), ask:o.ask === 0 ? 0 : 1 })) return msg('No se ha podido guardar. Puede que falte espacio.'); close(); toast('PIN guardado.'); done();
   });
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && nuevoDia()) { save(); if (['home', 'streak', 'league', 'path'].includes(VIEW) && !document.body.classList.contains('modal')) go(VIEW); } });
 // Quién puede pasar de un usuario a otro sin un adulto: un niño a otro niño, si no es para ganar tiempo
 function tSwitch(to, then) {
   const me = curProf(), kid = to.kind === 'nino';
-  if (TLOCK) return kid ? (TLOCK = false, then()) : pinAsk(() => { TLOCK = false; then(); });
+  if (TLOCK) return kid && tHas(localP(to.id)) ? (TLOCK = false, then()) : pinAsk(() => { TLOCK = false; then(); });
   if (to.id === me.id) return then();
   if (me.kind === 'nino' && (!kid || (tHas(P) && !tHas(localP(to.id))))) return adultGate(then);
   then();
@@ -7407,12 +7452,18 @@ VIEWS.timeset = ({ id }) => {
   const $ = s => app.querySelector(s);
   app.querySelectorAll('[data-tl]').forEach(s => s.onchange = () => { const y = scrollY; put(q => { q.tl = { ...(q.tl || {}), [s.dataset.tl]:+s.value }; }); go('timeset', { id }); scrollTo(0, y); });
   app.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { const m = +b.dataset.gv; put(q => tGive(q, m)); go('timeset', { id }); app.querySelector('#tiM').textContent = m < 0 ? 'Hoy no tiene límite.' : 'Tiempo añadido.'; });
-  $('#tiP').onclick = () => pinNew(() => go('timeset', { id }));
+  $('#tiP').onclick = () => { const n = () => pinNew(() => go('timeset', { id })); pinGet() ? pinAsk(n) : n(); };
   if (pin) { $('#tiQ').onclick = () => pinAsk(() => { try { localStorage.removeItem('bp-pin'); } catch (e) {} go('timeset', { id }); }); $('#tiA').onchange = e => writeJ('bp-pin', { ...pinGet(), ask:e.target.checked ? 1 : 0 }); }
 };
 // ----- Se acabó el tiempo -----
 VIEWS.timeup = () => {
   const why = tBlock() || 'time', d = P.days[todayS()] || { xp:0, les:0 }, t = P.tl || {}; backBtn.hidden = true; document.getElementById('toast').hidden = true;
+  if (why === 'reloj') {
+    app.innerHTML = `<div class="stack tiup"><div class="avstage" id="tiS"></div><h1 tabindex="-1">Ha cambiado la hora del móvil</h1><p>Pide a un adulto que lo confirme para seguir.</p>
+      <button class="pri" id="tiG">Soy un adulto</button><button class="sec" id="tiU">Cambiar de usuario</button></div>`;
+    toon(app.querySelector('#tiS'), P.av, { calm:true });
+    app.querySelector('#tiU').onclick = () => go('profiles'); app.querySelector('#tiG').onclick = () => adultGate(() => { relojBien(); go('home'); }); return;
+  }
   app.innerHTML = `<div class="stack tiup"><div class="avstage" id="tiS"></div><h1 tabindex="-1">${why === 'time' ? '¡Por hoy ya está!' : 'Ahora toca descansar'}</h1>
     <p>${why === 'time' ? 'Has usado tu tiempo de hoy. Mañana seguimos.' : t.from ? `Podrás volver a entrar a las ${hm(t.from)}.` : 'Mañana seguimos.'}</p>
     ${d.les ? `<p>${d.les === 1 ? `Hoy: 1 lección y ${d.xp} puntos.` : `Hoy: ${d.les} lecciones y ${d.xp} puntos.`}</p>` : ''}${lit(P, todayS()) ? `<p class="row" style="justify-content:center">${FLAME()}<b>Tu racha está a salvo.</b></p>` : ''}
@@ -7714,7 +7765,7 @@ VIEWS.calib = arg => {
   };
   Mic.subs.add(sub); cleanup.push(() => Mic.subs.delete(sub));
   const poll = setInterval(() => { if (!res.isConnected) return clearInterval(poll); paintDev(); }, 1000); cleanup.push(() => clearInterval(poll));
-  const startMic = async () => { if (await Mic.start()) { $('#mErr').innerHTML = ''; paintDev(); return true; } $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; return false; };
+  const startMic = async () => { const v = await Mic.start(); if (!res.isConnected) return false; if (v) { $('#mErr').innerHTML = ''; paintDev(); return true; } $('#mErr').innerHTML = `<div class="note err">${micMsg()}</div>`; return false; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   $('#cTest').onclick = async () => {
     if (busy) return; if (!Mic.on && !(await startMic())) return say('Activa el micrófono para la prueba.', 'err');
@@ -8020,7 +8071,7 @@ VIEWS.path = () => {
       const ls = L.filter(l => levelOf(l) === v), dn = ls.filter(l => P.done[l.id]).length, key = P.inst + '-' + v, dip = P.dipl[key];
       const [c, cd] = PATH_COL[vi % PATH_COL.length], reached = unlocked(L.indexOf(ls[0])), full = dn === ls.length;
       return `<section class="plvl ${reached ? '' : 'off'}" style="--c:${c};--cd:${cd}">
-        <div class="pban">${SEASON_DECO[sea]}<small>Nivel ${v}${lvls.length > 1 ? ' de ' + lvls.length : ''} · ${dn} de ${ls.length}</small><b>${levelTitle(P.inst, v)}</b>${v > 1 && licMode() ? '<span class="plic">Con licencia</span>' : ''}${v > 1 && lastPassed(L) + 1 < L.indexOf(ls[0]) && ['bajo', 'mates', 'ingles', 'ajedrez', 'leer', 'llegir'].includes(P.inst) ? `<button class="pskip" data-pl="${v}">Ya me lo sé: empezar aquí</button>` : ''}</div>
+        <div class="pban">${SEASON_DECO[sea]}<small>Nivel ${v}${lvls.length > 1 ? ' de ' + lvls.length : ''} · ${dn} de ${ls.length}</small><b>${levelTitle(P.inst, v)}</b>${v > 1 && licMode() ? '<span class="plic">Con licencia</span>' : ''}${v > 1 && lastPassed(L) + 1 < L.indexOf(ls[0]) && ['bajo', 'mates', 'ingles', 'ajedrez', 'leer', 'llegir'].includes(P.inst) && placeLesson(v) ? `<button class="pskip" data-pl="${v}">Ya me lo sé: empezar aquí</button>` : ''}</div>
         ${ls.map(l => {
           const i = L.indexOf(l), d = P.done[l.id], open = unlocked(i), sk = !d && passed(l), now = l === nx && !d, extra = !d && !sk && i <= lastPassed(L);
           return node(`${now ? `<div class="pbub">${dn || i ? 'Seguir' : 'Empezar'}</div><div class="ptoon" id="pToon"></div>` : ''}
@@ -8413,7 +8464,8 @@ function placeLesson(v) {
   if (c !== 'mates' && c !== 'ingles' && (!isRd(c) || c === 'actic')) return null;
   const ls = shuffle(L.filter(l => !/^Repaso/.test(l.t) && l.gen.some(g => !/^(pairs|speak|match|join|sort|words|spell)/.test(g)))).slice(0, 4);
   const items = ls.flatMap(l => { const g = l.gen.filter(x => !/^(pairs|speak|match|join|sort|words|spell)/.test(x)); return [{ g:g[0], b:l.t }, { g:g[g.length - 1], b:l.t }]; });
-  return { id:'pl', place:v, type:'math', t:'Prueba de nivel', k:'', lvl:v - 1, gen:[], n:items.length, items:shuffle(items), text:'Ocho preguntas, sin ayuda. Si fallas dos o menos, empiezas en el nivel ' + v + '.' };
+  if (items.length < 6) return null;
+  return { id:'pl', place:v, type:'math', t:'Prueba de nivel', k:'', lvl:v - 1, gen:[], n:items.length, items:shuffle(items), max:items.length < 8 ? 1 : 2, text:items.length < 8 ? 'Unas preguntas, sin ayuda. Si fallas una como mucho, empiezas en el nivel ' + v + '.' : 'Ocho preguntas, sin ayuda. Si fallas dos o menos, y no son del mismo tema, empiezas en el nivel ' + v + '.' };
 }
 function placeDone(v, ok, weak) {
   weak = [...new Set(weak || [])];
@@ -8451,13 +8503,13 @@ function probeRun(st) {
 function probeEnd(st) {
   LEAVE = null; const all = [...new Set(LESSONS[P.inst].map(levelOf))], top = st.lo < 0 ? 0 : st.T[st.lo], v = st.lo < 0 ? all[0] : all.find(x => x > top) || top;
   P.skip = P.skip || {}; LESSONS[P.inst].filter(l => levelOf(l) < v && !P.done[l.id]).forEach(l => { P.skip[l.id] = 1; }); plMark(P.inst); save();
-  celebrate(award({ xp:15, coins:5 }), { stars:null, title:v === all[0] ? '¡Empezamos!' : `Empiezas en el nivel ${v}`, msg:v === all[0] ? 'Tu sitio es el principio: así no te dejas nada.' : `${levelTitle(P.inst, v)}. Lo anterior sigue abierto por si quieres repasar.`, buttons:[{ t:'Ver mi camino', pri:1, go:() => go('path') }] });
+  celebrate(award(st.nueva ? { xp:15, coins:5 } : { xp:0, gift:1 }), { stars:null, title:v === all[0] ? '¡Empezamos!' : `Empiezas en el nivel ${v}`, msg:v === all[0] ? 'Tu sitio es el principio: así no te dejas nada.' : `${levelTitle(P.inst, v)}. Lo anterior sigue abierto por si quieres repasar.`, buttons:[{ t:'Ver mi camino', pri:1, go:() => go('path') }] });
 }
 const plMark = c => { P.plq = isObj(P.plq) ? P.plq : {}; P.plq[c] = 1; };
 function probeStart() {
-  plMark(P.inst); save();
+  const nueva = !(P.plq || {})[P.inst]; plMark(P.inst); save();
   if (P.inst === 'bajo') { const l = placeLesson(2); return openLesson(l, 'path'); }
-  probeRun({ T:probeLevels(P.inst), lo:-1, hi:null, step:1, n:0 });
+  probeRun({ T:probeLevels(P.inst), lo:-1, hi:null, step:1, n:0, nueva });
 }
 const courseUsed = c => (LESSONS[c] || []).some(l => P.done[l.id] || (P.skip || {})[l.id]);
 function sheet(html, set) {
@@ -8550,6 +8602,7 @@ async function checkUpdate(force) {
     if (!force && skip >= code) return;
     const pre = `https://github.com/${VER.repo}/releases/download/`;
     const apk = (j.assets || []).find(a => /\.apk$/i.test(a.name) && String(a.browser_download_url).startsWith(pre));
+    if (window.AndroidApp && !apk) return 'error'; // la versión se está preparando: aún no tiene el archivo para instalar
     upd.rel = { code, title: String(j.name || j.tag_name), notes: String(j.body || '').slice(0, 600), apk: apk ? apk.browser_download_url : null, page: `https://github.com/${VER.repo}/releases/latest` };
     showUpdate(); return 'nueva';
   } catch (e) { return 'error'; }
@@ -8613,7 +8666,8 @@ document.getElementById('updLater').onclick = () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
 setTimeout(() => checkUpdate(true), 1500);
 
-{ const pf = new URLSearchParams(location.search).get('perfil'); if (pf && pf !== PROF.cur && PROF.list.some(u => u.id === pf)) { PROF.cur = pf; saveProf(); loadP(); } }
+// Usuario del widget o del aviso que ha abierto la app: entra al final, con las mismas reglas que al elegirlo en la lista. Se quita de la dirección para que no vuelva a mandar
+const PF = new URLSearchParams(location.search).get('perfil'); if (PF) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 // ===== La sesión en varios dispositivos: espacio privado de tu cuenta de Claude, y copia en archivo =====
 const SKEY = 'bp-sync';
 SYNC = { state:'espera', at:0, busy:false, again:false, timer:0, meta:readJ(SKEY) || {}, db:null, uid:null, dev:'d' + Math.random().toString(36).slice(2, 10) };
@@ -8636,11 +8690,11 @@ function putProf(list) {
 }
 // La primera vez que se unen dos sitios: la misma persona puede tener otro número en cada uno
 function renumber(remote) {
-  const map = {};
+  const map = {}, usados = new Set();
   PROF.list.forEach(u => {
-    const same = remote.list.find(r => r.id === u.id), twin = remote.list.find(r => nameKey(r.name) === nameKey(u.name));
+    const same = remote.list.find(r => r.id === u.id), twin = remote.list.find(r => !usados.has(r.id) && nameKey(r.name) === nameKey(u.name));
     if (same && nameKey(same.name) === nameKey(u.name)) return;
-    if (twin && !PROF.list.some(x => x.id === twin.id)) map[u.id] = twin.id;
+    if (twin && !PROF.list.some(x => x.id === twin.id)) { map[u.id] = twin.id; usados.add(twin.id); }
     else if (same) map[u.id] = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   });
   Object.entries(map).forEach(([a, b]) => { const v = localP(a); writeJ(profKey(b), v); try { localStorage.removeItem(profKey(a)); } catch (e) {} });
@@ -8758,18 +8812,23 @@ async function backupLoad(f) {
   const rem = j && j.app === 'toca-y-aprende' && isObj(j.p) ? cleanProf(j.prof) : null;
   if (!rem) return 'Ese archivo no es una copia de Lolalá.';
   if (SYNC.busy) return 'Espera un momento y vuelve a probar.';
-  const only = freshLocal();
-  if (only) { PROF = rem; rem.list.forEach(u => writeJ(profKey(u.id), cleanP(j.p[u.id]) || { done:{} })); }
+  const only = freshLocal(), antes = allData(); let cabe = true; const pon = (k, v) => { if (!writeJ(k, v)) cabe = false; };
+  if (only) { PROF = rem; rem.list.forEach(u => pon(profKey(u.id), cleanP(j.p[u.id]) || { done:{} })); }
   else {
-    lsSet('bp-copia', JSON.stringify(allData())); save(); renumber(rem);
-    rem.list.forEach(u => { const r = cleanP(j.p[u.id]) || { done:{} }, has = PROF.list.some(x => x.id === u.id); writeJ(profKey(u.id), has ? mergeP(undefined, localP(u.id), r) : r); if (!has) PROF.list.push(u); });
+    lsSet('bp-copia', JSON.stringify(antes)); save(); renumber(rem);
+    rem.list.forEach(u => { const r = cleanP(j.p[u.id]) || { done:{} }, has = PROF.list.some(x => x.id === u.id); pon(profKey(u.id), has ? mergeP(undefined, localP(u.id), r) : r); if (!has) PROF.list.push(u); });
   }
-  BADREAD.length = 0; writeJ(PKEY, PROF); loadP(); save(); saveWarn(); syncSoon(500);
+  pon(PKEY, PROF);
+  // Si no cabe, todo queda como estaba: nada de usuarios a medias
+  if (!cabe) { PROF.list.forEach(u => { try { localStorage.removeItem(profKey(u.id)); } catch (e) {} }); PROF = antes.prof; PROF.list.forEach(u => writeJ(profKey(u.id), antes.p[u.id])); writeJ(PKEY, PROF); loadP(); saveWarn(); return 'La copia no cabe en este dispositivo y no se ha cambiado nada. Libera espacio y vuelve a cargarla.'; }
+  BADREAD.length = 0; loadP(); save(); saveWarn(); syncSoon(500);
   return `Copia cargada: ${rem.list.length} ${rem.list.length === 1 ? 'usuario' : 'usuarios'}.`;
 }
 saveWarn();
 if (tAsk()) TLOCK = true;
-go(holaPend() ? 'welcome' : 'home');
+// Si un dato guardado no deja pintar el inicio, la app se abre igual: con el personaje de fábrica o en la lista de usuarios
+try { go(holaPend() ? 'welcome' : 'home'); } catch (e) { console.error(e); try { P.av = avDefault(curProf()); go('home'); } catch (e2) { try { go('profiles'); } catch (e3) {} } }
+if (PF && PF !== PROF.cur && !holaPend()) window.__perfil(PF);
 syncStart();
 updateArrived();
 // ===== Entrada animada: solo al abrir la app, unos dos segundos; un toque la salta =====

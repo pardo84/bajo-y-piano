@@ -96,6 +96,14 @@ public class MainActivity extends Activity {
                 }
             }
 
+            // Si Android cierra el navegador interno por falta de memoria, la app se vuelve a abrir sola en lugar de cerrarse
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
+                if (web != view) return true;
+                web = null; marco.removeView(view); view.destroy(); recreate();
+                return true;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !HOST.equals(req.getUrl().getHost());
@@ -142,7 +150,6 @@ public class MainActivity extends Activity {
 
         // Los botones laterales mandan siempre en el volumen de la app, no en el del timbre
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
-        licReloj();
         // Puente para que la página pueda pedir la actualización
         updater = new Updater(this, web);
         tts = new TextToSpeech(this, st -> {
@@ -186,6 +193,10 @@ public class MainActivity extends Activity {
             }
             // La entrada animada tiñe también las barras del móvil
             @JavascriptInterface public void barColor(String c) { runOnUiThread(() -> pintarFondo(c)); }
+            // Tiempo desde el arranque (no cambia al tocar la hora del móvil) y número de arranque, para el control de tiempo
+            @JavascriptInterface public String reloj() {
+                return android.os.SystemClock.elapsedRealtime() + " " + android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.BOOT_COUNT, 0);
+            }
             // Volumen multimedia del móvil, de 0 a 100
             @JavascriptInterface public int mediaVol() {
                 android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
@@ -243,7 +254,7 @@ public class MainActivity extends Activity {
             @JavascriptInterface public boolean pinWidget(String id) {
                 android.appwidget.AppWidgetManager m = getSystemService(android.appwidget.AppWidgetManager.class);
                 if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-                getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("pin_pending", id).apply();
+                getSharedPreferences(RachaWidget.PREFS, 0).edit().putString("pin_pending", id).putLong("pin_t", System.currentTimeMillis()).apply();
                 return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, RachaWidget.class), null, null);
             }
             // Escucha una frase y devuelve a la página lo que ha entendido: window.__sr({ok, alts|err})
@@ -302,8 +313,8 @@ public class MainActivity extends Activity {
             }
         }, "AndroidApp");
 
-        if (saved != null) web.restoreState(saved);
-        else web.loadUrl("https://" + HOST + "/index.html" + perfilQuery(getIntent()));
+        if (saved == null || web.restoreState(saved) == null) web.loadUrl("https://" + HOST + "/index.html" + perfilQuery(getIntent()));
+        if (getIntent() != null) getIntent().removeExtra("perfil");   // ya se ha usado: si la pantalla se rehace, no vuelve a cambiar de usuario
     }
 
     private boolean hablar(String text, String lang, float pitch, float rate, String id) {
@@ -323,7 +334,7 @@ public class MainActivity extends Activity {
 
     // Al tocar el widget se abre la app con el usuario de ese widget
     private static String perfilQuery(Intent it) {
-        String p = it == null ? null : it.getStringExtra("perfil");
+        String p = it == null || (it.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : it.getStringExtra("perfil");
         return p == null || p.isEmpty() ? "" : "?perfil=" + Uri.encode(p);
     }
 
@@ -336,7 +347,7 @@ public class MainActivity extends Activity {
     }
 
     private void srEnviar(String json) {
-        web.evaluateJavascript("window.__sr && window.__sr(" + org.json.JSONObject.quote(json) + ")", null);
+        if (web != null) web.evaluateJavascript("window.__sr && window.__sr(" + org.json.JSONObject.quote(json) + ")", null);
     }
 
     // ===== Licencia: se comprueba en el móvil, sin conexión =====
@@ -355,7 +366,9 @@ public class MainActivity extends Activity {
         return a;
     }
 
+    private long licMirado = -1;
     private void licReloj() {
+        long ya = android.os.SystemClock.elapsedRealtime(); if (licMirado >= 0 && ya - licMirado < 3600000L) return; licMirado = ya;
         new Thread(() -> {
             try {
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://github.com/robots.txt").openConnection();
@@ -366,8 +379,8 @@ public class MainActivity extends Activity {
     }
 
     private java.util.List<Licencia> licTodas(String clave, String id) {
-        java.util.List<Licencia> l = new java.util.ArrayList<>(); String no = licPrefs().getString("anuladas", "");
-        for (String c : licPrefs().getString("codigos", "").split("\n")) { Licencia x = c.isEmpty() ? null : Licencia.leer(c, clave); if (x != null && x.esDe(id) && !no.contains(x.numero)) l.add(x); }
+        java.util.List<Licencia> l = new java.util.ArrayList<>(); java.util.Set<String> vistos = new java.util.HashSet<>(); String no = licPrefs().getString("anuladas", "");
+        for (String c : licPrefs().getString("codigos", "").split("\n")) { Licencia x = c.isEmpty() ? null : Licencia.leer(c, clave); if (x != null && x.esDe(id) && !no.contains(x.numero) && vistos.add(x.numero)) l.add(x); }
         return l;
     }
 
@@ -395,7 +408,9 @@ public class MainActivity extends Activity {
         if (x == null) return licEstado("mal").toString();
         if (!x.esDe(id)) return licEstado("otro").toString();
         if (p.getString("anuladas", "").contains(x.numero)) return licEstado("anulada").toString();
-        String ya = p.getString("codigos", ""); if (ya.contains(c)) return licEstado("repe").toString();
+        String ya = p.getString("codigos", "");
+        // El mismo código puede llegar escrito de otra forma: manda el número de la licencia
+        for (String k : ya.split("\n")) { Licencia y = k.isEmpty() ? null : Licencia.leer(k, clave); if (y != null && y.numero.equals(x.numero)) return licEstado("repe").toString(); }
         p.edit().putString("codigos", ya.isEmpty() ? c : ya + "\n" + c).commit();
         org.json.JSONObject o = licEstado("ok"); if (o.optInt("left") <= 0) o = licEstado("vieja"); return o.toString();
     }
@@ -488,6 +503,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (updater != null) updater.cerrar();
         if (tts != null) tts.shutdown();
         if (sr != null) sr.destroy();
         super.onDestroy();
@@ -521,13 +537,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
     // El botón «atrás» del móvil usa el botón Volver de la app; en el inicio, cierra.
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (web == null) return;
         web.evaluateJavascript(
             "(function(){var b=document.getElementById('backBtn');if(b&&!b.hidden){b.click();return 1}return 0})()",
             r -> { if (!"1".equals(r)) finish(); });
@@ -580,11 +597,15 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         // Al bloquear el móvil o salir de la app, nada debe seguir sonando
-        web.evaluateJavascript("window.__appHide && __appHide()", null);
+        if (web != null) web.evaluateJavascript("window.__appHide && __appHide()", null);
         if (tts != null) tts.stop();
-        web.onPause();
+        if (web != null) web.onPause();
     }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); web.evaluateJavascript("window.__appShow && __appShow()", null); if (updater != null) updater.onResume(); }
+    protected void onResume() {
+        super.onResume(); licReloj();
+        if (web != null) { web.onResume(); web.evaluateJavascript("window.__appShow && __appShow()", null); }
+        if (updater != null) updater.onResume();
+    }
 }
