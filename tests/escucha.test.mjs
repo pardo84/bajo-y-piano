@@ -36,4 +36,27 @@ for (const inst of Object.keys(CUERDAS)) {
   console.log(`${inst}: ${ok} de ${B.length} notas bien tocadas reconocidas (${inj} dadas por malas); ${cue} de ${M.length} equivocadas dadas por buenas; desvío máximo ${Math.round(error * 1000)} ms`);
   if (ok < B.length * .95 || inj > 1 || cue > 1 || error > .06) mal++;
 }
+// Piano: además de qué tecla es, cuánto se mantiene. Unas se aguantan casi toda la nota y otras se sueltan antes de lo que pide la app
+{
+  const aguanta = new Function('mode', trozo('const saltoS = ', '\n') + ' return aguanta;')('mic'), sec = .75, N = []; let b = 0, i = 5; P.inst = 'piano';
+  while (N.length < 60) {
+    const d = [1, 1, 2, .5, 2, 1.5][Math.floor(rnd() * 6)], D = d * sec, pide = aguanta(D), corta = pide > .15 && rnd() < .35; i = Math.max(0, Math.min(12, i + Math.floor(rnd() * 5) - 2));
+    N.push({ b, d, pide, corta, m:[48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69][i], at:1 + b * sec + (rnd() - .5) * .04, dur:corta ? Math.max(.1, pide * (.3 + .4 * rnd())) : D * (.82 + .14 * rnd()) }); b += d;
+  }
+  // Cuerda de piano: dos cuerdas casi afinadas por tecla, armónicos algo altos que se apagan a distinta velocidad y un apagador que las corta al soltar
+  const fin = 1 + b * sec + 1.5, buf = new Float32Array(Math.ceil(fin * sr));
+  N.forEach(n => { const f = 440 * 2 ** ((n.m - 69) / 12), g = .07 * (.6 + .8 * rnd()), s0 = Math.floor(n.at * sr), L = Math.floor((n.dur + .5) * sr);
+    for (let h = 1; h <= 10; h++) for (const de of [-.00035, .00035]) { const w = 2 * Math.PI * f * h * Math.sqrt(1 + 4e-4 * h * h) * (1 + de) / sr, A = g * .5 / h ** 1.3, q = Math.exp(-1 / (sr * 2.2 / h ** .7)), fi = rnd() * 6.28; let e = 1; if (w > 2.6) break;
+      for (let k = 0; k < L && s0 + k < buf.length; k++) { e *= q; const s = k / sr - n.dur; buf[s0 + k] += A * Math.sin(w * k + fi) * e * Math.min(1, k / 90) * (s > 0 ? Math.exp(-s / .03) : 1); } }
+    for (let k = 0; k < .012 * sr; k++) buf[s0 + k] += g * .5 * (rnd() - .5) * (1 - k / (.012 * sr)); });
+  for (let i = 0; i < buf.length; i++) buf[i] += (rnd() - .5) * .003;
+  for (let k = 0; k * sec + 1 < fin; k++) for (let i = 0, s0 = Math.floor((1 + k * sec) * sr); i < .045 * sr && s0 + i < buf.length; i++) buf[s0 + i] += .02 * Math.sign(Math.sin(2 * Math.PI * (k % 4 ? 1100 : 1600) * i / sr)) * Math.exp(-i / sr / .01);
+  const cerca = at => N.reduce((m, n) => { const d = Math.abs(at - 1 - n.b * sec); return !n.oida && d < .3 && d < (m ? Math.abs(at - 1 - m.b * sec) : 9) ? n : m; }, null);
+  let ahora = 0, man = null; Mic.prep(sr); Mic.reset(); Mic.noise = .003; Mic.dura = true; Mic.an = { getFloatTimeDomainData(o) { const e = Math.floor(ahora * sr); for (let i = 0; i < o.length; i++) o[i] = buf[e - o.length + i] || 0; } }; Mic.want = (at, ya) => { const n = cerca(at); return n && (!ya || Math.abs(at - 1 - n.b * sec) < .15) ? n.m : null; };
+  const suelta = at => { if (man) { man.fin = at; man = null; } }, oye = ev => { if (ev.kind === 'off' && man && pc(man.m) === pc(ev.m)) suelta(ev.t); if (ev.kind !== 'note') return; const n = cerca(ev.t); if (n && pc(ev.m) === pc(n.m)) { suelta(ev.t); n.oida = ev.t; man = n; } };
+  Mic.subs.add(oye); for (let k = 0; k / 60 < fin; k++) { ahora = k / 60; hora(ahora); Mic.tick(); } Mic.subs.delete(oye); Mic.dura = false;
+  const V = N.filter(n => n.oida && n.pide), esCorta = n => n.fin != null && n.fin - Math.min(n.oida, 1 + n.b * sec) < n.pide, L = V.filter(n => !n.corta), C = V.filter(n => n.corta), falsas = L.filter(esCorta).length, vistas = C.filter(esCorta).length;
+  console.log(`piano, cuánto se mantiene la tecla: ${N.filter(n => n.oida).length} de ${N.length} notas oídas; ${falsas} de ${L.length} mantenidas dadas por cortas; ${vistas} de ${C.length} cortas reconocidas`);
+  if (V.length < N.filter(n => n.pide).length - 2 || C.length < 10 || falsas > 1 || vistas < C.length * .9) mal++;
+}
 if (mal) { console.error('La escucha falla'); process.exit(1); }
