@@ -8228,8 +8228,8 @@ function bolaView(o) {
         if (w > hh * 2.1) { g.fillStyle = '#1b1024'; g.font = `700 ${Math.round(hh * .46)}px Outfit, sans-serif`; g.textAlign = 'left'; g.fillText(nm(n.m), x + h2 + 4, y + hh * .15); } } g.globalAlpha = 1;
         // Resultado nuevo: anillo, cara y racha
         if (n.res && seen.get(n) !== n.res) { seen.set(n, n.res); if (n.res !== 'miss') vib[Math.floor(p.s.num)] = now; fx.push({ t:now, y, c:col, ok:n.res === 'ok' || n.res === 'demo' }); const mal = n.res === 'bad' || n.res === 'miss' || n.res === 'short'; if (n.res === 'ok') combo++; else if (mal) combo = 0; best = Math.max(best, combo); face = n.res === 'ok' ? combo >= 8 ? 'big' : 'ok' : mal ? 'bad' : 'n'; faceT = now; } else if (!n.res && seen.has(n)) seen.delete(n); }
-      // Nombres de las cuerdas
-      a = g.createLinearGradient(0, 0, 54, 0); a.addColorStop(0, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, 54, by - hy);
+      // Nombres de las cuerdas. En el piano y en el bajo las notas que salen son del mismo color que el nombre: detrás va un fondo casi opaco
+      a = g.createLinearGradient(0, 0, Q ? 60 : 54, 0); a.addColorStop(0, Q ? '#170a33' : '#170a33ee'); if (Q) a.addColorStop(.62, '#170a33ee'); a.addColorStop(1, '#170a3300'); g.fillStyle = a; g.fillRect(0, hy, Q ? 60 : 54, by - hy);
       if (K) { const e = ys(c0) - ys(c0 + 1), f = Math.round(Math.max(10, Math.min(15, e * 1.05))); g.font = `800 ${f}px Outfit, sans-serif`; g.textAlign = 'left'; for (let c = c0; c <= c1; c++) { if (e < 9.5 && (c - c0) % 2) continue; g.fillStyle = nCol(blanca(c)); g.fillText(nm(blanca(c)), 10, ys(c) + f * .35); } }
       else strsOf(o.inst).forEach(s => { g.fillStyle = BCOL[s.num]; g.font = '800 15px Outfit, sans-serif'; g.textAlign = 'left'; g.fillText(nm(s.m), 10, ys(s.num) + 5); });
       // La bola: cae justo en cada nota. En el piano y en el bajo no salta hasta e, cuando la nota se acaba
