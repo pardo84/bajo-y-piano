@@ -1,8 +1,8 @@
 // Prueba la lectura de partituras con una canción propia escrita en cada formato (Guitar Pro 4 a 7, MusicXML y MIDI): node tests/partitura.test.mjs
 import fs from 'node:fs'; import zlib from 'node:zlib';
 const t = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), trozo = (a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('No encuentro: ' + a); return t.slice(i, j); };
-const Z = new Function(`${trozo('// ===== Datos musicales', '// "E1 E1*2 r*1"')}${trozo('const CH_PC =', 'function chordTones')}${trozo("const ES_N = ['Do'", '// Diagramas de acordes (guitarra')}${trozo('// Notas escritas en español: "Mi1', '// ===== Audio propio')}${trozo('// De notas { m, b, d, s, h } al texto', 'const TDUR =')}
-  ${trozo('// ===== Partituras: MIDI', '// ===== Fin de partituras')} return { parseES, escribeES, compases, enGolpes, lugares, leePartitura, pElige, pListo, pBanda, queEs, parseChordsES, escribeCh, acMueve };`)();
+const Z = new Function(`const P = {}, Mic = {}; ${trozo('// ===== Datos musicales', '// "E1 E1*2 r*1"')}${trozo('const CH_PC =', 'function chordTones')}${trozo("const ES_N = ['Do'", '// Diagramas de acordes (guitarra')}${trozo('// Notas escritas en español: "Mi1', '// ===== Audio propio')}${trozo('// De notas { m, b, d, s, h } al texto', 'const TDUR =')}
+  ${trozo('// ===== Partituras: MIDI', '// ===== Fin de partituras')} return { parseES, escribeES, compases, enGolpes, lugares, leePartitura, pElige, pListo, pBanda, queEs, parseChordsES, escribeCh, acMueve, P };`)();
 let mal = 0; const ok = (n, a, e) => { const A = JSON.stringify(a), E = JSON.stringify(e); if (A !== E) { mal++; console.log('MAL', n, '\n   sale     ', A.slice(0, 400), '\n   esperado ', E.slice(0, 400)); } };
 // La canción: cada compás, una lista de golpes [tiempos, [cuerda, traste]…]. Los compases 1 y 2 se repiten
 const T3 = 1 / 3, BAJO = [[[1, [4, 0]], [.5, [4, 0]], [.5, [4, 3]], [1, [3, 0]], [1, [3, 2]]], [[1.5, [3, 3]], [.5, [3, 2]], [2, [3, 0]]], [[T3, [4, 0]], [T3, [4, 3]], [T3, [3, 0]], [1, [2, 2]], [1], [1, [2, 0]]], [[4, [2, 5]]]];
@@ -12,13 +12,13 @@ const fila = (P, A) => ORDEN.flatMap((c, i) => { let b = i * 4; return P[c].flat
 const lista = (N, con = true) => N.map(n => [+n.b.toFixed(3), +n.d.toFixed(3), n.m, ...(con ? [n.s] : [])]).sort((a, b) => a[0] - b[0] || a[2] - b[2]);
 // ----- Quien escribe los archivos -----
 class Bin { constructor() { this.L = []; } u(...x) { x.forEach(v => this.L.push(v & 255)); return this; } i(...x) { x.forEach(v => this.u(v, v >> 8, v >> 16, v >> 24)); return this; } h(v) { return this.u(v, v >> 8); } s(x) { this.L.push(...new TextEncoder().encode(x)); return this; } z(n) { while (n--) this.L.push(0); return this; } get b() { return Uint8Array.from(this.L); } }
-function gp(v, afB = AB) { // Guitar Pro 4 o 5
+function gp(v, afB = AB, bajo = BAJO) { // Guitar Pro 4 o 5
   const g5 = v >= 500, w = new Bin(), it = x => { const n = new TextEncoder().encode(x).length; w.i(n + 1).u(n).s(x); }, bt = (x, n) => { w.u(x.length).s(x).z(n - x.length); };
   bt('FICHIER GUITAR PRO v' + (v / 100).toFixed(2), 30); ['Canción de prueba', '', 'Lola', '', '', ...(g5 ? [''] : []), '', '', ''].forEach(it); w.i(0); if (!g5) w.u(0); w.i(1); for (let k = 0; k < 5; k++) w.i(1, 0);
   if (g5) { w.z(19).z(30); for (let k = 0; k < 11; k++) it(''); } w.i(96); if (g5) w.u(0, 1).i(0); else w.i(1).u(0);
   for (let c = 0; c < 64; c++) w.i(c === 9 ? 0 : c === 0 ? 33 : 25).z(8); if (g5) { for (let k = 0; k < 19; k++) w.h(-1); w.i(0); } w.i(4, 3);
   [4, 2, 0, 0].forEach((x, i) => { if (g5 && i) w.u(0); const f = x === 4 ? 4 | 3 : x === 2 ? 8 : 0; w.u(f); if (f & 3) w.u(4, 4); if (f & 8) w.u(g5 ? 2 : 1); if (g5) { if (f & 3) w.u(2, 2, 2, 2); w.u(0, 0); } });
-  const PIS = [['Bajo', afB, 1, BAJO], ['Guitarra', AG, 2, GUIT], ['Batería', [0, 0, 0, 0, 0, 0], 10, BAJO.map(() => BAT)]];
+  const PIS = [['Bajo', afB, 1, bajo], ['Guitarra', AG, 2, GUIT], ['Batería', [0, 0, 0, 0, 0, 0], 10, BAJO.map(() => BAT)]];
   PIS.forEach(([n, A, can], i) => { if (g5 && !i) w.u(0); w.u(can === 10 ? 1 : 0); const nb = new TextEncoder().encode(n); w.u(nb.length).u(...nb).z(40 - nb.length); w.i(A.length); for (let k = 0; k < 7; k++) w.i(A[k] || 0); w.i(1, can, can, 24, 0).z(4); if (g5) { w.z(29).z(16).z(4); it(''); it(''); } }); if (g5) w.u(0);
   for (let c = 0; c < 4; c++) PIS.forEach(([, , can, P]) => { for (let z = 0; z < (g5 ? 2 : 1); z++) {
     const G = z ? [] : P[c]; w.i(G.length); G.forEach(([d, ...L]) => {
@@ -72,6 +72,9 @@ for (const [n, B] of Object.entries(F)) {
 // Medio tono más bajo: se mueve la canción y los trastes se quedan; con cuerdas de más, lo que no cabe cambia de octava
 { const M = Z.leePartitura(gp(510, AB.map(m => m - 1))), r = Z.pListo(M, Z.pElige(M, 'bajo'), 'bajo'); ok('medio tono más bajo', [r.tra, r.movidas, lista(r.notas)], [1, 0, NB]); const q = Z.pListo(M, Z.pElige(M, 'bajo'), 'bajo', true); ok('con la afinación del archivo', [q.tra, q.af], [0, [27, 32, 37, 42]]); }
 { const M = Z.leePartitura(gp(510, [...AB, 23])), r = Z.pListo(M, Z.pElige(M, 'bajo'), 'bajo'); ok('bajo de cinco cuerdas', [r.tra, r.movidas, r.rara, lista(r.notas)], [0, 0, [23, 28, 33, 38, 43], NB]); }
+// Con un bajo de cinco cuerdas, o con el bajo ya afinado como el archivo, las notas se quedan donde están
+{ Z.P.ins = { bajo:{ af:'5' } }; const c5 = BAJO.map(G => G.map(([d, ...L]) => [d, ...L.map(([s, f]) => s === 4 && f === 3 ? [5, 8] : [s, f])])), M = Z.leePartitura(gp(510, [...AB, 23], c5)), r = Z.pListo(M, Z.pElige(M, 'bajo'), 'bajo'); ok('con un bajo de cinco cuerdas', [r.tra, r.movidas, r.rara, lista(r.notas)], [0, 0, null, NB.map(([b, d, m, s]) => m === 31 && s === 4 ? [b, d, 31, 5] : [b, d, m, s])]);
+  const N = Z.leePartitura(gp(510)), q = Z.pListo(N, Z.pElige(N, 'bajo'), 'bajo'); ok('un bajo de cuatro en uno de cinco', [q.tra, q.movidas, q.rara, q.notas.slice(0, 3).map(x => { const [y] = Z.lugares(x, 'bajo'); return [y.s.num, y.f]; })], [0, 0, null, [[4, 0], [4, 0], [4, 3]]]); Z.P.ins = {}; }
 ok('acordes escritos', Z.escribeCh(Z.parseChordsES('Mim Do*2 Lam7*2 Re/Fa# -*4', Z.compases(null, 4, 16)).ch, Z.compases(null, 4, 16)), 'Mim Do*2 Lam7*2 Re/Fa# -'); ok('acorde movido', Z.acMueve('F#m7/C#', 1), 'Gm7/D'); ok('no son partituras', [te('ID3xxxx'), te('%PDF-1.4'), Uint8Array.from([255, 251, 144, 0])].map(Z.queEs), ['audio', 'foto', 'audio']);
 // Archivos rotos: un aviso claro y deprisa, nunca un cuelgue
 let s = 11, otros = 0; const rnd = n => (s = s * 16807 % 2147483647) % n, t0 = Date.now();
