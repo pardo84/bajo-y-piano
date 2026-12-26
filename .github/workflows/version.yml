@@ -27,7 +27,7 @@ jobs:
           java-version: '17'
 
       - name: Probar la detección de notas
-        run: node tests/pitch.test.js && node tests/escucha.test.mjs && node tests/altavoz.test.mjs
+        run: node tests/pitch.test.js && node tests/escucha.test.mjs && node tests/altavoz.test.mjs && node tests/acordes.test.mjs
 
       - name: Probar el ajedrez
         run: node tests/chess.test.js
