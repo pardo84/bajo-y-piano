@@ -1,10 +1,10 @@
 // Detección de tono (YIN). Se usa en la app (copiado en index.html) y en las pruebas.
-function yin(x, sr, lo) {
+function yin(x, sr, lo, min) {
   const n = x.length;
   let s = 0;
   for (let i = 0; i < n; i++) s += x[i] * x[i];
   const rms = Math.sqrt(s / n);
-  if (rms < 0.004) return { f: 0, rms, c: 0 };
+  if (rms < (min || 0.004)) return { f: 0, rms, c: 0 };
   const maxTau = Math.min(Math.floor(sr / (lo || 35)), n >> 1);
   const minTau = Math.max(2, Math.floor(sr / 1300));
   const W = n - maxTau;

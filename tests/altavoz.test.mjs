@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const t = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const trozo = (a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('No encuentro: ' + a); return t.slice(i, j); };
 const motor = inst => new Function(`let ac = { currentTime:0, sampleRate:48000 }; const P = { inst:'${inst}' }, hz = m => 440 * 2 ** ((m - 69) / 12), pcOf = m => ((Math.round(m) % 12) + 12) % 12, todoSuena = c => c.createGain();
-  ${trozo('function yin(x, sr, lo)', '</script>')} ${trozo('function fft(re, im)', '\n}\n')}\n}\n ${trozo('// ===== Lo que sale por el altavoz', '// ===== Micrófono =====')} ${trozo('const RANGO = ', 'window.__mic = Mic;')} return { Mic, ac };`)();
+  ${trozo('function yin(', '</script>')} ${trozo('function fft(re, im)', '\n}\n')}\n}\n ${trozo('// ===== Lo que sale por el altavoz', '// ===== Micrófono =====')} ${trozo('const RANGO = ', 'window.__mic = Mic;')} return { Mic, ac };`)();
 const sr = 24000, hz = m => 440 * 2 ** ((m - 69) / 12), pc = m => ((m % 12) + 12) % 12; let sem = 7; const rnd = () => (sem = sem * 16807 % 2147483647) / 2147483647;
 // Cuerda pulsada (Karplus-Strong)
 function pulsa(buf, at, m, dur, vol) {
