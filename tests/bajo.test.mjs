@@ -1,4 +1,4 @@
-// Prueba el separador y la tablatura con una canción sintética (bajo, batería, guitarras y voz; el bajo calla cuatro compases): node tests/bajo.test.mjs
+// Prueba el separador y la tablatura con una canción sintética (bajo, batería, guitarras y voz; el bajo calla cuatro compases), y que su partitura, de ocho compases, se cuadra con ella: node tests/bajo.test.mjs
 import fs from 'node:fs';
 const lee = f => fs.readFileSync(new URL('../' + f, import.meta.url)), t = lee('index.html').toString(), a = t.indexOf('// ===== Bajo de una canción'), b = t.indexOf('// Separa el bajo de un audio y, con linea');
 const bajoMotor = new Function(t.slice(a, b) + ';return bajoMotor;')(), pesos = lee('bajo.bin');
@@ -13,9 +13,12 @@ for (let c = 0; c < bars; c++) for (let j = 0; j < 8; j++) {
   if (j % 2 === 0) { tone(m0 + 36, at, s, .2, .5, [1, .5, .3]); const i0 = Math.round(at * sr); for (let i = 0; i < 3000 && i0 + i < n; i++) { const u = i / sr, v = j % 4 ? (rnd() * 2 - 1) * .5 * Math.exp(-u / .06) : .9 * Math.sin(2 * Math.PI * (52 * u + 2.1 * (1 - Math.exp(-u / .03)))) * Math.exp(-u / .11); l[i0 + i] += v; r[i0 + i] += v; } }
 }
 for (let i = 0; i < n; i++) { l[i] = Math.tanh(l[i]); r[i] = Math.tanh(r[i]); }
-const R = await bajoMotor({ l, r, pesos: pesos.buffer.slice(pesos.byteOffset, pesos.byteOffset + pesos.length), linea: true }, () => {});
+const P8 = [0, 1, 2, 3, 4, 5, 6, 7], parti = { ini: P8.map(c => c * 4), lar: P8.map(() => 4), notas: P8.flatMap(c => P8.map(j => [c * 4 + j / 2, .5, roots[c % 4] + (j === 6 ? 7 : 0)])), bpm: 100 };
+const R = await bajoMotor({ l, r, pesos: pesos.buffer.slice(pesos.byteOffset, pesos.byteOffset + pesos.length), linea: true, parti }, () => {});
 const T = q => { const i = Math.min(R.beats.length - 2, Math.floor(q)); return R.off + R.beats[i] + (q - i) * (R.beats[i + 1] - R.beats[i]); }, N = R.notas.map(v => [T(v.b), T(v.b + v.d), v.m]);
 const bien = truth.filter(([at, m]) => N.some(x => x[0] <= at && at < x[1] && x[2] === (m < 28 ? m + 12 : m))).length / truth.length, t0 = .5 + 32 * s + .2, t1 = .5 + 48 * s - .1, sobra = N.reduce((q, x) => q + Math.max(0, Math.min(x[1], t1) - Math.max(x[0], t0)), 0) / (t1 - t0);
 const y = new Int16Array(R.wav, 44), rms = (p, q) => { let e = 0; for (let i = Math.round(p * sr); i < q * sr; i++) e += y[i] * y[i]; return 10 * Math.log10(e / ((q - p) * sr) + 1e-9); }, baja = rms(.5, .5 + 32 * s) - rms(t0, t1);
 console.log(`Bajo: ${Math.round(bien * 100)} % de aciertos a ${R.bpm} ppm; donde calla, escribe el ${Math.round(sobra * 100)} % del tiempo y suena ${baja.toFixed(0)} dB menos`);
 if (bien < .85 || Math.abs(R.bpm - bpm) > 2 || sobra > .1 || baja < 10 || y.length !== n) { console.error('La tablatura del bajo falla'); process.exit(1); }
+const Q = R.cua, orden = Q.ok ? Q.C.map(([p]) => p < 0 ? '-' : p % 4).join('') : 'no la reconoce', a0 = Q.ok ? Q.off - .5 : 9; console.log(`Partitura sobre la canción: ${orden}, empieza con ${Math.round(a0 * 1000)} ms de diferencia`);
+if (orden !== '01230123----01230123' || Q.tr || Math.abs(a0) > .05 || Math.abs(Q.beats[79] - 79 * s) > .06) { console.error('La partitura no se cuadra con la canción'); process.exit(1); }
