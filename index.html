@@ -3081,6 +3081,12 @@ function leeMusicXML(r) {
     c.salto = [...new Set(c.salto)]; c.marca = [...new Set(c.marca)];
   });
   const hay = s => C.some(c => c.salto.includes(s) || c.marca.includes(s)); C.forEach(c => { c.salto = c.salto.map(s => s === 'DaCapo' || s === 'DaSegno' ? s + (hay('DaCoda') && hay('Coda') ? 'AlCoda' : hay('Fine') ? 'AlFine' : '') : s); });
+  // Algunos programas apuntan las cuerdas como se leen y no como suenan (MuseScore, las del bajo, una octava más arriba). Lo que suena cada nota, menos su traste, dice cuánto hay que moverlas
+  ids.forEach(k => {
+    const p = Q[k], u = p.cuerdas ? p.cuerdas.length : 0, D = {}; let t = 0, v = 0; if (!u) return;
+    p.c.forEach(N => N.forEach(x => { if (!x.s || x.s > u) return; const d = x.m - x.f - p.capo - p.cuerdas[u - x.s]; t++; D[d] = (D[d] || 0) + 1; if (D[d] > (D[v] || 0)) v = d; }));
+    if (v && D[v] > t * .8) p.cuerdas = p.cuerdas.map(m => m + v);
+  });
   return pArma({ t:xT(r, 'work/work-title') || xT(r, 'movement-title'), autor:xHH(xH(r, 'identification'), 'creator').map(x => x.t.trim())[0] || '', bpm:120, bemoles:bem < 0, C, tempos, acordes, pistas:ids.map(k => Q[k]) });
 }
 const pTipo = { minor:'m', dominant:'7', 'minor-seventh':'m7', 'major-seventh':'maj7', 'dominant-ninth':'9', 'dominant-11th':'9', 'dominant-13th':'9', 'minor-ninth':'m9', 'minor-11th':'m9', 'minor-13th':'m9', 'major-ninth':'maj9', 'major-11th':'maj9', 'major-13th':'maj9', diminished:'dim', 'diminished-seventh':'dim7', 'half-diminished':'m7b5', augmented:'aug', 'augmented-seventh':'7', 'major-minor':'mmaj7', 'major-sixth':'6', 'minor-sixth':'m6', 'suspended-second':'sus2', 'suspended-fourth':'sus4', power:'5' };
