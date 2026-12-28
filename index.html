@@ -130,6 +130,8 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 .stage>.chdia .chd:not(.on){display:none}.stage>.chdia{transform:scale(.85);transform-origin:0 0}.bola .chdia{left:84px;top:10px}.bola .chdia .chd:not(.on){display:block}.bola .chdia{transform:none}.bola .chd{padding:4px 5px 1px}.bola .chd b{font-size:15px}
 .tline{position:relative;height:34px;touch-action:none;user-select:none}.tline canvas{display:block;width:100%}.tlh{position:absolute;top:-4px;width:18px;height:42px;min-height:0;margin-left:-9px;padding:0;border-radius:8px;background:var(--tl);box-shadow:0 2px 0 #1a9e8f;cursor:ew-resize}.tlh::after{content:"";position:absolute;left:7px;top:12px;width:4px;height:18px;border-left:2px solid #1b1024;border-right:2px solid #1b1024;box-sizing:border-box}
 .tlt{position:absolute;right:12px;top:2px;color:var(--ink);font-size:12px;font-weight:700;pointer-events:none;text-shadow:0 1px 2px #1b1024}
+.popts{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:start}.popts>*{min-width:0}.popts>[hidden]{display:none!important}.opc{display:flex;gap:8px;align-items:flex-start;cursor:pointer;min-height:30px}.opc input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--tl)}.opc b{display:block;font-size:15px;line-height:22px}.opc small{display:block;font-size:13px;line-height:1.25;color:var(--mut)}.popts.corto small{display:none}
+.popts .quer,.popts label:has(select){grid-column:1/-1}
 .tline~.popts .rbars,.popts:has(~.tline) .rbars{display:none}
 .pasos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:6px;max-width:560px}.pasos>button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:3px 5px;border:2px solid var(--tl);background:transparent;font-size:13.5px;line-height:1.1;white-space:nowrap}
 .pasos>button svg{width:22px;height:22px;flex:none}.pasos b{font-size:16px;line-height:22px}.pasos .sig,.pasos .act{background:var(--acc);border-color:var(--acc);color:var(--dk)}
@@ -530,9 +532,10 @@ body.viendo{overflow:hidden}
   .pbar{flex-wrap:nowrap}.pbar .ttl{min-width:0}.pbar h1,#pSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbar h1.lg{font-size:16.5px!important;line-height:1.1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.pbar h1.lg+#pSub{font-size:12.5px;line-height:1.2}
   .mart{grid-template-columns:repeat(4,1fr);gap:6px;font-size:19px}.mart span{padding:9px 0;border-radius:12px;white-space:nowrap}.mart .xl{font-size:13px;display:grid;place-items:center}
   .vgrid.many .vcard{padding:5px 3px;gap:0}.vgrid.many .epic{font-size:28px}
-  #mErr .note{font-size:13px;padding:6px 10px;line-height:1.35}.popts select{min-height:34px!important}.popts{gap:4px 12px!important}.showsm{display:inline!important}#sList{max-height:calc(100dvh - 400px);min-height:180px;overflow:auto;overscroll-behavior:contain}.avwrap[data-tab=tienda] .shop{max-height:calc(100dvh - 260px);overflow:auto;overscroll-behavior:contain}.pstack{gap:7px}.pcoach .coav{width:50px;height:66px}.pcoach .cobub{max-height:calc(3.6em + 17px)}
-  .popts{gap:4px 14px!important;padding:8px 12px!important}.popts label{font-size:14px}
+  #mErr .note{font-size:13px;padding:6px 10px;line-height:1.35}.popts select{min-height:34px!important}.popts{gap:4px 8px!important;grid-template-columns:1fr 1fr}.opc small{font-size:12px;line-height:1.2}.showsm{display:inline!important}#sList{max-height:calc(100dvh - 400px);min-height:180px;overflow:auto;overscroll-behavior:contain}.avwrap[data-tab=tienda] .shop{max-height:calc(100dvh - 260px);overflow:auto;overscroll-behavior:contain}.pstack{gap:7px}.pcoach .coav{width:50px;height:66px}.pcoach .cobub{max-height:calc(3.6em + 17px)}
+  .popts{gap:4px 8px!important;padding:8px 10px!important;grid-template-columns:1fr 1fr}.popts label{font-size:14px}.opc b{font-size:14.5px;line-height:20px}.opc small{font-size:12px;line-height:1.2}
 }
+@media(orientation:landscape) and (max-height:560px){.popts{gap:2px 6px!important}.opc{gap:5px;min-height:28px}.opc input{width:19px;height:19px;margin-top:1px}.opc b{font-size:12.5px;line-height:21px;white-space:nowrap;letter-spacing:-.2px}.opc small{display:none}}
 @media(prefers-reduced-motion:reduce){.bigflame,.celbox,.celstars span.on,.confetti i{animation:none}.celgoal .meter i{transition:none}.confetti{display:none}}
 /* Fases 2 a 4 */
 .covoz{width:40px;height:40px;padding:9px;right:2px;top:2px}.corep{color:var(--tl)}.comut{top:40px}.cobub{padding-right:46px;min-height:84px}
@@ -5514,6 +5517,7 @@ const VIEWS = {
     const sigue = () => { const h = hecho().h, s = P.done[keyId] || 0; return arg.sig || (!PASOS.ritmo ? 'tocar' : !s && !(h & 1) ? 'oir' : !s && !(h & 2) ? 'ritmo' : !l && s < 3 && !(h & 4) ? 'prac' : 'tocar'); };
     const barOpts = sel => Array.from({ length:nBars }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${i + 1}</option>`).join('');
     const sel = 'min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 8px;font-size:16px';
+    const opc = (id, on, n, x) => `<label class="opc"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span><b>${n}</b><small>${x}</small></span></label>`;
     app.innerHTML = `<div class="stack pstack" data-mode="${mode}">
       <div id="coach" class="sm pcoach"></div>
       <div class="pbar hideplay">
@@ -5527,11 +5531,11 @@ const VIEWS = {
       <div class="card row hideplay popts" style="gap:10px 18px;padding:12px 16px">
         ${conAc && !l ? `<div class="quer"><select id="rQue" aria-label="Qué tocas" style="${sel}">${[['mel', 'Toco la melodía'], ['ac', 'Toco acordes']].map(([v, t]) => `<option value="${v}"${(v === 'ac') === enAc ? ' selected' : ''}>${t}</option>`).join('')}</select>${enAc ? `<select id="rRas" aria-label="Cómo los tocas" style="${sel}">${[['1', '1 por compás'], ['4', '1 por tiempo'], ['r', 'Con ritmo']].map(([v, t]) => `<option value="${v}"${v === ras ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>` : ''}
         ${rehearse ? `<label class="row small rbars" style="gap:6px"${nBars > 1 ? '' : ' hidden'}>Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rAuto" ${R.auto ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Velocidad automática</span><span class="showsm">Velocidad auto</span></label>` : ''}
-        ${hasAud ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rAud" ${R.audio ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)"><span class="hidesm">Canción original (tu audio)</span><span class="showsm">Tu audio</span></label>` : ''}${hasSolo ? `<label class="row small" style="gap:6px"><input type="checkbox" id="rSolo" ${R.solo ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Solo bajo</label>` : ''}
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rBand" ${R.band ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">${enAc ? mel.length ? '<span class="hidesm">Batería y melodía</span><span class="showsm">Banda</span>' : 'Batería' : conB ? '<span class="hidesm">Los demás instrumentos</span><span class="showsm">Banda</span>' : acom ? '<span class="hidesm">Toda la banda</span><span class="showsm">Banda</span>' : mano ? 'La otra mano' : `Batería${chs ? '<span class="hidesm"> y acordes</span>' : ''}`}</label>${dosM ? `<label class="row small" style="gap:6px"><span class="hidesm">Mano</span><select id="rMano" aria-label="Qué mano tocas" style="${sel}">${[[1, 'Mano derecha'], [2, 'Mano izquierda'], [0, 'Las dos manos']].map(([v, t]) => `<option value="${v}"${v === mano ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
-        <label class="row small" style="gap:6px"><input type="checkbox" id="rGuide" ${R.guide ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">${enAc ? '<span class="hidesm">Oír los acordes</span><span class="showsm">Acordes</span>' : '<span class="hidesm">Oír las notas</span><span class="showsm">Notas</span>'}</label>
-        <label class="row small" style="gap:6px"><input type="checkbox" id="metro" ${P.metro !== false ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--tl)">Metrónomo</label>
+        ${opc('rAuto', R.auto, 'Velocidad auto', 'Sube si aciertas, baja si fallas')}` : ''}
+        ${hasAud ? opc('rAud', R.audio && !R.solo, 'Canción original', 'Suena la grabación que has puesto') : ''}${hasSolo ? opc('rSolo', R.audio && R.solo, 'Solo bajo', 'Sin voz ni otros instrumentos') : ''}
+        ${opc('rBand', R.band, (enAc && mel.length) || (!enAc && (conB || acom)) ? 'Banda' : !enAc && mano ? 'La otra mano' : 'Batería', enAc && mel.length ? 'La batería y la melodía' : !enAc && (conB || acom) ? 'Los demás instrumentos' : !enAc && mano ? 'La toca la app' : 'Un ritmo de fondo para tocar')}${dosM ? `<label class="row small" style="gap:6px"><span class="hidesm">Mano</span><select id="rMano" aria-label="Qué mano tocas" style="${sel}">${[[1, 'Mano derecha'], [2, 'Mano izquierda'], [0, 'Las dos manos']].map(([v, t]) => `<option value="${v}"${v === mano ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+        ${enAc ? opc('rGuide', R.guide, 'Oír los acordes', 'La app los toca contigo') : opc('rGuide', R.guide, 'Oír las notas', 'La app las toca contigo')}
+        ${opc('metro', P.metro !== false, 'Metrónomo', 'Un «clic» para no perder el ritmo')}
       </div>
       <div id="gWarn" class="hideplay"></div>
       <div id="mErr" class="hideplay"></div>
@@ -5885,24 +5889,24 @@ const VIEWS = {
     const audMap = hasAud ? beatMap(song.audio, song.bpm) : null;
     const audLoad = hasAud ? AudioDB.get(song.id).then(v => {
       if (!app.contains(cv)) return;
-      if (!v || !v.blob) { $('#rAud').checked = false; $('#rAud').disabled = true; audOpts(); $('#mErr').insertAdjacentHTML('beforeend', '<div class="note err">No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo con el lápiz.</div>'); return; }
-      audV = v; if (!v.bajo && R.solo) { R.solo = false; $('#rSolo').checked = false; }
+      if (!v || !v.blob) { R.audio = false; $('#rAud').disabled = true; if (hasSolo) $('#rSolo').disabled = true; audOpts(); $('#mErr').insertAdjacentHTML('beforeend', '<div class="note err">No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo con el lápiz.</div>'); return; }
+      audV = v; if (!v.bajo) R.solo = false;
       const el = audEl = new Audio(); el.preload = 'auto'; cleanup.push(() => { el.pause(); URL.revokeObjectURL(el.src); }); audPon(); audOpts();
     }).catch(() => {}) : null;
     // Lo que suena: la canción entera o, con «Solo bajo», el bajo separado
     let audV = null, trab = null; const audPon = () => { const b = R.solo && audV.bajo || audV.blob; if (audEl.__b === b) return; audEl.pause(); if (audEl.src) URL.revokeObjectURL(audEl.src); audEl.__b = b; audEl.src = URL.createObjectURL(b); };
     cleanup.push(() => { if (trab) trab.para(); });
     async function soloBajo(on) {
-      if (audLoad) await audLoad; if (!audV) return; if (trab) { trab.para(); trab = null; } stopDemo(); R.solo = on;
+      if (audLoad) await audLoad; if (!audV) return; if (trab) { trab.para(); trab = null; } stopDemo(); R.audio = true; R.mudo = false; R.solo = on; audOpts();
       if (on && !audV.bajo) { // canción importada antes de que la app separara el bajo: se separa ahora y queda guardado
         const x = trab = bajoDe(audV.blob, {}, f => { if (trab === x) gWarn(f); }); gWarn(0); $('#gWarn').scrollIntoView({ block:'nearest' }); awake(true); Object.values(PASOS).forEach(s => { $(s).disabled = true; });
         let no = ''; const r = await x.fin.catch(e => { no = e && e.message; return null; }); if (trab !== x || !app.contains(cv)) return; trab = null; awake(false);
-        if (r && r.wav) { audV.bajo = r.wav; AudioDB.put(song.id, audV).catch(() => {}); } else { R.solo = false; $('#rSolo').checked = false; $('#mErr').innerHTML = `<div class="note err">${no === 'motor' ? 'Este dispositivo no puede separar el bajo de los demás instrumentos.' : 'No he podido separar el bajo en este dispositivo. Cierra otras apps y vuelve a intentarlo.'}</div>`; }
+        if (r && r.wav) { audV.bajo = r.wav; AudioDB.put(song.id, audV).catch(() => {}); } else { R.solo = false; audOpts(); $('#mErr').innerHTML = `<div class="note err">${no === 'motor' ? 'Este dispositivo no puede separar el bajo de los demás instrumentos.' : 'No he podido separar el bajo en este dispositivo. Cierra otras apps y vuelve a intentarlo.'}</div>`; }
       }
       Object.values(PASOS).forEach(s => { $(s).disabled = false; }); audPon(); gWarn(); song.audio.solo = R.solo; save();
     }
     // Con tu audio no hacen falta la batería ni el metrónomo de la app
-    const audOpts = () => { const on = useAud(); ['#rBand', '#metro'].forEach(s => { $(s).closest('label').hidden = on; }); if (hasSolo) $('#rSolo').closest('label').hidden = !on; gWarn(); };
+    const audOpts = () => { const on = useAud(); ['#rBand', '#metro'].forEach(s => { $(s).closest('label').hidden = on; }); $('#rAud').checked = R.audio && !R.solo; if (hasSolo) $('#rSolo').checked = R.audio && R.solo; gWarn(); };
     // Tu audio arranca unos tiempos antes del tramo; si la grabación no tiene ese margen, primero se cuenta con clics
     // b: el tiempo del tramo en el que se empieza
     function audStart(now, T, lead, b = 0) {
@@ -5946,6 +5950,10 @@ const VIEWS = {
     [['#rQue', 'que'], ['#rRas', 'ras']].forEach(([s, k]) => { if ($(s)) $(s).onchange = e => { stopDemo(); vuelve({ [k]:e.target.value, mano:null, band:null, acc:null, bat:null, guide:null, sig:null }); }; });
     if ($('#rMano')) $('#rMano').onchange = e => { stopDemo(); vuelve({ mano:+e.target.value }); };
     function gWarn(f) { $('#gWarn').innerHTML = f != null ? `<div class="note">Separando el bajo de los demás instrumentos… ${Math.round(f * 100)} %</div>` : mode !== 'mic' ? '' : useAud() || (conB && R.band) || R.guide ? '<div class="note">Por el altavoz, que la música no tape tu instrumento. Con auriculares te oigo mejor.</div>' : ''; }
+    const CUENTA = { rAuto:['La velocidad se adapta a ti: sube si aciertas y baja si fallas.', 'La velocidad la cambias tú, con los botones − y +.'], rAud:['Suena la canción original.', 'La canción original no suena.'], rSolo:['Ahora suena solo el bajo.', 'Vuelve la canción original.'], metro:['El metrónomo marca el ritmo con un «clic».', 'Sin clics: el ritmo lo llevas tú.'], ...(!enAc && (conB || acom || mano) || enAc && mel.length ? {} : { rBand:['Una batería te acompaña de fondo.', 'Sin batería de fondo.'] }), rGuide:enAc ? ['Te ayudo: toco los acordes contigo.', 'Los acordes los pones tú.'] : ['Te ayudo: toco las notas contigo.', 'Las notas las pones tú.'] };
+    $('.popts').addEventListener('change', e => { const c = CUENTA[e.target.id]; if (c && !st && !demo) co.say(c[e.target.checked ? 0 : 1], null, { quiet:true }); setTimeout(cabeOp, 0); });
+    const cabeOp = () => { const o = $('.popts'); if (!o || !o.offsetHeight) return; o.classList.remove('corto'); if (document.documentElement.scrollHeight > innerHeight + 1) o.classList.add('corto'); };
+    requestAnimationFrame(cabeOp); setTimeout(cabeOp, 350); window.addEventListener('resize', cabeOp); cleanup.push(() => window.removeEventListener('resize', cabeOp));
     $('#rGuide').onchange = e => { R.guide = e.target.checked; if (!rehearse) { P.guide = R.guide; save(); } gWarn(); };
     gWarn();
     if (rehearse) {
@@ -5975,7 +5983,7 @@ const VIEWS = {
       }
       $('#rFrom').onchange = fix; $('#rTo').onchange = fix;
       $('#rAuto').onchange = e => { R.auto = P.auto = e.target.checked; save(); };
-      if (hasAud) $('#rAud').onchange = e => { R.audio = e.target.checked; R.mudo = false; audOpts(); };
+      if (hasAud) $('#rAud').onchange = e => { if (e.target.checked && R.solo) return soloBajo(false); R.audio = e.target.checked; R.mudo = false; audOpts(); };
       if (hasSolo) $('#rSolo').onchange = e => soloBajo(e.target.checked);
     }
 
@@ -6043,7 +6051,7 @@ const VIEWS = {
       else if (k === 'bat' && T.aud) { R.batA = MZ.b = on; save(); }
       else if (k === 'can' && hasAud) {
         if (T.aud) R.mudo = !on;
-        else if (on) { const p = pz != null; R.audio = true; R.mudo = false; $('#rAud').checked = true; audOpts(); if (!p) congela(); T.aud = true; M.bat = R.batA; T.arr = Math.max(0, T.arr || 0); if (!p) reanuda(); } // se pasa a tu audio en el mismo sitio
+        else if (on) { const p = pz != null; R.audio = true; R.mudo = false; audOpts(); if (!p) congela(); T.aud = true; M.bat = R.batA; T.arr = Math.max(0, T.arr || 0); if (!p) reanuda(); } // se pasa a tu audio en el mismo sitio
       } else if (!(demo && enAc)) { if (k === 'can') R.acc = on; else R.bat = on; if (hasAud) R.acc = on; R.band = R.acc || R.bat; $('#rBand').checked = R.band; }
       pasa(); pinta();
     }
@@ -6114,7 +6122,7 @@ const VIEWS = {
     function stopDemo(fin) {
       if (!demo) return; const oida = fin || (hora() - demo.t0) * bpm / 60 > total * .7; clearTimeout(demo.tm); clearTimeout(demo.tb); if (demo.aud) audEl.pause();
       try { const b = demo.bus; b.gain.setValueAtTime(0, ac.currentTime); setTimeout(() => b.disconnect(), 100); } catch (e) {}
-      cancelAnimationFrame(demo.raf); demo = null; pz = null; pinta(); if (R.mudo) { R.mudo = false; R.audio = false; if ($('#rAud')) { $('#rAud').checked = false; audOpts(); } } [...dedos.keys()].forEach(q => { if (String(q).startsWith('demo')) levanta(q); }); bola.leave(); if (!st) document.body.classList.remove('playing');
+      cancelAnimationFrame(demo.raf); demo = null; pz = null; pinta(); if (R.mudo) { R.mudo = false; R.audio = false; if ($('#rAud')) audOpts(); } [...dedos.keys()].forEach(q => { if (String(q).startsWith('demo')) levanta(q); }); bola.leave(); if (!st) document.body.classList.remove('playing');
       if (!app.contains(cv)) return;
       if (oida && !(hecho().h & 1) && R.from <= B0 && R.to === nBars) { apunta({ h:hecho().h | 1 }); if (fin) co.say(dice()); }
       modo = 'tocar'; notes.forEach(n => n.res = null); botones(); markNext(); resize();
@@ -10253,6 +10261,8 @@ VIEWS.sccol = () => {
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { k = b.dataset.m; ve(); }); ve();
 };
 LESSONS.astro = scLee('astro', SCT_A); LESSONS.mine = scLee('mine', SCT_M);
+Object.assign(I18N.ca, { 'Sube si aciertas, baja si fallas':'Puja si encertes, baixa si falles', 'Suena la grabación que has puesto':'Sona la gravació que has posat', 'Sin voz ni otros instrumentos':'Sense veu ni altres instruments', 'La batería y la melodía':'La bateria i la melodia', 'Los demás instrumentos':'Els altres instruments', 'La toca la app':"La toca l'app", 'Un ritmo de fondo para tocar':'Un ritme de fons per tocar', 'La app los toca contigo':"L'app els toca amb tu", 'La app las toca contigo':"L'app les toca amb tu", 'Un «clic» para no perder el ritmo':'Un «clic» per no perdre el ritme',
+  'La velocidad se adapta a ti: sube si aciertas y baja si fallas.':"La velocitat s'adapta a tu: puja si encertes i baixa si falles.", 'La velocidad la cambias tú, con los botones − y +.':'La velocitat la canvies tu, amb els botons − i +.', 'Suena la canción original.':'Sona la cançó original.', 'La canción original no suena.':'La cançó original no sona.', 'Ahora suena solo el bajo.':'Ara sona només el baix.', 'Vuelve la canción original.':'Torna la cançó original.', 'El metrónomo marca el ritmo con un «clic».':'El metrònom marca el ritme amb un «clic».', 'Sin clics: el ritmo lo llevas tú.':'Sense clics: el ritme el portes tu.', 'Una batería te acompaña de fondo.':"Una bateria t'acompanya de fons.", 'Sin batería de fondo.':'Sense bateria de fons.', 'Te ayudo: toco los acordes contigo.':"T'ajudo: toco els acords amb tu.", 'Los acordes los pones tú.':'Els acords els poses tu.', 'Te ayudo: toco las notas contigo.':"T'ajudo: toco les notes amb tu.", 'Las notas las pones tú.':'Les notes les poses tu.' });
 Object.assign(I18N.ca, { 'Astronomía':'Astronomia', 'Minerales':'Minerals', 'Ciencias':'Ciències', 'Explorar':'Explorar', 'Mi colección':'La meva col·lecció', '{#} de {#} minerales':'{#} de {#} minerals', '{#} de {#} descubiertos':'{#} de {#} descoberts', 'Por descubrir':'Per descobrir', 'Dibujos que se mueven':'Dibuixos que es mouen', 'Verdadero':'Cert', 'Falso':'Fals', '¡A jugar!':'A jugar!', 'Siguiente · {#} de {#}':'Següent · {#} de {#}', 'Mover el dibujo':'Moure el dibuix', 'Toca el dibujo.':'Toca el dibuix.', 'Arrástralo para girarlo.':'Arrossega’l per girar-lo.', 'Dibujos':'Dibuixos',
   'Un repaso de todo el nivel. Lo que falles volverá al final.':'Un repàs de tot el nivell. El que fallis tornarà al final.', 'El repaso final. ¡Aquí entra todo lo que has aprendido!':'El repàs final. Aquí entra tot el que has après!',
   '¿Qué planeta es este?':'Quin planeta és aquest?', '¿Cuál es la Tierra?':'Quina és la Terra?', '¿Cuál es Tierra?':'Quina és la Terra?', '¿Cuál es {}?':'Quin és {}?', '¿Cuál es: {}?':'Quin és: {}?', '¿Qué fase de la Luna es esta?':'Quina fase de la Lluna és aquesta?', '¿Qué constelación es?':'Quina constel·lació és?', '¿Qué mineral es este?':'Quin mineral és aquest?', '¿De qué color deja la raya?':'De quin color deixa la ratlla?', 'Su polvo es blanco, sea cual sea su color.':'La seva pols és blanca, sigui quin sigui el seu color.', 'Su raya es así: {}.':'La seva ratlla és així: {}.', '¿Cómo es su brillo?':'Com és la seva lluïssor?', 'Su brillo es así: {}.':'La seva lluïssor és així: {}.', '¿Quién raya a quién? Toca el que gana.':'Qui ratlla qui? Toca el que guanya.', 'Dureza {#} raya a dureza {#}.':'Duresa {#} ratlla duresa {#}.', '¿Qué mineral es? Lee las pistas.':'Quin mineral és? Llegeix les pistes.', 'Mineral misterioso. ¿Cuál es?':'Mineral misteriós. Quin és?', '¿Qué tipo de roca es?':'Quin tipus de roca és?', '¿Qué roca es esta?':'Quina roca és aquesta?',
