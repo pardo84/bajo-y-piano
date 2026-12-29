@@ -1,0 +1,25 @@
+Grabaciones de «Canción original» en la biblioteca
+==================================================
+
+Recortadas, igualadas de volumen, pasadas a mono y, donde se dice, cambiadas de tono para que vayan con la partitura.
+Quienes las grabaron no patrocinan ni avalan esta app.
+
+gymno.webm     Erik Satie, Gymnopédie n.º 1. Kevin MacLeod (incompetech.com). CC BY 4.0
+               https://archive.org/details/gymnopedie-no-1-by-kevin-macleod
+preludio.webm  J. S. Bach, Preludio en Do, BWV 846. Kevin MacLeod (incompetech.com). CC BY 4.0
+               https://archive.org/details/KevinMacLeod
+tierras.webm   R. Schumann, Escenas de niños op. 15, n.º 1. Gregory Tait. CC BY 4.0
+               https://archive.org/details/schumann-kinderszenen-op.-15
+ensueno.webm   R. Schumann, Escenas de niños op. 15, n.º 7. Gregory Tait. CC BY 4.0
+               https://archive.org/details/schumann-kinderszenen-op.-15
+paseo.webm     M. Musorgski, Cuadros de una exposición: Promenade. Skidmore College Orchestra. CC0 1.0
+               https://archive.org/details/modest-mussorgsky-pictures-at-an-exhibition-promenade
+ase.webm       E. Grieg, Peer Gynt, suite n.º 1 op. 46: La muerte de Åse. Musopen Symphony. Dominio público
+               https://archive.org/details/MusopenCollectionAsFlac
+auld_p.webm, auld_u.webm, auld_g.webm
+               Tradicional, Auld Lang Syne. United States Marine Band. Dominio público (obra del Gobierno de EE. UU.)
+               auld_p y auld_g, cambiadas de tono
+               https://archive.org/details/AuldLangSyne_64
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC0 1.0:   https://creativecommons.org/publicdomain/zero/1.0/

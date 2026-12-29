@@ -147,7 +147,7 @@ input:not([type]),input[type=text]{background:var(--bg);border:2px solid var(--l
 /* Móvil en horizontal: al tocar solo se ve la partitura y los controles */
 @media (orientation:landscape) and (max-height:560px){body.playing .top,body.playing .hideplay{display:none!important}body.playing .wrap{padding-top:8px}body.playing.micmode .inpad{display:none}}
 
-.showsm{display:none}#sty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sty .sty{flex:1;min-height:38px;padding:0 6px;font-size:14px;border-radius:999px}#sty .sty.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.showsm{display:none}.qrow{flex-wrap:nowrap;align-items:flex-end;gap:8px}.qrow>label{flex:1;min-width:0}#qAud{flex:none;width:52px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:14px}#qAud.on{background:var(--acc);color:var(--ink,#1d1022)}.lh #qAud{min-height:40px}#sty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sty .sty{flex:1;min-height:38px;padding:0 6px;font-size:14px;border-radius:999px}#sty .sty.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip{position:absolute;left:50%;transform:translateX(-50%);top:6px;padding:8px 14px;border-radius:12px;font-weight:700;color:var(--dk);background:var(--paper);width:max-content;max-width:94%;text-align:center;line-height:1.25;text-wrap:balance;pointer-events:none}
 .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:68px;font-weight:800;color:#fff;pointer-events:none;isolation:isolate}.stage .count:not(:empty)::before{content:'';position:absolute;left:50%;top:50%;width:116px;height:116px;margin:-58px;border-radius:50%;background:#1b1024d9;z-index:-1}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
@@ -2677,6 +2677,8 @@ const AudioDB = {
   put(k, v) { return this.op('readwrite', s => s.put(v, k)); },
   del(k) { return this.op('readwrite', s => s.delete(k)); }
 };
+// Las grabaciones de la biblioteca van con la app (musica/)
+const graba = f => fetch(`musica/${f}.webm`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ({ blob:new Blob([b], { type:'audio/webm' }) })).catch(() => null);
 // Relación entre tiempo de partitura (en tiempos) y segundo de la grabación.
 // a = { off, beats?, mapBpm? }: beats son los pulsos detectados (en segundos desde off).
 // ¿Se sacó la tablatura de la canción entera, sin separar antes el bajo? (v: 2 = sacada del bajo separado; 3 = de una partitura cuadrada con el audio)
@@ -4778,6 +4780,13 @@ Object.assign(I18N.ca, { 'Un MP3 o M4A de tu móvil: sonará mientras tocas. Se 
   "Por ejemplo: Mozart, marcha, blues…":"Per exemple: Mozart, marxa, blues…",
   "Aquí todavía no hay canciones de este estilo.":"Aquí encara no hi ha cançons d'aquest estil.",
   "El bajo de las canciones se separa con Spleeter, © Deezer SA (licencia MIT). Muchas partituras vienen de Mutopia Project (dominio público, CC0).":"El baix de les cançons se separa amb Spleeter, © Deezer SA (llicència MIT). Moltes partitures vénen de Mutopia Project (domini públic, CC0).",
+  "Solo las que tienen canción original":"Només les que tenen cançó original",
+  "Aquí todavía no hay canciones con su grabación.":"Aquí encara no hi ha cançons amb el seu enregistrament.",
+  "dominio público":"domini públic",
+  "Con la canción original":"Amb la cançó original",
+  "No he podido abrir la grabación. Puedes tocarla igual con el sonido de la app.":"No he pogut obrir l'enregistrament. La pots tocar igual amb el so de l'app.",
+  "De quién son las grabaciones":"De qui són els enregistraments",
+  "Vienen de archive.org. Las hemos recortado y, a veces, cambiado de tono para que vayan con la partitura.":"Vénen d'archive.org. Els hem retallat i, de vegades, canviat de to perquè vagin amb la partitura.",
   'El bajo de las canciones se separa con Spleeter, © Deezer SA (licencia MIT).':'El baix de les cançons se separa amb Spleeter, © Deezer SA (llicència MIT).',
   'La grabación dura más de 15 minutos. Usa el audio de una sola canción.':"L'enregistrament dura més de 15 minuts. Fes servir l'àudio d'una sola cançó.", 'No he encontrado una línea de bajo clara en este audio. Puedes poner tú las notas en la tablatura.':'No he trobat una línia de baix clara en aquest àudio. Pots posar tu les notes a la tabulatura.',
   'La nota {} no se puede tocar en el bajo.':'La nota {} no es pot tocar al baix.', 'La nota {} no se puede tocar en la guitarra.':'La nota {} no es pot tocar a la guitarra.', 'La nota {} no se puede tocar en el ukelele.':"La nota {} no es pot tocar a l'ukulele.",
@@ -5260,17 +5269,18 @@ const VIEWS = {
     app.innerHTML = `<div class="stack">
       <h1 tabindex="-1">Buscar y ensayar</h1>
       ${instSeg('s', 'Instrumento')}
-      <label class="stack" style="gap:6px"><span class="small mut hidesm">Busca por título, estilo o grupo</span>
-        <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: Mozart, marcha, blues…" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label>
+      <div class="row qrow"><label class="stack" style="gap:6px"><span class="small mut hidesm">Busca por título, estilo o grupo</span>
+        <input id="q" type="search" autocomplete="off" placeholder="Por ejemplo: Mozart, marcha, blues…" style="min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"></label><button id="qAud" aria-label="Solo las que tienen canción original"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><path d="M5 15v4M19 15v4" stroke-width="4.500"/></svg></button></div>
       <div class="row chips" id="sty">${['Todo', 'Fáciles', 'Clásica', 'Popular', 'Navidad', 'Rock', 'Funk', 'Pop'].map(x => `<button class="sty" data-sty="${x}">${x}</button>`).join('')}</div>
       <div class="list" id="sList"></div>
       <div class="row"><button class="pri" id="addMine">Añadir mi canción</button></div>
       <p class="mut small hidesm">Las canciones de la app son populares, de dominio público o pistas originales compuestas para la app (rock, funk y pop), sin copiar canciones con derechos. Muchas partituras vienen de Mutopia Project, que las cede a todo el mundo (CC0). Las que añades tú se guardan solo en este dispositivo.</p>
     </div>`;
     const $ = s => app.querySelector(s);
+    const AURI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><path d="M5 15v4M19 15v4" stroke-width="4.500"/></svg>';
     const q = $('#q'); q.value = P.lastQ || ''; const STY = ['rock', 'funk', 'pop'], NIV = ['', 'Fácil', 'Medio', 'Difícil'], TG = { 'Clásica':/clasica/, Popular:/tradicional|folk|hawai/, Navidad:/navidad/ };
     // Los estilos: las canciones suyas (las que has añadido tú salen en «Todo»), de la más fácil a la más difícil
-    const es = r => { const e = P.estilo || 'Todo'; if (e === 'Todo') return true; if (r.mine) return false; return e === 'Fáciles' ? r.s.lvl === 'Fácil' : r.s.style === e || !!TG[e] && TG[e].test(r.s.tags || '') || (' ' + (r.s.tags || '') + ' ').includes(' ' + norm(e) + ' '); };
+    const es = r => { const e = P.estilo || 'Todo'; if (e === 'Todo') return true; if (e === 'Original') return !!r.s.audio; if (r.mine) return false; return e === 'Fáciles' ? r.s.lvl === 'Fácil' : r.s.style === e || !!TG[e] && TG[e].test(r.s.tags || '') || (' ' + (r.s.tags || '') + ' ').includes(' ' + norm(e) + ' '); };
     const render = () => {
       const k = norm(q.value.trim());
       P.lastQ = q.value; save();
@@ -5281,17 +5291,17 @@ const VIEWS = {
       const L = $('#sList'); L.textContent = '';
       if (!rows.length) {
         const p = document.createElement('p'); p.className = 'note';
-        p.textContent = !k ? 'Aquí todavía no hay canciones de este estilo.' : `No encuentro «${q.value.trim()}» en las canciones de ${instName().toLowerCase()}. Puedes añadirla tú con «Añadir mi canción».`;
+        p.textContent = !k ? P.estilo === 'Original' ? 'Aquí todavía no hay canciones con su grabación.' : 'Aquí todavía no hay canciones de este estilo.' : `No encuentro «${q.value.trim()}» en las canciones de ${instName().toLowerCase()}. Puedes añadirla tú con «Añadir mi canción».`;
         L.append(p); return;
       }
       rows.forEach(r => {
         const key = r.mine ? r.id : 's_' + r.id, col = r.s.lvl === 'Fácil' ? 'var(--tl)' : r.mine ? 'var(--paper)' : 'var(--acc)';
         const acs = typeof r.s.ch === 'string' ? r.s.ch && parseChordsES(r.s.ch).ch : r.s.ch, conAc = P.inst !== 'bajo' && (acs || []).some(([n]) => n && hayForma(n, P.inst)), b = document.createElement('div'); b.className = 'songrow' + (r.mine ? ' mine' : '') + (conAc ? ' conac' : '');
-        b.innerHTML = `<button class="item"><span class="num" style="background:${col}">♪</span><span><b></b><small></small></span><span class="st"></span></button>`;
+        b.innerHTML = `<button class="item"><span class="num" style="background:${col}">${!r.mine && r.s.audio ? AURI : '♪'}</span><span><b></b><small></small></span><span class="st"></span></button>`;
         if (r.mine) b.querySelector('b').setAttribute('translate', 'no'); b.querySelector('b').textContent = r.s.t;
         b.querySelector('small').textContent = '\u2060' + tr(r.s.info) + ' · ' + tr(r.s.bpm + ' ppm').replace(' ', '\u00a0');
         b.querySelector('.st').textContent = [r.s.lvl, P.done[key] ? stars(P.done[key]) : ''].filter(Boolean).join(' · ');
-        b.querySelector('.st').style.color = col;
+        b.querySelector('.st').style.color = col; if (!r.mine && r.s.audio) b.querySelector('.item').setAttribute('aria-label', [tr(r.s.t), tr(r.s.info), tr('Con la canción original'), tr(r.s.lvl)].join('. '));
         b.querySelector('.item').onclick = () => go('practice', { song:r.id, from:'songs' });
         if (r.mine) {
           const e = document.createElement('button'); e.className = 'edit'; e.setAttribute('aria-label', 'Editar mi canción'); e.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14 6.5l3.5 3.5"/></svg>'; e.onclick = () => go('editor', { id:r.s.id, from:'songs' });
@@ -5303,7 +5313,8 @@ const VIEWS = {
         L.append(b);
       });
     };
-    const mark = () => app.querySelectorAll('#sty .sty').forEach(b => { const on = b.dataset.sty === (P.estilo || 'Todo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const mark = () => app.querySelectorAll('#sty .sty').forEach(b => { const on = b.dataset.sty === (P.estilo || 'Todo'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }) || (o => { $('#qAud').classList.toggle('on', o); $('#qAud').setAttribute('aria-pressed', o); })(P.estilo === 'Original');
+    $('#qAud').onclick = () => { P.estilo = P.estilo === 'Original' ? 'Todo' : 'Original'; q.value = ''; render(); $('#sList').scrollTop = 0; mark(); };
     app.querySelectorAll('#sty .sty').forEach(b => b.onclick = () => { P.estilo = b.dataset.sty; q.value = ''; render(); $('#sList').scrollTop = 0; mark(); });
     q.oninput = () => { P.estilo = "Todo"; render(); mark(); }; render(); mark();
     myInsts().forEach(k => { const b = $('#s_' + k); if (b) b.onclick = () => { P.inst = k; save(); go('songs'); }; });
@@ -5611,10 +5622,10 @@ const VIEWS = {
     // batería; not, las notas. M dice cuáles están puestas ahora. batA: la batería encima de tu audio
     const MZ = isObj(P.mez) ? P.mez : (P.mez = {}), nivel = k => { const v = MZ[k]; return v >= 0 && v <= 10 ? v : k === 'can' ? 10 : 6; }, M = { can:true, bat:true, not:true }, gan = k => M[k] ? Math.pow(nivel(k) / (k === 'can' ? 10 : 6), 1.6) : 0;
     R.acc = arg.acc ?? R.band; R.bat = arg.bat ?? R.band; R.batA = MZ.b === true;
-    const hasAud = !!(song && song.audio), hasSolo = hasAud && inst === 'bajo', soloTab = !!(song && song.mine && isFret(inst) && (inst === 'bajo' || song.part)); // lo importado en el curso de bajo, y lo que viene de una partitura: solo tablatura
+    const hasAud = !!(song && song.audio), hasSolo = hasAud && inst === 'bajo' && !!song.mine, soloTab = !!(song && song.mine && isFret(inst) && (inst === 'bajo' || song.part)); // lo importado en el curso de bajo, y lo que viene de una partitura: solo tablatura
     let audEl = null, modo = 'tocar'; const useAud = () => !!(rehearse && audEl && R.audio && modo !== 'ritmo'); // modo: 'oir', 'ritmo', 'prac' o 'tocar'
     const pads = enAc && !esP ? [...new Set(all.map(n => n.ch))] : null; // con el dedo, un botón por acorde
-    const minB = hasAud ? Math.max(40, Math.round(song.bpm * .5)) : 40, maxB = hasAud ? song.bpm : 220;
+    const minB = hasAud ? Math.max(song.mine ? 40 : 20, Math.round(song.bpm * .5)) : 40, maxB = hasAud ? song.bpm : 220;
     let bpm = arg.bpm || (song ? song.bpm : l.bpm);
     let mode = arg.mode || (P.mode === 'tap' ? 'tap' : 'mic');
     const keyId = l ? l.id : (songId.startsWith('m_') ? songId : 's_' + songId) + (enAc ? '_ac' : '');
@@ -5640,7 +5651,7 @@ const VIEWS = {
         ${conAc && !l ? `<div class="quer"><select id="rQue" aria-label="Qué tocas" style="${sel}">${[['mel', 'Toco la melodía'], ['ac', 'Toco acordes']].map(([v, t]) => `<option value="${v}"${(v === 'ac') === enAc ? ' selected' : ''}>${t}</option>`).join('')}</select>${enAc ? `<select id="rRas" aria-label="Cómo los tocas" style="${sel}">${[['1', '1 por compás'], ['4', '1 por tiempo'], ['r', 'Con ritmo']].map(([v, t]) => `<option value="${v}"${v === ras ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>` : ''}
         ${rehearse ? `<label class="row small rbars" style="gap:6px"${nBars > 1 ? '' : ' hidden'}>Compás <select id="rFrom" style="${sel}">${barOpts(R.from)}</select> a <select id="rTo" style="${sel}">${barOpts(R.to)}</select></label>
         ${opc('rAuto', R.auto, 'Velocidad auto', 'Sube si aciertas, baja si fallas')}` : ''}
-        ${hasAud ? opc('rAud', R.audio && !R.solo, 'Canción original', 'Suena la grabación que has puesto') : ''}${hasSolo ? opc('rSolo', R.audio && R.solo, 'Solo bajo', 'Sin voz ni otros instrumentos') : ''}
+        ${hasAud ? opc('rAud', R.audio && !R.solo, 'Canción original', song.mine ? 'Suena la grabación que has puesto' : `<span translate="no">${song.audio.de.split(' (')[0]}</span>`) : ''}${hasSolo ? opc('rSolo', R.audio && R.solo, 'Solo bajo', 'Sin voz ni otros instrumentos') : ''}
         ${opc('rBand', R.band, (enAc && mel.length) || (!enAc && (conB || acom)) ? 'Banda' : !enAc && mano ? 'La otra mano' : 'Batería', enAc && mel.length ? 'La batería y la melodía' : !enAc && (conB || acom) ? 'Los demás instrumentos' : !enAc && mano ? 'La toca la app' : 'Un ritmo de fondo para tocar')}${dosM ? `<label class="row small" style="gap:6px"><span class="hidesm">Mano</span><select id="rMano" aria-label="Qué mano tocas" style="${sel}">${[[1, 'Mano derecha'], [2, 'Mano izquierda'], [0, 'Las dos manos']].map(([v, t]) => `<option value="${v}"${v === mano ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         ${enAc ? opc('rGuide', R.guide, 'Oír los acordes', 'La app los toca contigo') : opc('rGuide', R.guide, 'Oír las notas', 'La app las toca contigo')}
         ${opc('metro', P.metro !== false, 'Metrónomo', 'Un «clic» para no perder el ritmo')}
@@ -5995,9 +6006,9 @@ const VIEWS = {
     if (bpm > maxB) bpm = maxB;
     // Tu audio: se carga del dispositivo; la partitura se engancha a su posición
     const audMap = hasAud ? beatMap(song.audio, song.bpm) : null;
-    const audLoad = hasAud ? AudioDB.get(song.id).then(v => {
+    const audLoad = hasAud ? (song.mine ? AudioDB.get(song.id) : graba(song.audio.f)).then(v => {
       if (!app.contains(cv)) return;
-      if (!v || !v.blob) { R.audio = false; $('#rAud').disabled = true; if (hasSolo) $('#rSolo').disabled = true; audOpts(); $('#mErr').insertAdjacentHTML('beforeend', '<div class="note err">No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo con el lápiz.</div>'); return; }
+      if (!v || !v.blob) { R.audio = false; $('#rAud').disabled = true; if (hasSolo) $('#rSolo').disabled = true; audOpts(); $('#mErr').insertAdjacentHTML('beforeend', `<div class="note err">${song.mine ? 'No encuentro el audio de esta canción en este móvil. Vuelve a elegirlo con el lápiz.' : 'No he podido abrir la grabación. Puedes tocarla igual con el sonido de la app.'}</div>`); return; }
       audV = v; if (!v.bajo) R.solo = false;
       const el = audEl = new Audio(); el.preload = 'auto'; cleanup.push(() => { el.pause(); URL.revokeObjectURL(el.src); }); audPon(); audOpts();
     }).catch(() => {}) : null;
@@ -10903,6 +10914,7 @@ Object.assign(VIEWS, {
       ${licCard()}
       <div class="card stack" style="gap:8px"><b>¿Cómo funciona la app?</b><p class="small">Lola te explica los puntos, el personaje y los ajustes.</p><div class="row"><button class="sec" id="hoGo">Ver la bienvenida</button></div></div>
       <div class="card stack" style="gap:10px"><b>Versión de la app</b><p class="small">${verText()}</p><p class="mut small">El bajo de las canciones se separa con Spleeter, © Deezer SA (licencia MIT). Muchas partituras vienen de Mutopia Project (dominio público, CC0).</p>
+        <details class="small"><summary>De quién son las grabaciones</summary><p class="mut small">Vienen de archive.org. Las hemos recortado y, a veces, cambiado de tono para que vayan con la partitura.</p><p class="mut small" translate="no">CC BY 4.0: creativecommons.org/licenses/by/4.0</p><ul class="mut small" style="padding-left:18px">${[...new Map(Object.values(SONGS).filter(x => x.audio && x.audio.f).map(x => [x.t + x.audio.de, x])).values()].map(x => `<li><span>${x.t}</span>: <span translate="no">${x.audio.de.split(' (')[0]}</span>, <span>${x.audio.de.split(' (')[1].slice(0, -1)}</span></li>`).join('')}</ul></details>
         <div class="row"><button class="sec" id="vChk">Buscar actualización</button></div><p class="small" id="vMsg" aria-live="polite"></p></div>
       <div class="card stack" style="gap:10px"><b>${window.AndroidApp ? 'Copia de seguridad' : 'En varios dispositivos'}</b>
         ${window.AndroidApp ? '<p class="small">Guarda una copia con todos los usuarios y su progreso, y cárgala en otro móvil. Cargarla suma: no borra nada.</p>' : `<p class="small" id="syncMsg" aria-live="polite"></p>
@@ -11823,6 +11835,21 @@ const lolaMood = p => { const h = new Date().getHours(), n = streakOf(p); return
     if (ch) o.ch = ch.split(' ').map(x => x.split('*')).map(([n, d]) => [n === '-' ? '' : n, +d]);
     if (mel) perez(o, 'mel', () => abre(mel)); perez(o, 'n', () => H.length > 1 ? [...abre(H[0], 1), ...abre(H[1], 2)].sort((a, b) => a.b - b.b || a.h - b.h || a.m - b.m) : abre(H[0]));
   });
+  // Grabaciones de verdad (musica/creditos.txt), libres, casadas con la partitura: archivo, ppm, en qué centésima suena el primer tiempo,
+  // lo que dura cada tiempo (en centésimas) y de quién es
+  [
+    ["gymno","gymno",77,60,[78,77,77,79,77,77,81,76,76,82,76,76,82,75,81,77,79,74,78,80,77,76,77,77,80,76,76,79,79,79,79,78,78,76,77,77,82,81,77,76,78,78,78,79,79,78,78,78,76,77,77,87,74,74,78,77,77,82,77,77,78,79,79,79,78,76,79,78,80,78,78,79,77,75,75,81,79,77,79,80,74,78,80,78,78,78,77,78,75,75,84,80,75,79,78,78,75,80,80,77,79,73,80,78,78,75,81,74,79,77,78,78,78,78,78,78,78,78,77,77,84,74,74,81,78,78,79,77,77,82,79,77,77,77,80,76,83,72,79,78,78,77,77,77,82,77,77,80,75,75,81,77,77,78,82,77,79,78,78,75,79,79,75,80,80,73,79,79,76,78,78,79,78,78,80,76,76,83,78,78,78,78,77,79,76,78,78,79,80,71,78,78,85,78,75,78,79,78,76,78,80,75,83,72,77,80,80,75,80,80,73,80,80,76,79,79,76,81,77,78,79,77,77,78,77,79,77,79,77,77,77,78,78,78],"Kevin MacLeod (CC BY 4.0)"],
+    ["gymno_b","gymno",77,60,[78,77,77,79,77,77,81,76,76,82,76,76,82,75,81,77,79,74,78,80,77,76,77,77,80,76,76,79,79,79,79,78,78,76,77,77,82,81,77,76,78,78,78,79,79,78,78,78,76,77,77,87,74,74,78,77,77,82,77,77,78,79,79,79,78,76,79,78,80,78,78,79,77,75,75,81,79,77,79,80,74,78,80,78,78,78,77,78,75,75,84,80,75,79,78,78,75,80,80,77,79,73,80,78,78,75,81,74,79,77,78,78,78,78,78,78,78,78,77,77,84,74,74,81,78,78,79,77,77,82,79,77,77,77,80,76,83,72,79,78,78,77,77,77,82,77,77,80,75,75,81,77,77,78,82,77,79,78,78,75,79,79,75,80,80,73,79,79,76,78,78,79,78,78,80,76,76,83,78,78,78,78,77,79,76,78,78,79,80,71,78,78,85,78,75,78,79,78,76,78,80,75,83,72,77,80,80,75,80,80,73,80,80,76,79,79,76,81,77,78,79,77,77,78,77,79,77,79,77,77,77,78,78,78],"Kevin MacLeod (CC BY 4.0)"],
+    ["preludio","preludio",49,60,[125,122,122,123,122,124,122,122,124,121,123,122,123,122,123,121,124,123,122,123,122,122,123,122,122,123,122,123,122,122,123,122,123,122,123,121,124,121,124,122,123,122,122,122,124,121,123,122,123,122,122,123,121,124,121,122,123,122,123,123,121,124,121,122,124,123,122,121,124,121,124,122,122,122,123,122,122,122,124,120,125,120,124,120,126,120,125,121,126,119,126,121,122,123,122,121,122,122,124,122,122,122,125,121,123,124,122,121,123,121,124,122,123,121,125,120,123,123,123,120,124,122,123,122,124,120,124,122,123,131,123,130,135,138,153,221,141,141,141,141],"Kevin MacLeod (CC BY 4.0)"],
+    ["tierras","tierras",60,60,[102,94,95,116,97,92,89,102,92,104,101,104,105,115,127,169,108,99,98,117,92,97,108,123,98,99,97,167,100,99,96,99,86,100,101,106,96,99,93,100,107,116,100,100],"Gregory Tait (CC BY 4.0)"],
+    ["ensueno","ensueno",59,60,[92,92,92,92,139,96,96,68,95,71,71,128,118,92,96,87,111,112,88,122,123,97,97,91,93,102,102,105,87,101,110,123,123,143,116,146,119,93,93,76,77,90,85,110,100,96,87,122,96,126,125,187,141,68,68,69,90,80,76,103,84,106,83,109,80,97,122,189,124,102,102,78,79,95,95,121,128,110,131,104,113,104,111,146,146,80,80,75,91,174,174,144,147,116,160,106,162,203,140,140],"Gregory Tait (CC BY 4.0)"],
+    ["paseo","paseo",86,60,[70,68,69,70,70,69,67,69,68,76,82,70,75,68,82,68,69,69,79,70,68,77,70,69,71,73,77,72,74,78,71,76,75,70,73,70,71,81,69,76,73,70,72,96,65,73,76,77,54,73,70,69,67,69,66,72,70,66,76,70],"Skidmore College Orchestra (CC0)"],
+    ["ase_b","ase",43,60,[76,89,107,107,106,149,124,124,127,133,129,121,138,155,167,167,135,135,137,137,142,142,159,159,158,117,152,141,148,132,132,132,138,141,132,132,142,138,136,136,138,123,124,128,144,145,156,156,148,174,140,140,133,150,158,158,142,158,114,150,149,154,154,154,135,135,137,137,127,142,142,142,129,120,142,133,139,132,154,154,127,143,138,138,146,131,143,143,142,133,153,141,158,143,143],"Musopen Symphony (dominio público)"],
+    ["auld_p","auld_p",28,60,[217,217,217,232,176,190,217,220,210,210,177,219,189,196,175,235,220,220,223,195,194,227,214,185,209,209,217,214,231,177,208,188,212],"U.S. Marine Band (dominio público)"],
+    ["auld_u","auld_u",28,60,[217,217,217,232,176,190,217,220,210,210,177,219,189,196,175,235,220,220,223,195,194,227,214,185,209,209,217,214,231,177,208,188,212],"U.S. Marine Band (dominio público)"],
+    ["auld_g","auld_g",29,60,[242,242,242,184,182,208,201,200,216,225,193,195,219,201,197,207,217,217,197,198,206,206,217,204,198,229,204,192,219,210,221,190,204],"U.S. Marine Band (dominio público)"],
+    ["auld_b","auld_g",29,60,[242,242,242,184,182,208,201,200,216,225,193,195,219,201,197,207,217,217,197,198,206,206,217,204,198,229,204,192,219,210,221,190,204],"U.S. Marine Band (dominio público)"]
+  ].forEach(([id, f, bpm, off, d, de]) => { let t = 0; const o = SONGS['bib_' + id]; o.bpm = bpm; o.audio = { f, de, off:off / 100, mapBpm:bpm, v:2, beats:[0, ...d.map(x => (t += x) / 100)] }; });
   // El estilo de las que ya estaban
   Object.entries({ Clásica:'oda_b oda_g oda_u oda_p', Popular:'bamba estrella_g cumple_g estrella_u cumple_u estrella martin' }).forEach(([st, L]) => L.split(' ').forEach(k => { SONGS[k].style = st; }));
   const add = (co, L) => { const v = Math.max(...LESSONS[co].map(levelOf)) + 1; CLAS_LVL[co] = v; LESSONS[co].push(...L.map(([id, song], i) => ({ id, lvl:v, type:'play', t:SONGS[song].t, k:['Canción · fácil', 'Canción · media', 'Canción · reto'][i], song }))); };
