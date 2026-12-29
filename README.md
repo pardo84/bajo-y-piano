@@ -13,6 +13,8 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
   ahogado), piezas gratis, mate en 1, ataque doble, clavadas y enfiladas, mate en 2, finales contra
   el móvil, aperturas y partidas completas. Además, partida libre contra el móvil (fácil, medio,
   difícil) o entre dos personas.
+- **Mira la mano**: animaciones de los dedos en bajo, guitarra, ukelele y piano, a la vez que suenan las notas y también despacio.
+- **Vídeos cortos de la NASA** en Astronomía, sin sonido y sin conexión (créditos en `clips/creditos.txt`).
 - **Entrenamiento de ajedrez**: problema del día con los problemas ya aprendidos, repaso automático
   de los problemas fallados y mates típicos (pasillo, coz, árabe, Anastasia, beso de la dama,
   escalera y dos alfiles), que se abren al terminar el nivel 4.

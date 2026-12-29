@@ -1,0 +1,19 @@
+Clips de vídeo del curso de Astronomía
+======================================
+
+Material de la NASA, recortado, acelerado y sin sonido. La NASA no patrocina ni avala esta app.
+
+sol.webm       «133 Days on the Sun», NASA's Goddard Space Flight Center / SDO (Scott Wiessinger, Tom Bridgman)
+               https://science.nasa.gov/svs/133-days-on-the-sun/
+tierra.webm    «As the World Turns», NOAA/NASA EPIC Team, 17 de abril de 2019
+               https://science.nasa.gov/resource/as-the-world-turns/
+luna.webm      «Moon Phases Loop», NASA's Scientific Visualization Studio (Ernie Wright)
+               https://science.nasa.gov/svs/moon-phases-loop/
+eclsol.webm    «Flying Around The 2024 Eclipse Shadow», NASA's Scientific Visualization Studio (Ernie Wright, David Ladd)
+               https://science.nasa.gov/svs/flying-around-the-2024-eclipse-shadow/
+eclluna.webm   «March 3, 2026 Total Lunar Eclipse: Telescopic View», NASA's Scientific Visualization Studio (Ernie Wright)
+               https://science.nasa.gov/svs/march-3-2026-total-lunar-eclipse-telescopic-view/
+marte.webm     «Mars Rotation», NASA, ESA, STScI, Joseph DePasquale (STScI), Leah Hustak (STScI); agradecimiento: Amy Simon (GSFC)
+               https://science.nasa.gov/asset/hubble/mars-rotation/
+jupiter.webm   «OPAL 2024 Jupiter Rotation», NASA, ESA, Amy Simon (NASA-GSFC); imagen: Joseph DePasquale (STScI)
+               https://science.nasa.gov/asset/hubble/opal-2024-jupiter-rotation/

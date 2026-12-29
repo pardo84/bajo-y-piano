@@ -313,6 +313,7 @@ details.lvl .list{margin-top:6px}
 .rline{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}.rline i{width:22px;height:22px;border-radius:50%;background:var(--line)}.rline i.half{width:10px;height:10px;opacity:.6}
 .rline i.on{background:var(--acc)}.rline i.half.on{width:22px;height:22px;opacity:1}.rline i.now{outline:3px solid var(--yel);outline-offset:2px}.rline i.ok{background:var(--tl)}.rline i.no{background:var(--red)}
 .rpad{width:100%;min-height:110px;border-radius:24px;font-size:26px;font-weight:800;background:var(--acc);color:var(--dk);border:0;touch-action:none}.rpad:disabled{opacity:.45}.rpad.hit{animation:rhit .18s}@keyframes rhit{50%{transform:scale(.96);background:var(--yel)}}
+.mano{display:grid;gap:8px}.mano svg{display:block;width:100%;max-width:520px;margin:0 auto;background:#120a18;border-radius:14px;touch-action:auto}.mano .mdi{text-align:center;font-weight:700;font-size:17px;min-height:24px}.mano .row{justify-content:center;gap:8px}.mano .row button{flex:1;min-height:44px}.mano .mle[aria-pressed=true]{background:var(--tl);color:var(--dk)}.manoc{display:grid;gap:8px;padding:12px}.manoc>p{margin:0}
 .mtl b,.mtl small{white-space:normal;overflow:visible;text-overflow:clip}.mtst{display:block;color:var(--yel);font-size:14px;letter-spacing:1px;margin-top:2px}.mday{background:linear-gradient(135deg,#ff6a3d,#ffb020);color:var(--dk)}.mday small{color:var(--dk)}
 .mins{text-align:center;font-weight:700}.mopts.two{grid-template-columns:1fr 1fr}.mopts.en .mopt{font-size:21px}
 .epic{font-size:64px;line-height:1.1;display:inline-flex;justify-content:center}.epic.sm{font-size:34px}.epic .esw{width:72px;height:72px}.epic.sm .esw{width:40px;height:40px}.enum{font-size:56px;color:var(--yel)}.epic.sm .enum{font-size:32px}
@@ -536,6 +537,9 @@ body.viendo{overflow:hidden}
   .popts{gap:4px 8px!important;padding:8px 10px!important;grid-template-columns:1fr 1fr}.popts label{font-size:14px}.opc b{font-size:14.5px;line-height:20px}.opc small{font-size:12px;line-height:1.2}
 }
 @media(orientation:landscape) and (max-height:560px){.popts{gap:2px 6px!important}.opc{gap:5px;min-height:28px}.opc input{width:19px;height:19px;margin-top:1px}.opc b{font-size:12.5px;line-height:21px;white-space:nowrap;letter-spacing:-.2px}.opc small{display:none}}
+.mnv .chips{display:grid;grid-template-columns:1fr 1fr}.mnv .chips button{font-size:14.5px;line-height:1.2;padding:6px 8px;min-height:44px}
+@media(orientation:landscape) and (max-height:560px){.manoc{padding:8px!important;gap:5px}.mano{gap:5px}.mano svg{width:auto;height:clamp(120px,calc(100dvh - 186px),230px)}.thy .tstep .manoc .mano svg{height:clamp(110px,calc(100dvh - 198px),230px)}.mano .mdi{font-size:15px;min-height:20px;line-height:20px}.mano .row button{min-height:38px;padding:4px 8px}.manoc>p{font-size:14px;line-height:1.3}.lsplit.ll.mnv{--lw:clamp(230px,42vw,320px)}.mnv .chips button{min-height:40px;font-size:13.5px}}
+@media(orientation:landscape) and (max-height:560px){.scex.scxp{grid-template-rows:auto 1fr}.scxp>.card{grid-column:1;grid-row:1/3}.scxp>.scxh{grid-column:2;grid-row:1}.scxp>.chips{grid-column:2!important;grid-row:2!important}.scex.scxp .scs{max-height:calc(100dvh - 160px)}.scxp .scvd{width:auto;max-width:100%;height:calc(100dvh - 132px);max-height:240px}.scxp .chips button{min-height:34px;padding:4px 10px;font-size:14px}.scxp .scsg button{min-height:34px}}
 @media(prefers-reduced-motion:reduce){.bigflame,.celbox,.celstars span.on,.confetti i{animation:none}.celgoal .meter i{transition:none}.confetti{display:none}}
 /* Fases 2 a 4 */
 .covoz{width:40px;height:40px;padding:9px;right:2px;top:2px}.corep{color:var(--tl)}.comut{top:40px}.cobub{padding-right:46px;min-height:84px}
@@ -544,6 +548,8 @@ body.viendo{overflow:hidden}
 .mqrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .mopt{border-color:#8f7ca0;position:relative}.mopt.sel{border-color:var(--yel)}.mopt.ok::after,.opts button.ok::after{content:' ✓'}.mopt.bad::after,.opts button.no::after{content:' ✗'}
 .mopt:disabled{opacity:1}.mopt.bad:disabled{opacity:.75}
+.scxh{display:flex;align-items:center;justify-content:space-between;gap:10px}.scsg button{min-height:40px;padding:4px 12px;font-size:15px}.scsg button[aria-checked=true]{background:var(--tl);color:var(--dk)}
+.scvd{display:block;position:relative;width:100%;max-width:440px;margin:0 auto;padding:0;border:0;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:8/5;min-height:0;box-shadow:none}.scvd video{display:block;width:100%;height:100%;object-fit:cover}.scvd i{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:#000a;color:#fff;font:26px/60px sans-serif;text-align:center}.scvd i[hidden]{display:none}.scc small{display:block;font-size:12px;line-height:1.25;color:var(--mut)}
 .scf{display:block}.scs,.scq{width:100%;max-width:440px;margin:0 auto;border-radius:16px;user-select:none;-webkit-user-select:none}.scs [data-k]{cursor:pointer}.scq{max-width:300px;max-height:190px}.scm{width:84px;height:84px;margin:0 auto}.scm.big{width:150px;height:150px}.scc{min-height:40px;padding:7px 4px 0;font-size:15px;line-height:1.3;text-align:center;color:var(--yel)}.scc b{color:var(--ink)}
 .scr{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--mut)}.scr input{flex:1;min-width:0;height:40px;margin:0;accent-color:var(--acc)}.scr span:empty{display:none}.scn{display:grid;gap:10px}.sct{display:grid;gap:12px}.sct p{font-size:18px;line-height:1.35;margin:0}.sct .row{flex-wrap:nowrap}.sct #scB{flex:1}.sct #scA{min-width:56px;font-size:22px}
 .mopt small,.scor small{display:block;font-size:14px;font-weight:700;line-height:1.2}.mopts:has(.scm){grid-template-columns:1fr 1fr!important}.mopts .mopt:has(.scm){padding:6px;line-height:1.15}.mopt:has(.scra){display:flex;align-items:center;justify-content:center;gap:8px}.mopts .mopt:has(.scra){font-size:18px;overflow-wrap:normal}.scra{display:inline-block;width:26px;height:14px;border-radius:4px;border:1px solid #fff8}.scl{font-size:15px;font-weight:700;line-height:1.15}
@@ -599,7 +605,7 @@ body.viendo{overflow:hidden}
   .lp .lside .coach{flex-direction:row;align-items:center;gap:6px}.lp .lside .pcoach .coav{width:42px;height:54px}.lp .lside .pcoach .cobub{flex:1;width:auto;min-width:0;font-size:13.5px;line-height:1.3;padding:6px 40px 7px 10px}
   .lp .lside .pbar{gap:6px}.lp .lside .pbar h1{font-size:16.5px!important;line-height:1.1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.lp .lside #pSub{font-size:12px!important;line-height:1.25}.lp .lside .tempo button{width:36px}.lp .lside .tempo .spd{min-width:62px;width:62px}
   .ll .ccard{--tb:min(calc(100dvh - 72px),330px);position:relative;padding:0 0 0 calc(var(--tb) + 14px)!important;min-height:calc(var(--tb) + 10px)}.ll .ccard>.cbox{position:absolute;left:0;top:0;width:var(--tb)}
-  .ll .scn{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:14px}.ll .scs{max-height:calc(100dvh - 176px)}.ll .scc{min-height:36px;font-size:13.5px;padding-top:4px}.ll .sct p{font-size:16px}.ll .scr input{height:32px}.ll .scor{grid-template-columns:repeat(4,1fr)}.ll .scor.tx{grid-template-columns:1fr 1fr}.ll .scde{grid-template-columns:84px 1fr}.ll .scdm .scm.big{width:84px;height:84px}.ll .scpr{grid-template-columns:repeat(3,1fr)}.ll .scpr button{min-height:38px}.ll #scM{margin:3px 0;font-size:12.5px}.ll .scde~.mopts{grid-template-columns:repeat(4,1fr)}.ll .scde~.mopts .mopt{font-size:15px;padding:4px;min-height:40px}.ll .sct #scB{font-size:14px;padding:4px 8px;white-space:nowrap}.ll .sct #scA{min-width:44px;padding:4px}.ll .mopts:has(.scm){grid-template-columns:repeat(4,1fr)!important}.ll .mcard:not(:has(>#mv:empty)) .mopts:has(.scm){grid-template-columns:1fr 1fr!important}.ll .scm{width:52px;height:52px}.ll .scm.big{width:104px;height:104px}.ll .mcard:has(.scm.big) .mopts.en{gap:6px}.ll .mcard:has(.scm.big) .mopts.en .mopt,.ll .mcard:has(.scra) .mopt{min-height:38px!important;padding:3px 8px}.scgr{gap:4px}@media(orientation:landscape) and (max-height:560px){.scgr{grid-template-columns:repeat(8,1fr)}}.scex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 14px!important;align-items:start}.scex>:last-child{grid-column:2;grid-row:1/3}.scex .scs{max-height:calc(100dvh - 190px)}.scex .scco .scs{max-height:calc(100dvh - 252px)}.scex .card{padding:8px 12px}.scex .scfi div{padding:2px}.ll .mopts .mopt:has(.scra){font-size:16px}@media(orientation:landscape) and (max-height:560px){.scex .scr input{height:28px}.scex .scc{padding-top:2px;font-size:13.5px}.scex h1{line-height:1.1}}.scex h1{font-size:20px}.scex .chips{gap:7px}
+  .ll .scn{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:14px}.ll .scs{max-height:calc(100dvh - 176px)}.ll .scvd{width:auto;max-width:100%;height:calc(100dvh - 176px);max-height:240px}.ll .scc{min-height:36px;font-size:13.5px;padding-top:4px}.ll .sct p{font-size:16px}.ll .scr input{height:32px}.ll .scor{grid-template-columns:repeat(4,1fr)}.ll .scor.tx{grid-template-columns:1fr 1fr}.ll .scde{grid-template-columns:84px 1fr}.ll .scdm .scm.big{width:84px;height:84px}.ll .scpr{grid-template-columns:repeat(3,1fr)}.ll .scpr button{min-height:38px}.ll #scM{margin:3px 0;font-size:12.5px}.ll .scde~.mopts{grid-template-columns:repeat(4,1fr)}.ll .scde~.mopts .mopt{font-size:15px;padding:4px;min-height:40px}.ll .sct #scB{font-size:14px;padding:4px 8px;white-space:nowrap}.ll .sct #scA{min-width:44px;padding:4px}.ll .mopts:has(.scm){grid-template-columns:repeat(4,1fr)!important}.ll .mcard:not(:has(>#mv:empty)) .mopts:has(.scm){grid-template-columns:1fr 1fr!important}.ll .scm{width:52px;height:52px}.ll .scm.big{width:104px;height:104px}.ll .mcard:has(.scm.big) .mopts.en{gap:6px}.ll .mcard:has(.scm.big) .mopts.en .mopt,.ll .mcard:has(.scra) .mopt{min-height:38px!important;padding:3px 8px}.scgr{gap:4px}@media(orientation:landscape) and (max-height:560px){.scgr{grid-template-columns:repeat(8,1fr)}}.scex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 14px!important;align-items:start}.scex>:last-child{grid-column:2;grid-row:1/3}.scex .scs{max-height:calc(100dvh - 190px)}.scex .scco .scs{max-height:calc(100dvh - 252px)}.scex .card{padding:8px 12px}.scex .scfi div{padding:2px}.ll .mopts .mopt:has(.scra){font-size:16px}@media(orientation:landscape) and (max-height:560px){.scex .scr input{height:28px}.scex .scc{padding-top:2px;font-size:13.5px}.scex h1{line-height:1.1}}.scex h1{font-size:20px}.scex .chips{gap:7px}
   .ll .mcard:not(:has(>#mv:empty)) .mopt{font-size:20px;padding:4px 6px}.ll .mcard:not(:has(>#mv:empty)) .mopts.en{grid-template-columns:1fr}.ll .mcard:not(:has(>#mv:empty)) .mopts.en .mopt{font-size:17px;min-height:42px}
   .cpm .card{gap:7px!important}.lh .cal button,.lh .cal span{height:27px;min-height:27px!important}.lh .card[data-pane]{padding:8px 12px;gap:6px!important}
   .ll .mcard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:12px;row-gap:8px!important;align-items:center}.ll .mcard>.mins,.ll .mcard>.mqrow,.ll .mcard>#mx{grid-column:1/-1}.ll .mcard>#mo{grid-column:2}.ll .mcard:has(>#mv:empty)>#mo{grid-column:1/-1}.ll .mq{font-size:21px}.ll .mcard .rdstory.rdtx{max-height:calc(100dvh - 156px)}
@@ -4875,6 +4881,7 @@ function landLeft(st) {
   if (K[0] && K[0].classList.contains('hud') && g > 0) return [K.slice(0, g), 'lh'];
   if (VIEW === 'mic') return [K.filter(c => !c.matches('.card,#mErr')), 'll'];
   if (VIEW === 'mtrain' && g > 0) return [K.slice(0, g), 'll'];
+  if (VIEW === 'mano') return [K.filter(c => !c.matches('.card')), 'll'];
   if (VIEW === 'calib') return [K.slice(0, 2), 'lh'];
   return null;
 }
@@ -5036,6 +5043,7 @@ const VIEWS = {
       ${steps.map((st, k) => `<div class="tstep stack" data-step="${k}" ${k ? 'hidden' : ''}>${st.items.map(i => { const b = l.blocks[i]; return b.staff ? `<div class="paper"><canvas data-st="${i}" role="img" aria-label="Pentagrama con ${b.staff.map(m => m == null ? tr('silencio') : nm(m)).join(', ')}"></canvas></div>`
         : b.chord ? `<div class="card tcen dedo">${chordSVG(b.chord)}${dedosDe(b.chord)}</div>`
         : b.mini ? `<div class="card" data-minis="${i}">${MINIS(b)}</div>` : b.cuad ? `<div data-cuad="${i}">${CUAD(b)}</div>` : b.rit ? `<div data-ritmo="${i}">${RIT(b)}</div>` : b.esc ? `<div class="card tcen">${escSVG(b.esc, P.inst)}</div>`
+        : b.mano ? `<div class="card manoc" data-mano="${b.mano}"></div>`
         : b.strum ? `<div><button class="sec" data-strum="${i}">${b.label}</button></div>`
         : `<div><button class="sec" data-play="${i}">${b.label}</button></div>`; }).join('')}</div>`).join('')}
       <div class="tstep" data-step="${NQ}" hidden>${l.quiz.key != null ? `<div class="card stack" style="gap:12px"><b>${l.quiz.q}</b>${keyboardHTML(48, 72)}<div id="fb" class="mut" aria-live="polite">Toca una tecla</div></div>`
@@ -5044,7 +5052,8 @@ const VIEWS = {
     </div>`;
     const draw = () => l.blocks.forEach((b, i) => { const c = app.querySelector(`[data-st="${i}"]`); if (b.staff && c && c.offsetWidth) drawStatic(c, b.cl || P.inst, b.staff, b.dur, LAND_MQ.matches ? .86 : 1); });
     draw(); const ro = new ResizeObserver(draw); ro.observe(app); cleanup.push(() => ro.disconnect());
-    app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const x = l.blocks[+b.dataset.play]; playList(x.play, P.inst, x.gap); });
+    const MN = [...app.querySelectorAll('[data-mano]')].map(e => manoMont(e, P.inst, MANOS[P.inst].find(c => c.id === e.dataset.mano)));
+    app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const x = l.blocks[+b.dataset.play]; MN.forEach(m => m.para()); playList(x.play, P.inst, x.gap); });
     app.querySelectorAll('[data-strum]').forEach(b => b.onclick = () => strum(l.blocks[+b.dataset.strum].strum, P.inst));
     app.querySelectorAll('[data-ritmo]').forEach(e => { e.querySelector('[data-rit]').onclick = () => tocaRit(l.blocks[+e.dataset.ritmo], e); cleanup.push(() => cancelAnimationFrame(e.__r)); });
     app.querySelectorAll('[data-cuad]').forEach(e => { e.querySelector('[data-vuelta]').onclick = () => tocaVuelta(l.blocks[+e.dataset.cuad], e); cleanup.push(() => cancelAnimationFrame(e.__r)); });
@@ -5054,7 +5063,7 @@ const VIEWS = {
     let cur = 0;
     const tPrev = app.querySelector('#tPrev'), tNext = app.querySelector('#tNext');
     const show = k => {
-      cur = k;
+      cur = k; MN.forEach(m => m.para());
       app.querySelectorAll('.tstep').forEach(x => x.hidden = +x.dataset.step !== k);
       app.querySelectorAll('.tdots i').forEach(x => x.className = +x.dataset.k < k ? 'done' : +x.dataset.k === k ? 'on' : '');
       tPrev.hidden = k === 0; tNext.hidden = k === NQ; next.hidden = k !== NQ;
@@ -7348,7 +7357,7 @@ Object.assign(VIEWS, {
         <button class="tile" data-go="path"><b>Mi camino</b><small>${done} de ${L.length} lecciones</small></button>
         ${L.some(passed) ? `<button class="tile ${(P.rvd || {})[P.inst] === todayS() ? '' : 'hl'}" id="tRv"><b>Repaso de hoy${(P.rvd || {})[P.inst] === todayS() ? ' ✓' : ''}</b><small>${(n => (P.rvd || {})[P.inst] === todayS() ? 'Mañana hay otro' : n ? `${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : 'Seis ejercicios')(Math.min(REV_MAX, revIn(P.inst).length))}</small></button>` : ''}
         ${P.inst === 'mates' && L.some(l => levelOf(l) === 4 && unlocked(L.indexOf(l))) ? '<button class="tile" data-go="tables"><b>Mis tablas</b><small>Las que ya sabes</small></button>' : ''}
-        ${P.inst === 'astro' ? '<button class="tile" data-go="scexp"><b>Explorar</b><small>Dibujos que se mueven</small></button>' : P.inst === 'mine' ? `<button class="tile" data-go="sccol"><b>Mi colección</b><small>${scTen()} de ${MIK.length} minerales</small></button>` : ''}
+        ${P.inst === 'astro' ? '<button class="tile" data-go="scexp"><b>Explorar</b><small>Dibujos que se mueven y vídeos</small></button>' : P.inst === 'mine' ? `<button class="tile" data-go="sccol"><b>Mi colección</b><small>${scTen()} de ${MIK.length} minerales</small></button>` : ''}
         ${P.inst === 'actic' ? `<button class="tile ${done >= 5 ? 'hl' : ''}" data-go="acsim"><b>Simulacro</b><small>${P.acx ? 'Tienes uno a medias' : (P.ach || []).length ? `Último: ${P.ach[P.ach.length - 1].p} %` : '60 preguntas, 100 min'}</small></button><button class="tile" data-go="acnotes"><b>Apuntes</b><small>Los 19 temas</small></button>` : isRd(P.inst) ? '<button class="tile" data-go="tricks"><b>Trucos para leer</b><small>Consejos de Lola</small></button>' : ''}
         ${rewardTiles()}
         <button class="tile" data-go="profiles"><b>Usuarios</b><small>Cambiar de usuario</small></button>
@@ -9340,8 +9349,19 @@ Object.assign(SCE, scD({
 const scSt = key => { const [k, ...r] = key.split('.'), a = r.join('.'), S = SCE[k], n = /^\d+$/.test(a); return { S, a, v:n ? +a / 100 : S.v || 0, fijo:n, p:S.p || null, t:0, t0:0, rx:0, ry:0 }; };
 // Un esquema quieto, para las preguntas
 const scFoto = key => { const st = scSt(key); if (!st.fijo) st.v = st.S.q ?? st.v; return scSvg(320, 200, st.S.d(st), 'scq'); };
+// Los clips de la NASA (clips/creditos.txt): qué es, qué clase de imagen y de quién
+const VCL = scD({ sol:['El Sol', 'Imágenes reales§Imatges reals', 'NASA / SDO'], tierra:['La Tierra§La Terra', 'Fotos reales§Fotos reals', 'NOAA / NASA EPIC'], luna:['Un mes de Luna§Un mes de Lluna', 'Animación con datos reales§Animació amb dades reals', 'NASA SVS, Ernie Wright'], eclsol:['Eclipse de Sol§Eclipsi de Sol', 'Animación§Animació', 'NASA SVS, Ernie Wright'], eclluna:['Eclipse de Luna§Eclipsi de Lluna', 'Animación con datos reales§Animació amb dades reals', 'NASA SVS, Ernie Wright'], marte:['Marte§Mart', 'Fotos reales§Fotos reals', 'NASA, ESA, STScI'], jupiter:['Júpiter', 'Fotos reales§Fotos reals', 'NASA, ESA, A. Simon, J. DePasquale'] });
+const VCLB = new Map(), vidUrl = k => { if (!VCLB.has(k)) VCLB.set(k, fetch(`clips/${k}.webm`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type:'video/webm' }))).catch(() => { VCLB.delete(k); return null; })); return VCLB.get(k); };
+// Un clip corto, sin sonido, que se repite. Al tocarlo se para o sigue
+function vidMont(box, k) {
+  const [n, t, c] = VCL[k]; box.innerHTML = `<div class="scw"><button class="scvd" aria-label="Parar o seguir el vídeo"><video muted loop playsinline preload="auto" aria-hidden="true"></video><i hidden aria-hidden="true">▶</i></button><div class="scc"><b>${n}</b> <span>· ${t}</span><small translate="no">${c}</small></div></div>`;
+  const v = box.querySelector('video'), i = box.querySelector('i'), ve = () => { i.hidden = !v.paused; }; v.muted = true; v.onplay = v.onpause = ve;
+  box.querySelector('.scvd').onclick = () => { if (v.src) v.paused ? v.play().catch(ve) : v.pause(); };
+  vidUrl(k).then(u => { if (!v.isConnected) return; if (!u) { box.querySelector('.scc span').textContent = 'El vídeo no se ha podido abrir.'; return; } v.src = u; if (REDUCED.matches) ve(); else v.play().catch(ve); });
+}
 // Un esquema vivo: se mueve solo hasta que alguien lo toca, y entonces manda el dedo
 function scMont(box, key) {
+  if (key.startsWith('vid.')) return vidMont(box, key.slice(4));
   const st = scSt(key), S = st.S;
   box.innerHTML = `<div class="scw"><svg class="scf scs" viewBox="0 0 320 200" aria-hidden="true"></svg><div class="scc" aria-live="polite"></div>${S.sl ? `<label class="scr"><span>${scV(S.sl[0])}</span><input type="range" min="0" max="1000" aria-label="Mover el dibujo"><span>${scV(S.sl[1])}</span></label>` : ''}</div>`;
   const el = box.querySelector('svg'), cp = box.querySelector('.scc'), sl = box.querySelector('input'); let mano = false, ult = 0, ini = 0, txt = null;
@@ -9398,6 +9418,8 @@ D|El Sol es una estrella. Es la que tenemos más cerca, y por eso la vemos tan g
 ~El Sol és una estrella. És la que tenim més a prop, i per això la veiem tan gran.
 C|sol|Es una bola enorme de gas muy caliente. Toca cada parte.
 ~És una bola enorme de gas molt calent. Toca cada part.
+C|vid.sol|Así se ve el Sol de verdad. Los arcos son gas muy caliente. El color amarillo lo pone el ordenador: es una luz que nuestros ojos no ven.
+~Així es veu el Sol de veritat. Els arcs són gas molt calent. El color groc el posa l’ordinador: és una llum que els nostres ulls no veuen.
 C|st|Dentro del Sol cabría un millón de Tierras. Aquí los ves a su tamaño real, uno al lado del otro.
 ~Dins del Sol hi cabria un milió de Terres. Aquí els veus a la seva mida real, un al costat de l’altre.
 C|sis|Todo gira a su alrededor: planetas, lunas y rocas. Es el sistema solar.
@@ -9446,6 +9468,8 @@ C|pla.tierra|La Tierra tiene agua líquida y aire para respirar. Desde el espaci
 ~La Terra té aigua líquida i aire per respirar. Des de l’espai es veu blava.
 C|pla.marte|Marte es rojo porque su polvo está oxidado, como un clavo viejo. Allí está el volcán más alto que conocemos.
 ~Mart és vermell perquè la seva pols està rovellada, com un clau vell. Allà hi ha el volcà més alt que coneixem.
+C|vid.marte|Así gira Marte, visto con el telescopio Hubble. Lo blanco de arriba es hielo.
+~Així gira Mart, vist amb el telescopi Hubble. El blanc de dalt és gel.
 Q||¿Qué planeta es el más caliente?|Venus|Mercurio|Marte|En Venus hay unos 460 grados: sus nubes atrapan el calor.
 ~Quin planeta és el més calent?|Venus|Mercuri|Mart|A Venus hi ha uns 460 graus: els seus núvols atrapen la calor.
 Q||¿Por qué Marte es rojo?|Porque su polvo está oxidado|Porque está ardiendo|Porque tiene lava|El hierro de su suelo se ha oxidado, como un clavo viejo.
@@ -9464,6 +9488,8 @@ C|tam|Aquí están a su tamaño real, comparados. La Tierra es casi un puntito.
 ~Aquí els tens a la seva mida real, comparats. La Terra és gairebé un puntet.
 C|pla.jupiter|Júpiter es el más grande. Su mancha roja es una tormenta que dura más de cien años.
 ~Júpiter és el més gran. La seva taca vermella és una tempesta que dura més de cent anys.
+C|vid.jupiter|Así gira Júpiter. Da una vuelta en menos de diez horas: es el planeta que gira más rápido.
+~Així gira Júpiter. Fa una volta en menys de deu hores: és el planeta que gira més de pressa.
 C|pla.saturno|Los anillos de Saturno son trozos de hielo y roca. Los hay como un grano de arena y como una casa.
 ~Els anells de Saturn són trossos de gel i roca. N’hi ha com un gra de sorra i com una casa.
 C|pla.urano|Urano gira tumbado, como una pelota que rueda.
@@ -9514,6 +9540,8 @@ C|dia|Haz girar la Tierra. En el lado que mira al Sol es de día. En el otro, de
 ~Fes girar la Terra. Al costat que mira el Sol és de dia. A l’altre, de nit.
 C|dia|Una vuelta entera dura 24 horas: eso es un día. La Tierra gira de oeste a este, y por eso el Sol sale por el este.
 ~Una volta sencera dura 24 hores: això és un dia. La Terra gira d’oest a est, i per això el Sol surt per l’est.
+C|vid.tierra|Así gira la Tierra, vista desde muy lejos. Son doce fotos hechas en un mismo día. ¿Encuentras África?
+~Així gira la Terra, vista des de molt lluny. Són dotze fotos fetes en un mateix dia. Trobes l’Àfrica?
 C|cie|Así vemos el Sol desde casa: sale por el este, a mediodía está alto y se pone por el oeste.
 ~Així veiem el Sol des de casa: surt per l’est, al migdia és alt i es pon per l’oest.
 Q||¿Por qué hay día y noche?|Porque la Tierra gira sobre sí misma|Porque el Sol se apaga|Porque la Luna tapa el Sol|Al girar, a veces miramos al Sol y a veces no.
@@ -9560,6 +9588,8 @@ C|fas.50|La Luna no tiene luz propia: refleja la del Sol. Cuando vemos toda la c
 ~La Lluna no té llum pròpia: reflecteix la del Sol. Quan veiem tota la cara il·luminada, hi ha lluna plena.
 C|fas.25|De una luna llena a la siguiente pasan unos 29 días y medio: casi un mes.
 ~D’una lluna plena a la següent passen uns 29 dies i mig: gairebé un mes.
+C|vid.luna|Un mes entero en ocho segundos: la luz crece y luego mengua.
+~Un mes sencer en vuit segons: la llum creix i després minva.
 Q||¿De dónde sale la luz de la Luna?|Del Sol|De la propia Luna|De la Tierra|La Luna refleja la luz del Sol, como un espejo.
 ~D’on surt la llum de la Lluna?|Del Sol|De la mateixa Lluna|De la Terra|La Lluna reflecteix la llum del Sol, com un mirall.
 Q||¿Cuánto pasa entre dos lunas llenas?|Casi un mes|Una semana|Un año|Pasan unos 29 días y medio.
@@ -9576,8 +9606,12 @@ D|A veces el Sol, la Luna y la Tierra se ponen en fila. ¡Entonces hay un eclips
 ~De vegades el Sol, la Lluna i la Terra es posen en fila. Aleshores hi ha un eclipsi!
 C|ecl.s|Eclipse de Sol: la Luna se pone delante y su sombra cae sobre la Tierra. Mueve la Luna.
 ~Eclipsi de Sol: la Lluna es posa al davant i la seva ombra cau sobre la Terra. Mou la Lluna.
+C|vid.eclsol|Busca el punto negro: es la sombra de la Luna, que corre sobre la Tierra. Quien está dentro se queda a oscuras unos minutos.
+~Busca el punt negre: és l’ombra de la Lluna, que corre sobre la Terra. Qui és a dins es queda a les fosques uns minuts.
 C|ecl.l|Eclipse de Luna: la Tierra se pone en medio y la Luna entra en su sombra. Se vuelve roja.
 ~Eclipsi de Lluna: la Terra es posa al mig i la Lluna entra a la seva ombra. Es torna vermella.
+C|vid.eclluna|La sombra de la Tierra tapa la Luna poco a poco, hasta que se pone roja.
+~L’ombra de la Terra tapa la Lluna a poc a poc, fins que es torna vermella.
 C|gaf|El eclipse de Luna se mira sin peligro. El de Sol, solo con gafas especiales de eclipse. El 2 de agosto de 2027 hay uno total en el sur de España.
 ~L’eclipsi de Lluna es mira sense perill. El de Sol, només amb ulleres especials d’eclipsi. El 2 d’agost de 2027 n’hi ha un de total al sud d’Espanya.
 Q|ecl.s|¿Qué eclipse es este?|De Sol|De Luna|La Luna está en medio y tapa el Sol.
@@ -10246,9 +10280,11 @@ QKIND.scdet = (box, q, done) => {
 // ----- Explorar: todos los esquemas para jugar cuando se quiera
 const EXP = scD({ astro:[['sis', 'Sistema solar'], ['fas', 'Fases de la Luna§Fases de la Lluna'], ['ecl.s', 'Eclipse de Sol§Eclipsi de Sol'], ['ecl.l', 'Eclipse de Luna§Eclipsi de Lluna'], ['est', 'Estaciones§Estacions'], ['dia', 'Día y noche§Dia i nit'], ['orb', 'Órbitas§Òrbites'], ['pes', '¿Cuánto pesas?§Quant peses?'], ['com', 'Cometa'], ['uni', 'Universo§Univers'], ['luz', 'Viaje de la luz§Viatge de la llum'], ['coh', 'Cohete§Coet']] });
 VIEWS.scexp = () => {
-  let k = EXP.astro[0][0]; app.innerHTML = `<div class="stack scex"><div><div class="mut small">Astronomía</div><h1 tabindex="-1">Explorar</h1></div><div class="card" id="scX"></div><div class="chips" role="radiogroup" aria-label="Dibujos">${EXP.astro.map(([q, t]) => `<button role="radio" data-q="${q}">${t}</button>`).join('')}</div></div>`;
+  const G = { dib:EXP.astro, vid:Object.keys(VCL).map(k => ['vid.' + k, VCL[k][0]]) }; let g = 'dib', k;
+  app.innerHTML = `<div class="stack scex scxp"><div class="scxh"><div><div class="mut small">Astronomía</div><h1 tabindex="-1">Explorar</h1></div><div class="seg scsg" role="radiogroup" aria-label="Qué quieres ver"><button role="radio" data-g="dib">Dibujos</button><button role="radio" data-g="vid">Vídeos</button></div></div><div class="card" id="scX"></div><div class="chips" role="radiogroup" aria-label="Dibujos"></div></div>`;
   const ve = () => { app.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-checked', b.dataset.q === k)); scMont(app.querySelector('#scX'), k); };
-  app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { k = b.dataset.q; hush(); ve(); }); ve();
+  const gr = x => { g = x; k = G[g][0][0]; app.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-checked', b.dataset.g === g)); app.querySelector('.scex .chips').innerHTML = G[g].map(([q, t]) => `<button role="radio" data-q="${q}">${t}</button>`).join(''); app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { k = b.dataset.q; hush(); ve(); }); ve(); };
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { hush(); gr(b.dataset.g); }); gr('dib');
 };
 const scTen = () => MIK.filter(k => (P.scm || {})[k]).length;
 VIEWS.sccol = () => {
@@ -10263,6 +10299,16 @@ VIEWS.sccol = () => {
 LESSONS.astro = scLee('astro', SCT_A); LESSONS.mine = scLee('mine', SCT_M);
 Object.assign(I18N.ca, { 'Sube si aciertas, baja si fallas':'Puja si encertes, baixa si falles', 'Suena la grabación que has puesto':'Sona la gravació que has posat', 'Sin voz ni otros instrumentos':'Sense veu ni altres instruments', 'La batería y la melodía':'La bateria i la melodia', 'Los demás instrumentos':'Els altres instruments', 'La toca la app':"La toca l'app", 'Un ritmo de fondo para tocar':'Un ritme de fons per tocar', 'La app los toca contigo':"L'app els toca amb tu", 'La app las toca contigo':"L'app les toca amb tu", 'Un «clic» para no perder el ritmo':'Un «clic» per no perdre el ritme',
   'La velocidad se adapta a ti: sube si aciertas y baja si fallas.':"La velocitat s'adapta a tu: puja si encertes i baixa si falles.", 'La velocidad la cambias tú, con los botones − y +.':'La velocitat la canvies tu, amb els botons − i +.', 'Suena la canción original.':'Sona la cançó original.', 'La canción original no suena.':'La cançó original no sona.', 'Ahora suena solo el bajo.':'Ara sona només el baix.', 'Vuelve la canción original.':'Torna la cançó original.', 'El metrónomo marca el ritmo con un «clic».':'El metrònom marca el ritme amb un «clic».', 'Sin clics: el ritmo lo llevas tú.':'Sense clics: el ritme el portes tu.', 'Una batería te acompaña de fondo.':"Una bateria t'acompanya de fons.", 'Sin batería de fondo.':'Sense bateria de fons.', 'Te ayudo: toco los acordes contigo.':"T'ajudo: toco els acords amb tu.", 'Los acordes los pones tú.':'Els acords els poses tu.', 'Te ayudo: toco las notas contigo.':"T'ajudo: toco les notes amb tu.", 'Las notas las pones tú.':'Les notes les poses tu.' });
+Object.assign(I18N.ca, { 'La mano derecha':'La mà dreta', 'Mira la mano':'Mira la mà', '✋ Mira la mano':'✋ Mira la mà', 'Cómo se mueve cada dedo, a tu velocidad':'Com es mou cada dit, a la teva velocitat', 'Animaciones':'Animacions', 'Como si te vieras en un espejo':'Com si et veiessis en un mirall', 'Despacio':'A poc a poc', 'Ver':'Veure', 'Ver otra vez':'Tornar a veure', 'dedo':'dit', 'hacia arriba':'cap amunt', 'hacia abajo':'cap avall',
+  'Dos dedos por turnos':'Dos dits per torns', 'La mano derecha camina: índice, medio, índice, medio. Nunca dos veces el mismo dedo.':'La mà dreta camina: índex, mitjà, índex, mitjà. Mai dues vegades el mateix dit.', 'La mano izquierda camina: índice, medio, índice, medio. Nunca dos veces el mismo dedo.':'La mà esquerra camina: índex, mitjà, índex, mitjà. Mai dues vegades el mateix dit.',
+  'El dedo pisa pegado a la barra metálica, sin ponerse encima. Así suena limpio y cuesta menos.':"El dit trepitja tocant la barra metàl·lica, sense posar-s'hi a sobre. Així sona net i costa menys.", 'Pisa con la yema, pegado a la barra metálica. Así suena limpio y cuesta menos.':'Trepitja amb el tou del dit, tocant la barra metàl·lica. Així sona net i costa menys.',
+  'Cada dedo cuida su traste. La mano no se mueve: solo bajan los dedos.':'Cada dit cuida el seu trast. La mà no es mou: només baixen els dits.', 'Índice y meñique hacen una pinza. La misma nota, grave y aguda.':'Índex i dit petit fan una pinça. La mateixa nota, greu i aguda.', 'La escala de Sol':"L'escala de Sol", 'Sube por tres cuerdas sin mover la mano. Mira qué dedo toca cada nota.':'Puja per tres cordes sense moure la mà. Mira quin dit toca cada nota.',
+  'La púa: abajo y arriba':'La pua: avall i amunt', 'La púa baja y sube sin parar. Muévela con la muñeca, no con todo el brazo.':'La pua baixa i puja sense parar. Mou-la amb el canell, no amb tot el braç.', 'De Mi menor a La menor':'De Mi menor a La menor', 'El medio y el anular bajan una cuerda juntos. El índice se une al final.':"El mitjà i l'anular baixen una corda junts. L'índex s'hi afegeix al final.",
+  'El rasgueo':'El rasgueig', 'La mano va y viene como un péndulo: abajo, abajo, arriba, abajo, arriba.':'La mà va i ve com un pèndol: avall, avall, amunt, avall, amunt.', 'Toca con el pulgar':'Toca amb el polze', 'El pulgar roza las cuerdas una a una, suave y siempre hacia abajo.':'El polze frega les cordes una a una, suau i sempre cap avall.',
+  'Casi todo son cuerdas al aire. Mira qué dedo baja en cada nota.':"Gairebé tot són cordes a l'aire. Mira quin dit baixa en cada nota.", 'De Do a La menor':'De Do a La menor', 'Un solo dedo cada vez: levanta el anular y baja el medio.':"Un sol dit cada vegada: aixeca l'anular i baixa el mitjà.",
+  'Un dedo por tecla':'Un dit per tecla', 'El pulgar es el 1 y el meñique el 5. La mano está redonda, como si guardara una pelota.':"El polze és l'1 i el dit petit, el 5. La mà està rodona, com si guardés una pilota.", 'Mantén la tecla':'Mantén la tecla', 'La nota suena mientras la tecla está abajo. No la sueltes antes de tiempo.':'La nota sona mentre la tecla és a baix. No la deixis anar abans d’hora.',
+  'Después del 3, el pulgar pasa por debajo y toca el Fa. Así la mano llega a todas las teclas.':'Després del 3, el polze passa per sota i toca el Fa. Així la mà arriba a totes les tecles.', 'El acorde de Do':"L'acord de Do", 'Tres dedos bajan a la vez: 1, 3 y 5. Los otros dos esperan arriba.':'Tres dits baixen alhora: 1, 3 i 5. Els altres dos esperen a dalt.', 'Una tecla negra':'Una tecla negra', 'El dedo 4 entra un poco en el teclado y toca el Fa sostenido.':'El dit 4 entra una mica al teclat i toca el Fa sostingut.' });
+Object.assign(I18N.ca, { 'Dibujos que se mueven y vídeos':'Dibuixos que es mouen i vídeos', 'Vídeos':'Vídeos', 'Qué quieres ver':'Què vols veure', 'Parar o seguir el vídeo':'Aturar o continuar el vídeo', 'El vídeo no se ha podido abrir.':"El vídeo no s'ha pogut obrir." });
 Object.assign(I18N.ca, { 'Astronomía':'Astronomia', 'Minerales':'Minerals', 'Ciencias':'Ciències', 'Explorar':'Explorar', 'Mi colección':'La meva col·lecció', '{#} de {#} minerales':'{#} de {#} minerals', '{#} de {#} descubiertos':'{#} de {#} descoberts', 'Por descubrir':'Per descobrir', 'Dibujos que se mueven':'Dibuixos que es mouen', 'Verdadero':'Cert', 'Falso':'Fals', '¡A jugar!':'A jugar!', 'Siguiente · {#} de {#}':'Següent · {#} de {#}', 'Mover el dibujo':'Moure el dibuix', 'Toca el dibujo.':'Toca el dibuix.', 'Arrástralo para girarlo.':'Arrossega’l per girar-lo.', 'Dibujos':'Dibuixos',
   'Un repaso de todo el nivel. Lo que falles volverá al final.':'Un repàs de tot el nivell. El que fallis tornarà al final.', 'El repaso final. ¡Aquí entra todo lo que has aprendido!':'El repàs final. Aquí entra tot el que has après!',
   '¿Qué planeta es este?':'Quin planeta és aquest?', '¿Cuál es la Tierra?':'Quina és la Terra?', '¿Cuál es Tierra?':'Quina és la Terra?', '¿Cuál es {}?':'Quin és {}?', '¿Cuál es: {}?':'Quin és: {}?', '¿Qué fase de la Luna es esta?':'Quina fase de la Lluna és aquesta?', '¿Qué constelación es?':'Quina constel·lació és?', '¿Qué mineral es este?':'Quin mineral és aquest?', '¿De qué color deja la raya?':'De quin color deixa la ratlla?', 'Su polvo es blanco, sea cual sea su color.':'La seva pols és blanca, sigui quin sigui el seu color.', 'Su raya es así: {}.':'La seva ratlla és així: {}.', '¿Cómo es su brillo?':'Com és la seva lluïssor?', 'Su brillo es así: {}.':'La seva lluïssor és així: {}.', '¿Quién raya a quién? Toca el que gana.':'Qui ratlla qui? Toca el que guanya.', 'Dureza {#} raya a dureza {#}.':'Duresa {#} ratlla duresa {#}.', '¿Qué mineral es? Lee las pistas.':'Quin mineral és? Llegeix les pistes.', 'Mineral misterioso. ¿Cuál es?':'Mineral misteriós. Quin és?', '¿Qué tipo de roca es?':'Quin tipus de roca és?', '¿Qué roca es esta?':'Quina roca és aquesta?',
@@ -10447,9 +10493,11 @@ Object.assign(VIEWS, {
     app.innerHTML = `<div class="stack">
       <div><div class="mut small">${COURSES[P.inst] || ''} · Entrenamiento</div><h1 tabindex="-1">Entrena el oído y el ritmo</h1></div>
       <button class="tile mday" id="mDay"><b>${today ? '✓ ' : ''}Entreno del día</b><small>${today ? '¡Hecho hoy! Puedes repetirlo.' : 'Seis ejercicios variados · más monedas'}</small></button>
+      ${MANOS[P.inst] ? '<button class="tile" id="mMano"><b>✋ Mira la mano</b><small>Cómo se mueve cada dedo, a tu velocidad</small></button>' : ''}
       <div class="grid2 txt2">${MTRAIN.map(l => `<button class="tile mtl" data-m="${l.id}"><b><span aria-hidden="true">${{ mt_agudo:'👂', mt_acorde:'🎹', mt_leer:'🎼', mt_donde:P.inst === 'piano' ? '🎹' : '🎸', mt_ritmo:'🥁', mt_mezcla:'⭐' }[l.id]}</span> ${l.t}</b><small>${l.k}</small><span class="mtst" aria-label="${P.done[l.id] || 0} de 3 estrellas">${'★'.repeat(P.done[l.id] || 0)}${'☆'.repeat(3 - (P.done[l.id] || 0))}</span></button>`).join('')}</div>
       <p class="mut small">${dn} de ${MTRAIN.length} hechos. Los ejercicios cambian cada vez.</p>
     </div>`;
+    const mM = app.querySelector('#mMano'); if (mM) mM.onclick = () => go('mano');
     app.querySelector('#mDay').onclick = () => openLesson(mDaily(), 'mtrain');
     app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => openLesson(MTRAIN.find(l => l.id === b.dataset.m), 'mtrain'));
   }
@@ -12077,6 +12125,105 @@ function seasonFX(host, sea) {
   cleanup.push(() => { cancelAnimationFrame(raf); cv.remove(); removeEventListener('resize', size); });
 }
 
+// ===== Mira la mano: animaciones de cómo se pone cada dedo, a la par con el sonido
+// Cada clip: base (el traste del índice), v (tiempos por minuto) y n, las notas. En mástil, cuerda.traste.dedo y quién la toca (i índice, m medio, p pulgar, d púa o mano hacia abajo, u hacia arriba); con @ un acorde.
+// En piano, tecla.dedo, juntas con +. *2: dura dos tiempos
+const MANO_AC = { Em:['Mi menor', [0, 2, 2, 0, 0, 0], [0, 2, 3, 0, 0, 0]], Am:['La menor', [-1, 0, 2, 2, 1, 0], [0, 0, 2, 3, 1, 0]], uC:['Do', [0, 0, 0, 3], [0, 0, 0, 3]], uAm:['La menor', [2, 0, 0, 0], [2, 0, 0, 0]], uF:['Fa', [2, 0, 1, 0], [2, 0, 1, 0]] };
+const MANOS = {
+  bajo:[
+    { id:'turno', t:'Dos dedos por turnos', x:'La mano derecha camina: índice, medio, índice, medio. Nunca dos veces el mismo dedo.', v:70, n:'4.0.0i 4.0.0m 4.0.0i 4.0.0m 3.0.0i 3.0.0m 3.0.0i 3.0.0m' },
+    { id:'tras', t:'Justo detrás del traste', x:'El dedo pisa pegado a la barra metálica, sin ponerse encima. Así suena limpio y cuesta menos.', base:2, v:55, n:'2.0.0i*2 2.2.1m*2 2.4.3i*2 2.2.1m*2' },
+    { id:'cuatro', t:'Un dedo por traste', x:'Cada dedo cuida su traste. La mano no se mueve: solo bajan los dedos.', v:60, n:'4.1.1i 4.2.2m 4.3.3i 4.4.4m 3.1.1i 3.2.2m 3.3.3i 3.4.4m' },
+    { id:'octava', t:'La octava', x:'Índice y meñique hacen una pinza. La misma nota, grave y aguda.', base:3, v:70, n:'4.3.1i 2.5.4m 4.3.1i 2.5.4m 3.3.1i 1.5.4m 3.3.1i 1.5.4m' },
+    { id:'escala', t:'La escala de Sol', x:'Sube por tres cuerdas sin mover la mano. Mira qué dedo toca cada nota.', base:2, v:66, n:'4.3.2i 4.5.4m 3.2.1i 3.3.2m 3.5.4i 2.2.1m 2.4.3i 2.5.4m*2' }],
+  guitarra:[
+    { id:'pua', t:'La púa: abajo y arriba', x:'La púa baja y sube sin parar. Muévela con la muñeca, no con todo el brazo.', v:70, n:'1.0.0d 1.0.0u 1.0.0d 1.0.0u 2.0.0d 2.0.0u 2.0.0d 2.0.0u' },
+    { id:'tras', t:'Justo detrás del traste', x:'Pisa con la yema, pegado a la barra metálica. Así suena limpio y cuesta menos.', v:55, n:'1.0.0d*2 1.1.1d*2 1.3.3d*2 1.1.1d*2' },
+    { id:'cuatro', t:'Un dedo por traste', x:'Cada dedo cuida su traste. La mano no se mueve: solo bajan los dedos.', v:60, n:'3.1.1d 3.2.2u 3.3.3d 3.4.4u 2.1.1d 2.2.2u 2.3.3d 2.4.4u' },
+    { id:'cambio', t:'De Mi menor a La menor', x:'El medio y el anular bajan una cuerda juntos. El índice se une al final.', v:60, n:'@Emd*2 @Emd*2 @Amd*2 @Amd*2' },
+    { id:'ras', t:'El rasgueo', x:'La mano va y viene como un péndulo: abajo, abajo, arriba, abajo, arriba.', v:76, n:'@Emd @Emd*.5 @Emu*.5 @Emd*.5 @Emu*.5 @Emd @Amd @Amd*.5 @Amu*.5 @Amd*.5 @Amu*.5 @Amd' }],
+  ukelele:[
+    { id:'pulgar', t:'Toca con el pulgar', x:'El pulgar roza las cuerdas una a una, suave y siempre hacia abajo.', v:66, n:'4.0.0p 3.0.0p 2.0.0p 1.0.0p 4.0.0p 3.0.0p 2.0.0p 1.0.0p' },
+    { id:'tras', t:'Justo detrás del traste', x:'Pisa con la yema, pegado a la barra metálica. Así suena limpio y cuesta menos.', v:55, n:'1.0.0p*2 1.2.2p*2 1.3.3p*2 1.2.2p*2' },
+    { id:'escala', t:'De Do a Do', x:'Casi todo son cuerdas al aire. Mira qué dedo baja en cada nota.', v:66, n:'3.0.0p 3.2.2p 2.0.0p 2.1.1p 2.3.3p 1.0.0p 1.2.2p 1.3.3p*2' },
+    { id:'cambio', t:'De Do a La menor', x:'Un solo dedo cada vez: levanta el anular y baja el medio.', v:60, n:'@uCd*2 @uCd*2 @uAmd*2 @uAmd*2' },
+    { id:'ras', t:'El rasgueo', x:'La mano va y viene como un péndulo: abajo, abajo, arriba, abajo, arriba.', v:76, n:'@uCd @uCd*.5 @uCu*.5 @uCd*.5 @uCu*.5 @uCd @uFd @uFd*.5 @uFu*.5 @uFd*.5 @uFu*.5 @uFd' }],
+  piano:[
+    { id:'cinco', t:'Un dedo por tecla', x:'El pulgar es el 1 y el meñique el 5. La mano está redonda, como si guardara una pelota.', v:66, n:'60.1 62.2 64.3 65.4 67.5 65.4 64.3 62.2 60.1*2' },
+    { id:'largo', t:'Mantén la tecla', x:'La nota suena mientras la tecla está abajo. No la sueltes antes de tiempo.', v:60, n:'60.1*2 64.3*2 67.5*4' },
+    { id:'pasa', t:'El pulgar pasa por debajo', x:'Después del 3, el pulgar pasa por debajo y toca el Fa. Así la mano llega a todas las teclas.', v:60, n:'60.1 62.2 64.3 65.1 67.2 69.3 71.4 72.5*2' },
+    { id:'acorde', t:'El acorde de Do', x:'Tres dedos bajan a la vez: 1, 3 y 5. Los otros dos esperan arriba.', v:60, n:'60.1 64.3 67.5 60.1+64.3+67.5 60.1+64.3+67.5*2' },
+    { id:'negra', t:'Una tecla negra', x:'El dedo 4 entra un poco en el teclado y toca el Fa sostenido.', v:60, n:'62.2 64.3 66.4 67.5 66.4 64.3 62.2*2' }]
+};
+const manoLee = (i, C) => { if (C.L) return C.L; let b = 0; return C.L = C.n.split(' ').map(w => { const [a, d] = w.split('*'), D = +d || 1, e = { b, d:D }; b += D;
+  if (i === 'piano') e.p = a.split('+').map(x => { const [m, f] = x.split('.').map(Number); return { m, f }; });
+  else { const r = a.slice(-1), S = INSTS[i].str, N = S.length; e.r = r; if (a[0] === '@') { const A = MANO_AC[a.slice(1, -1)]; e.ac = A[0]; e.p = A[1].map((t, k) => ({ s:N - k, t, f:A[2][k], m:S[k].m + t })).filter(x => x.t >= 0); } else { const [s, t, f] = a.slice(0, -1).split('.').map(Number); e.p = [{ s, t, f, m:S[N - s].m + t }]; } }
+  return e; }); };
+const manoFin = L => { const u = L[L.length - 1]; return u.b + u.d; };
+const MPIEL = '#e9b48c', MBOR = '#7a4a2c', MCU = ['#ff7aa8', '#ffd23a', '#ff9b5a', '#7db8ff', '#6fd68a', '#b27aff'], suav = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, mez = (a, b, t) => a + (b - a) * t;
+// Un dedo: del nudillo a la yema, con un punto medio que lo dobla
+const puntoG = (P, w, n, on, v) => `<circle cx="${r1(P[0])}" cy="${r1(P[1])}" r="${r1(w * .46)}" fill="${on ? '#ffd23a' : '#fff4ea'}" stroke="${MBOR}" stroke-width="1.5"/><text transform="translate(${r1(P[0])} ${r1(P[1] + (v ? -4 : 4))})${v ? ' scale(1 -1)' : ''}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1b1024" stroke="none">${n}</text>`;
+const dedoG = (P0, P1, P2, w, n, on, v) => { const d = `M${P0.map(r1)}Q${P1.map(r1)} ${P2.map(r1)}`; return `<path d="${d}" stroke="${MBOR}" stroke-width="${w + 3}"/><path d="${d}" stroke="${MPIEL}" stroke-width="${w}"/>` + (n ? puntoG(P2, w, n, on, v) : ''); };
+const r1 = v => Math.round(v * 10) / 10;
+function manoDib(i, C, b) {
+  const L = manoLee(i, C); let k = -1; L.forEach((e, j) => { if (e.b <= b + 1e-6) k = j; }); const e = L[Math.max(0, k)], q = L[Math.min(L.length - 1, k + 1)], sec = 60 / C.v, falta = q.b - b, T = Math.min(.45, e.d * .5), u = k < 0 ? 0 : q === e ? 0 : suav(1 - falta / T), dt = k < 0 ? 9 : b - e.b;
+  return (i === 'piano' ? manoPia : manoMas)(i, C, { e, q, u, dt, sec, ant:L[k - 1], ini:k < 0, fin:k >= 0 && b >= e.b + e.d - .02 });
+}
+function manoMas(i, C, { e, q, u, dt, sec, ini, fin }) {
+  const Z = !!P.zurdo, W = 340, X = v => Z ? W - v : v, S = INSTS[i].str, N = S.length, dy = N > 4 ? 15 : 23, y0 = 82, Y = s => y0 + (s - 1) * dy, yF = Y(N) + 12, base = C.base || 1, cw = 43, x0 = 34, wx = f => x0 + (f - base + 1) * cw, px = f => wx(f) - 13, xR = 286, tx = (x, y, t, o = '') => `<text transform="translate(${r1(X(x))} ${r1(y)}) scale(1 -1)" text-anchor="middle" ${o}>${t}</text>`;
+  let h = `<rect x="${X(Z ? 252 : x0 - 4)}" y="${y0 - 12}" width="222" height="${yF - y0 + 12}" rx="4" fill="#5b3a29"/><rect x="${X(Z ? 336 : 252)}" y="${y0 - 26}" width="84" height="${yF - y0 + 40}" rx="16" fill="${i === 'bajo' ? '#c2412d' : '#c98a4b'}"/>` + (i === 'bajo' ? `<rect x="${r1(X(xR) - 13)}" y="${y0 - 10}" width="26" height="${yF - y0 + 8}" rx="6" fill="#1b1024"/>` : `<circle cx="${X(xR)}" cy="${(y0 + Y(N)) / 2}" r="${(yF - y0) / 2}" fill="#2a1712"/>`);
+  for (let f = base - 1; f <= base + 4; f++) { h += `<path d="M${X(wx(f))} ${y0 - 12}V${yF}" stroke="${f ? '#d9d2c5' : '#fff8ee'}" stroke-width="${f ? 3 : 7}"/>`; if (f >= base) { h += tx(wx(f) - cw / 2, yF + 6, f, 'fill="#c9b9d6" font-size="13" font-weight="700"'); if ([3, 5, 7, 9].includes(f)) h += `<circle cx="${X(wx(f) - cw / 2)}" cy="${(y0 + Y(N)) / 2}" r="5" fill="#fff8ee55"/>`; } }
+  // Las cuerdas, que vibran desde donde se pisan
+  for (let s = 1; s <= N; s++) { const w = e.p.find(x => x.s === s), n = S[N - s], t = dt * sec, am = !ini && w && !fin ? 3.2 * Math.exp(-2.4 * t) * Math.sin(t * 46) : 0, a = w && w.t ? px(w.t) : wx(base - 1), g = 1 + (s - 1) * (N > 4 ? .45 : .8); h += `<path d="M${X(24)} ${Y(s)}H${X(a)}Q${r1(X((a + 336) / 2))} ${r1(Y(s) + am * 2)} ${X(336)} ${Y(s)}" fill="none" stroke="${!ini && w && !fin ? MCU[s - 1] : '#e8e0d2'}" stroke-width="${!ini && w && !fin ? g + 1.2 : g}"/>` + tx(12, Y(s) - 4.5, nm(n.m), `fill="${MCU[s - 1]}" font-size="12.5" font-weight="800"`); }
+  // La mano que pisa: entra por el lado de las cuerdas finas; el pulgar queda detrás del mástil
+  const mx = wx(base) + cw * 1.1, sitio = (ev, f) => { const w = ev.p.find(x => x.f === f); if (!w) return [px(base + f - 1), y0 - 17, 0]; const J = ev.p.filter(x => x.f && x.t === w.t).map(x => x.f).sort(); return [px(w.t) - (J.length - 1 - J.indexOf(f)) * 17, Y(w.s), 1]; };
+  h += `<path d="M${X(mx - 74)} -12Q${X(mx - 72)} 34 ${X(mx - 40)} 38H${X(mx + 72)}Q${X(mx + 92)} 30 ${X(mx + 88)} -12Z" fill="${MPIEL}" stroke="${MBOR}" stroke-width="2"/>`;
+  let d = '', pt = ''; [4, 3, 2, 1].forEach(f => { const A = sitio(e, f), B = sitio(q, f), x = mez(A[0], B[0], u), lev = Math.sin(Math.PI * u) * (A[2] || B[2] ? (A[2] && B[2] && A[0] === B[0] && A[1] === B[1] ? 0 : 7) : 0), y = mez(A[1], B[1], u) - lev, on = A[2] && u < .3 && !ini, kx = mx + (f - 2.5) * 33; d += `<g fill="none" stroke-linecap="round">${dedoG([X(kx), 26], [X((kx + x) / 2 + 4), mez(26, y, .45) - 6], [X(x), y], 18)}</g>`; pt += puntoG([X(x), y], 18, f, on, 1); }); h += d + pt;
+  // La mano que toca
+  const act = ini ? 9 : dt * sec, r = e.r, ys = e.p.map(x => Y(x.s)), lo = Math.max(...ys), hi = Math.min(...ys);
+  if (r === 'i' || r === 'm') { const yB = 226, F = (z, cx, n) => { const mio = !ini && r === z, sig = q.r === z, yo = mio ? ys[0] : Y(q.p[0].s), y = mio ? (act < .09 ? yo + mez(-6, 13, act / .09) : yo + mez(13, 9, Math.min(1, act * 2))) : yo - 7; return dedoG([X(cx + (z === 'i' ? 4 : 8)), 200], [X(cx + 10), mez(200, y, .5)], [X(cx), mio && sig ? mez(y, Y(q.p[0].s) - 6, u) : y], 17, n, mio && act < .35, 1); };
+    h += `<path d="M${X(262)} 240Q${X(258)} 200 ${X(282)} 192H${X(312)}Q${X(332)} 198 ${X(334)} 240Z" fill="${MPIEL}" stroke="${MBOR}" stroke-width="2"/><g fill="none" stroke-linecap="round">${F('m', 296, 'M')}${F('i', 273, 'I')}</g>`; }
+  else { const up = r === 'u', D = .13, m = 13, a = up ? hi - m : lo + m, z = up ? lo + m : hi - m, qs = q.p.map(x => Y(x.s)), sg = q.r === 'u' ? Math.min(...qs) - m : Math.max(...qs) + m, y = ini ? lo + m : act < D ? mez(a, z, act / D) : mez(z, sg, suav((dt - D / sec) / Math.max(.2, e.d - D / sec))), pul = r === 'p';
+    h += pul ? `<g fill="none" stroke-linecap="round">${dedoG([X(330), y + 46], [X(312), y + 26], [X(xR), y], 20, 'P', act < .3, 1)}</g>` : `<g fill="none" stroke-linecap="round">${i === 'guitarra' ? `<path d="M${X(xR)} ${r1(y)}L${X(xR + 9)} ${r1(y + 15)}L${X(xR + 20)} ${r1(y + 4)}Z" fill="#3fd1c0" stroke="#0d6d63" stroke-width="2" stroke-linejoin="round"/>` + dedoG([X(334), y + 62], [X(322), y + 26], [X(xR + 14), y + 11], 17) : dedoG([X(334), y + 62], [X(322), y + 20], [X(xR), y], 17)}</g>`;
+    const on = act < .45 && !ini; h += `<g transform="translate(${X(xR - 24)} ${y0 - 38})" opacity="${on ? 1 : .35}"><circle r="13" fill="${up ? '#7db8ff' : '#ffd23a'}"/><path d="${up ? 'M0 -7V7M-5 2L0 7L5 2' : 'M0 7V-7M-5 -2L0 -7L5 -2'}" stroke="#1b1024" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; }
+  return `<g transform="matrix(1 0 0 -1 0 216)">${h}</g>`;
+}
+const TBLA = [0, 2, 4, 5, 7, 9, 11];
+function manoPia(i, C, { e, q, u, dt, ant, ini, fin }) {
+  const w = 42, x0 = 2, neg = m => !TBLA.includes(pcOf(m)), cx = m => { const o = Math.floor((m - 60) / 12) * 7, p = pcOf(m); return neg(m) ? x0 + w * (o + TBLA.filter(t => t < p).length) : x0 + w * (o + TBLA.indexOf(p) + .5); };
+  const on = m => !ini && !fin && e.p.some(x => x.m === m); let h = '';
+  for (let m = 60; m <= 72; m++) if (!neg(m)) { const o = on(m); h += `<rect x="${cx(m) - w / 2 + 1}" y="${o ? 13 : 10}" width="${w - 2}" height="138" rx="6" fill="${o ? '#3fd1c0' : '#fffaf3'}"/>`; }
+  for (let m = 60; m <= 72; m++) if (neg(m)) { const o = on(m); h += `<rect x="${cx(m) - 12}" y="${o ? 13 : 10}" width="24" height="84" rx="4" fill="${o ? '#ff6a3d' : '#241633'}"/>`; }
+  const sit = (ev, f) => { const n = ev.p.find(x => x.f === f), a = ev.p[0]; if (n) return [cx(n.m), neg(n.m) ? 78 : f === 1 ? 134 : 116 - [0, 0, 6, 10, 6, 0][f], 1]; return [cx(a.m) + (f - a.f) * w, (f === 1 ? 142 : 126 - [0, 0, 6, 10, 6, 0][f]), 0]; };
+  // Al pasar el pulgar por debajo, la mano espera: primero llega el pulgar a su tecla y luego se corre la mano
+  const pal = ev => cx(ev.p[0].m) + (3 - ev.p[0].f) * w, bajo = (a, b) => a && b.p[0].f === 1 && a.p[0].f > 1 && b.p[0].m > a.p[0].m, pasa = bajo(e, q), viene = bajo(ant, e), s = viene ? suav((dt - .1) / .5) : 1, m0 = viene ? mez(pal(ant), pal(e), s) : pal(e), mx = pasa ? m0 : mez(m0, pal(q), u);
+  let pt = ''; const D = f => { const A = sit(e, f), B = sit(q, f); if (viene && f > 1) { const V = sit(ant, f); A[0] = mez(V[0], A[0], s); } if (pasa && f > 1) { B[0] = A[0]; if (A[2]) B[1] += 8; } const x = mez(A[0], B[0], u), y = mez(A[1], B[1], u) + (A[0] !== B[0] || A[2] !== B[2] ? Math.sin(Math.PI * u) * 6 : 0), pr = !ini && !fin && A[2] && u < .3, g = f === 1 ? 23 : 20; if (f === 1 && (pasa && u > .1 || viene && s < 1)) pt = puntoG([x, y], g, f, pr); return dedoG([mx + (f - 3) * 21, 206], [mez(mx + (f - 3) * 27, x, .6), mez(206, y, f === 1 ? .35 : .55)], [x, y], g, f, pr); };
+  h += `<g fill="none" stroke-linecap="round">${D(1)}</g><path d="M${r1(mx - 54)} 250Q${r1(mx - 64)} 192 ${r1(mx - 30)} 186H${r1(mx + 34)}Q${r1(mx + 58)} 192 ${r1(mx + 50)} 250Z" fill="${MPIEL}" stroke="${MBOR}" stroke-width="2"/><g fill="none" stroke-linecap="round">${[5, 4, 3, 2].map(D).join('')}</g>` + pt;
+  return h;
+}
+const manoDi = (i, e) => { const x = e.p[0]; if (i === 'piano') return e.p.length > 1 ? e.p.map(x => nm(x.m)).join(' + ') : `${nm(x.m)} · ${tr('dedo')} ${x.f}`; return e.ac ? `${tr(e.ac)} · ${tr(e.r === 'u' ? 'hacia arriba' : 'hacia abajo')}` : `${nm(x.m)} · ${x.t ? tr('traste ' + x.t) + ' · ' + tr(DEDOS[x.f]) : tr('al aire')}`; };
+// El reproductor: ver y parar, a su velocidad o despacio
+function manoMont(box, i, C) {
+  const L = manoLee(i, C), N = manoFin(L); let raf = 0, len = false, ult = 0;
+  box.innerHTML = `<div class="mano"><svg viewBox="0 0 340 220" role="img" aria-label="${C.t}"></svg><div class="mdi" aria-live="off"></div><div class="row"><button class="pri mve"></button><button class="sec mle" aria-pressed="false">Despacio</button></div></div>`;
+  const sv = box.querySelector('svg'), di = box.querySelector('.mdi'), ve = box.querySelector('.mve'), le = box.querySelector('.mle');
+  const pinta = b => { sv.innerHTML = manoDib(i, C, b); const k = L.filter(e => e.b <= b + 1e-6).length - 1, t = k < 0 || b >= N ? (i === 'piano' ? tr('La mano derecha') : tr('Como si te vieras en un espejo')) : manoDi(i, L[k]); if (di.dataset.t !== t) { di.dataset.t = t; di.textContent = t; } };
+  const para = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; audioCut(); ve.textContent = 'Ver otra vez'; pinta(-1); };
+  const pon = () => { hush(); audioCut(); const c = ctx(), s = 60 / (C.v * (len ? .5 : 1)), t0 = c.currentTime + .55; L.forEach(e => { const P = e.r === 'u' ? [...e.p].reverse() : e.p; P.forEach((x, k) => tone(x.m, t0 + e.b * s + (e.ac ? k * .022 * (len ? 2 : 1) : 0), Math.max(.3, e.d * s * .92), i, e.p.length > 1 ? .22 : .35)); }); ve.textContent = 'Parar';
+    const an = () => { if (!box.isConnected) { raf = 0; audioCut(); return; } const b = (c.currentTime - t0) / s, now = performance.now(); if (b >= N + .3) { para(); return; } if (now - ult > 30) { ult = now; pinta(b); } raf = requestAnimationFrame(an); }; cancelAnimationFrame(raf); raf = requestAnimationFrame(an); };
+  ve.textContent = 'Ver'; ve.onclick = () => raf ? para() : pon(); le.onclick = () => { len = !len; le.setAttribute('aria-pressed', len); if (raf) pon(); };
+  cleanup.push(() => { if (raf) { cancelAnimationFrame(raf); raf = 0; audioCut(); } }); pinta(-1); return { para };
+}
+const manoLado = t => P.zurdo && isFret(P.inst) ? t.replace(/mano derecha/g, 'mano izquierda') : t;
+VIEWS.mano = arg => {
+  const L = MANOS[P.inst] || MANOS.bajo; let k = Math.max(0, L.findIndex(c => c.id === (arg || {}).id)), M = null;
+  app.innerHTML = `<div class="stack mnv"><div><div class="mut small">${instName()}</div><h1 tabindex="-1">Mira la mano</h1></div><div class="card manoc"><div id="mnB"></div><p id="mnX"></p></div><div class="chips" role="radiogroup" aria-label="Animaciones">${L.map((c, j) => `<button role="radio" data-c="${j}">${c.t}</button>`).join('')}</div></div>`;
+  const ve = () => { if (M) M.para(); app.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-checked', +b.dataset.c === k)); M = manoMont(app.querySelector('#mnB'), P.inst, L[k]); app.querySelector('#mnX').textContent = manoLado(L[k].x); hush(); speak(tr(manoLado(L[k].x))); };
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { k = +b.dataset.c; ve(); }); ve();
+};
+// En las lecciones, cada animación va detrás del párrafo que la explica
+[['bajo', 'b1', 'alternando los dedos', 'turno'], ['bajo', 'bx1', 'justo detrás del traste', 'tras'], ['bajo', 'b2_1', 'Cada dedo se encarga', 'cuatro'], ['bajo', 'b3_1', 'con el índice y la aguda', 'octava'], ['guitarra', 'g1', 'con una <b>púa', 'pua'], ['guitarra', 'g1', 'justo detrás del traste', 'tras'], ['guitarra', 'g7', 'Practica el cambio', 'cambio'],
+  ['ukelele', 'u6', 'alterna Do y La menor', 'cambio'], ['piano', 'p3', 'Coloca el pulgar', 'cinco'], ['piano', 'p3_4', 'pulgar por debajo', 'pasa']].forEach(([i, id, x, mano]) => { const l = LESSONS[i].find(l => l.id === id), k = l ? l.blocks.findIndex(b => b.p && b.p.includes(x)) : -1; if (k < 0) return; let j = k + 1; while (l.blocks[j] && !l.blocks[j].p) j++; l.blocks.splice(j, 0, { p:MANOS[i].find(c => c.id === mano).x }, { mano }); });
 VIEWS.path = () => {
   const L = lessonList(), nx = nextLesson(), lvls = [...new Set(L.map(levelOf))], kid = curProf().kind === 'nino';
   P.chest = P.chest || {};
