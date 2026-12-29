@@ -31,7 +31,7 @@ open('res/values/repo.xml', 'w', encoding='utf-8').write(
 PY
 
 rm -rf build && mkdir -p build/classes build/dex build/gen assets
-cp ../index.html ../bajo.bin ../licencia-spleeter.txt assets/
+cp ../index.html ../bajo.bin ../licencia-spleeter.txt ../licencia-playwrite.txt assets/
 rm -rf assets/clips && cp -r ../clips assets/clips
 rm -rf assets/musica && cp -r ../musica assets/musica
 "$BT/aapt2" compile --dir res -o build/res.zip

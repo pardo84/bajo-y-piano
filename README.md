@@ -27,7 +27,7 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 
 - **Repaso espaciado** de matemáticas, inglés y ajedrez: lo fallado vuelve a 1, 3, 7 y 16 días.
 - **Corregir los fallos**: al acabar la lección se repiten los ejercicios fallados, en rondas, hasta que todos salen bien.
-- **Aprender a leer**, en castellano y en catalán: 8 niveles, de las vocales a los cuentos. Escucha con el micrófono, marca las palabras falladas y explica trucos.
+- **Aprender a leer**, en castellano y en catalán: 19 niveles: vocales, consonantes, letra de palo, ligada e imprenta, y de ahí a los cuentos y los textos de 18 años. Escucha con el micrófono, marca las palabras falladas y explica trucos.
 - **ACTIC de nivel medio**, en catalán: 19 temas, 247 preguntas propias y simulacros de 60 preguntas en 100 minutos. No es un curso oficial.
 - **Bienvenida** la primera vez: idioma, usuario, cursos, personaje, puntos y ajustes. Se puede volver a ver desde «Usuarios».
 - **Control de tiempo** por usuario: límite diario, horario, tiempo extra y PIN de mayores.
