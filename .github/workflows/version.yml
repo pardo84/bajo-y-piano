@@ -33,7 +33,7 @@ jobs:
         run: node tests/chess.test.js
 
       - name: Probar las partituras y las licencias
-        run: node tests/partitura.test.mjs && node tests/pdf.test.mjs && node tests/licencia.test.mjs && node tests/racha.test.mjs && node tests/bajo.test.mjs && node tests/cuadra.test.mjs && node tests/biblioteca.test.mjs && node tests/leer.test.mjs
+        run: node tests/partitura.test.mjs && node tests/pdf.test.mjs && node tests/licencia.test.mjs && node tests/racha.test.mjs && node tests/bajo.test.mjs && node tests/cuadra.test.mjs && node tests/biblioteca.test.mjs && node tests/leer.test.mjs && node tests/ingles.test.mjs
 
       - name: Herramientas de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
