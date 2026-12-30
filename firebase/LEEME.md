@@ -4,7 +4,11 @@ Las cuentas usan **Firebase**, el servicio de Google para guardar datos y para e
 
 Hasta que no se da el último paso, la app sigue como siempre: sin cuentas.
 
-Los menús de Firebase cambian de sitio de vez en cuando. Si no encuentras uno, usa el buscador de la consola.
+Los menús de Firebase cambian de sitio de vez en cuando. Si no encuentras uno, usa estos enlaces o el buscador de la consola:
+
+- [Método de acceso](https://console.firebase.google.com/project/_/authentication/providers)
+- [Firestore](https://console.firebase.google.com/project/_/firestore)
+- [Configuración del proyecto](https://console.firebase.google.com/project/_/settings/general)
 
 ## 1. Crear el proyecto
 
