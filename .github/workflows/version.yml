@@ -28,6 +28,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Con las cuentas puestas, si al proyecto de Firebase le falta algo nadie podría entrar: mejor que no salga
+      - name: Comprobar el proyecto de Firebase
+        env:
+          FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
+        run: |
+          if [ -z "$FIREBASE_JSON" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Falta el secreto FIREBASE_JSON (Settings > Secrets and variables > Actions): sin él no hay cuentas que probar."
+            exit 1
+          fi
+          python3 android/google/google.py comprueba
+
       - name: Probar la detección de notas
         run: node tests/pitch.test.js && node tests/escucha.test.mjs && node tests/altavoz.test.mjs && node tests/acordes.test.mjs
 
@@ -36,12 +47,6 @@ jobs:
 
       - name: Probar las partituras y las licencias
         run: node tests/partitura.test.mjs && node tests/pdf.test.mjs && node tests/licencia.test.mjs && node tests/racha.test.mjs && node tests/bajo.test.mjs && node tests/cuadra.test.mjs && node tests/biblioteca.test.mjs && node tests/leer.test.mjs && node tests/ingles.test.mjs
-
-      # Con las cuentas puestas, si al proyecto de Firebase le falta algo nadie podría entrar: mejor que no salga
-      - name: Comprobar el proyecto de Firebase
-        env:
-          FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
-        run: python3 android/google/google.py comprueba
 
       - name: Herramientas de Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
