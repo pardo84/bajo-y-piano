@@ -1,7 +1,7 @@
 // Pruebas de las pantallas de las cuentas: registro, Google, recuperar la contraseña, licencia, administración e idioma.
 //   NO_PROXY=127.0.0.1 node tests/cuentas/pantallas.mjs [texto]     con texto, solo las pruebas que lo llevan en el nombre
 import { commit, pon, quita, get, j, correos, persona, AUTH, PR } from './base.mjs';
-import { corre, dispositivo, duerme, igual, vale, invitada, entra, estrena, otro, todoAqui, doc, nube, enNube, xp } from './comun.mjs';
+import { corre, dispositivo, duerme, igual, vale, invitada, entra, estrena, otro, todoAqui, doc, nube, enNube, xp, VEZ } from './comun.mjs';
 const hoy = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }, hace = d => new Date(Date.now() - d * 864e5);
 const texto = async D => (await D.txt()).replace(/\s+/g, ' ');
 const dice = async (T, D, t, re, ms = 6000) => { const t0 = Date.now(); let x = ''; while (Date.now() - t0 < ms) { x = await texto(D); if (re.test(x)) return vale(T, t, true); await duerme(80); } igual(T, t, x.slice(0, 400), String(re)); };
@@ -18,15 +18,15 @@ let na = 0; async function jefe() { const m = `jefe${++na}@example.com`; await p
 
 const P = {
   async 'registrarse desde cero'(T) {
-    const D = await dispositivo(); await D.es('Iniciar sesión'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'sin correo', /Ese correo no parece completo/); await D.pon('m', 'mal@correo'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'correo a medias', /Ese correo no parece completo/);
-    await D.pon('m', ' Nuria.Reg@Example.com '); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'sin contraseña', /Escribe la contraseña/); await D.pon('p', 'loquesea1'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'no existe', /El correo o la contraseña no son correctos/);
-    await D.toca('Regístrate'); await D.es('Crear cuenta'); igual(T, 'el correo ya escrito se queda', await D.p.inputValue('#cu_m'), 'Nuria.Reg@example.com'.replace('example', 'Example').trim());
+    const m = `nuria.${VEZ}@example.com`, D = await dispositivo(); await D.es('Iniciar sesión'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'sin correo', /Ese correo no parece completo/); await D.pon('m', 'mal@correo'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'correo a medias', /Ese correo no parece completo/);
+    await D.pon('m', ` ${m.replace('nuria', 'Nuria').replace('example', 'Example')} `); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'sin contraseña', /Escribe la contraseña/); await D.pon('p', 'loquesea1'); await D.toca('Entrar', 'button[type=submit]'); await dice(T, D, 'no existe', /El correo o la contraseña no son correctos/);
+    await D.toca('Regístrate'); await D.es('Crear cuenta'); igual(T, 'el correo ya escrito se queda', (await D.p.inputValue('#cu_m')).toLowerCase(), m);
     await D.toca('Crear cuenta', 'button[type=submit]'); await dice(T, D, 'sin nombre', /Escribe tu nombre/); await D.pon('n', 'Núria'); await D.pon('p', 'corta'); await D.pon('q', 'corta'); await D.toca('Crear cuenta', 'button[type=submit]'); await dice(T, D, 'contraseña corta', /8 letras o números, o más/);
     await D.pon('p', 'secreta123'); await D.pon('q', 'secreta124'); await D.toca('Crear cuenta', 'button[type=submit]'); await dice(T, D, 'no coinciden', /Las dos contraseñas no son iguales/);
     await D.p.click('.nbo'); igual(T, 'el ojo enseña las dos', [await D.p.getAttribute('#cu_p', 'type'), await D.p.getAttribute('#cu_q', 'type')], ['text', 'text']); await D.pon('q', 'secreta123'); await D.toca('Crear cuenta', 'button[type=submit]'); await D.es('Confirma tu correo');
-    await D.toca('Ya lo he confirmado'); await dice(T, D, 'aún sin confirmar', /Aún no está confirmado/); await D.toca('Enviar otra vez'); await dice(T, D, 'otro correo', /Enviado otra vez/); let c = await correos('nuria.reg@example.com'); igual(T, 'dos correos', c.length, 2);
+    await D.toca('Ya lo he confirmado'); await dice(T, D, 'aún sin confirmar', /Aún no está confirmado/); await D.toca('Enviar otra vez'); await dice(T, D, 'otro correo', /Enviado otra vez/); const c = await correos(m); igual(T, 'dos correos', c.length, 2);
     // Cierra la app y la abre: sigue donde estaba, y al confirmar pasa sola
-    await D.abre(); await D.es('Confirma tu correo'); await commit('owner', pon('accesos/nuria.reg@example.com', { cuenta:'cuentanuria1', alta:1 })); await fetch(c[1].oobLink); await D.es('Antes de empezar', 12000); await D.toca('Soy madre'); await D.es('¿Quién va a aprender?');
+    await D.abre(); await D.es('Confirma tu correo'); await commit('owner', pon('accesos/' + m, { cuenta:'cuentanuria1', alta:1 })); await fetch(c[1].oobLink); await D.es('Antes de empezar', 12000); await D.toca('Soy madre'); await D.es('¿Quién va a aprender?');
     igual(T, 'con su nombre', (await nube('cuentanuria1')).nombre, 'Núria'); igual(T, 'sin elegir idioma otra vez', (await texto(D)).includes('Paso 1 de 7'), true); igual(T, 'sin errores', D.er, []); await D.x.close();
   },
   async 'correo mal escrito y correo repetido'(T) {
@@ -41,11 +41,11 @@ const P = {
     const F = await dispositivo(); await F.toca('¿Has olvidado la contraseña?'); await F.pon('m', 'nadie@example.com'); await F.toca('Enviarme el enlace'); await F.es('Mira tu correo'); vale(T, 'no se dice si existe', /Si hay una cuenta con nadie@example.com/.test(await texto(F))); igual(T, 'sin errores', [...D.er, ...E.er, ...F.er], []); await F.x.close();
   },
   async 'perdí el correo: pasar la cuenta a otro'(T) {
-    const u = await invitada('rita'), A = await dispositivo(), m2 = 'rita.nueva@example.com'; await estrena(A, u, 'Rita'); await A.juega(21, 'b1'); await A.sube(); await A.x.close();
+    const u = await invitada('rita'), A = await dispositivo(), m2 = `rita.nueva.${VEZ}@example.com`; await estrena(A, u, 'Rita'); await A.juega(21, 'b1'); await A.sube(); await A.x.close();
     const D = await dispositivo(); await D.toca('¿Has olvidado la contraseña?'); await D.toca('Ya no tengo ese correo'); await D.toca('Crear cuenta con el correo nuevo'); await D.es('Crear cuenta'); vale(T, 'pide el nuevo', /Usa tu correo nuevo/.test(await texto(D))); await D.pon('n', 'Rita'); await D.pon('m', m2); await D.pon('p', 'secreta123'); await D.pon('q', 'secreta123'); await D.toca('Crear cuenta', 'button[type=submit]'); await D.es('Confirma tu correo');
     await fetch((await correos(m2))[0].oobLink); await D.toca('Ya lo he confirmado').catch(() => {}); await D.es('Pasar mi cuenta a este correo'); await D.pon('o', m2); await D.toca('Pedir el cambio'); await dice(T, D, 'no vale el mismo', /Escribe el correo que usabas antes/); await D.pon('o', u.m.toUpperCase()); await D.toca('Pedir el cambio'); await dice(T, D, 'pedido', /Cambio pedido/); const p = await doc('peticiones/' + m2); igual(T, 'la petición', [p.tipo, p.viejo, p.nombre], ['cambio', u.m, 'Rita']);
     // Quien administra lo comprueba y lo acepta
-    const J = await dispositivo({ w:412 }), jm = await jefe(); await entra(J, jm); await J.es('Antes de empezar'); await J.toca('Soy madre'); await J.es('¿Quién va a aprender?'); await J.toca('Saltar'); await J.sube(); await cuenta(J); await J.toca('Abrir', '#cuA'); await dice(T, J, 'avisa de comprobarlo', /Pide pasar a este correo la cuenta de rita\d+@example.com Antes de aceptar, habla con esa persona/); await J.toca('Es quien dice, pasar la cuenta'); await J.toca('¿Seguro?'); await dice(T, J, 'hecho', /No hay peticiones/);
+    const J = await dispositivo({ w:412 }), jm = await jefe(); await entra(J, jm); await J.es('Antes de empezar'); await J.toca('Soy madre'); await J.es('¿Quién va a aprender?'); await J.toca('Saltar'); await J.sube(); await cuenta(J); await J.toca('Abrir', '#cuA'); await dice(T, J, 'avisa de comprobarlo', /Pide pasar a este correo la cuenta de rita\w+@example.com Antes de aceptar, habla con esa persona/); await J.toca('Es quien dice, pasar la cuenta'); await J.toca('¿Seguro?'); await dice(T, J, 'hecho', /No hay peticiones/);
     await D.toca('Mirar otra vez'); await todoAqui(D); await D.toca('Empezar'); await D.quieto(); igual(T, 'su cuenta, con todo', await xp(D, 'Rita'), 21); igual(T, 'el correo viejo ya no entra', await doc('accesos/' + u.m), null); await D.sube(); igual(T, 'la cuenta lleva el correo nuevo', (await nube(u.c)).correo, m2); igual(T, 'sin errores', [...A.er, ...D.er, ...J.er], []); await D.x.close(); await J.x.close();
   },
   async 'entrar con Google'(T) {
