@@ -2,7 +2,7 @@
 
 Las cuentas usan **Firebase**, el servicio de Google para guardar datos y para entrar con correo o con Google. Hay que crear el proyecto **una sola vez**. Son unos 20 minutos, mejor en un ordenador. Con el plan gratuito basta para 50 familias y no pide tarjeta.
 
-Hasta que no se da el último paso, la app sigue como siempre: sin cuentas.
+Hasta que no se da el último paso, la app sigue como siempre: sin cuentas. Después, la cuenta es [opcional](#cuenta-opcional-u-obligatoria) hasta que se decida lo contrario.
 
 Los menús de Firebase cambian de sitio de vez en cuando. Si no encuentras uno, usa estos enlaces o el buscador de la consola:
 
@@ -53,9 +53,22 @@ La siguiente versión ya sale con cuentas. Antes de compilar, GitHub pregunta a 
 
 No subas `google-services.json` al repositorio, que es público.
 
-## Probarlo antes de que llegue a todos
+## Cuenta opcional u obligatoria
 
-La rama `prueba` saca una **versión de prueba**: los móviles no la ofrecen y se instala a mano desde *Releases*. Instálala en tu móvil, entra con tu correo e invita a las familias desde **Usuarios > Cuenta > Administración**. Cuando todo vaya bien, los cambios pasan a `main` y la versión llega a todos.
+Lo dice una etiqueta al principio de `index.html`:
+
+```html
+<meta name="app-cuenta" content="opcional">
+```
+
+- **`opcional`**, como está ahora: quien no tiene cuenta sigue igual que siempre. Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida si la app está recién instalada. Los usuarios que ya había en el móvil pasan a la cuenta con todo su progreso.
+- **`obligatoria`**: la app se abre en «Iniciar sesión» y no se puede usar sin cuenta. Los usuarios de cada móvil siguen ahí y pasan a la cuenta al entrar.
+
+Antes de hacerla obligatoria, entra con tu correo e invita a las familias desde **Usuarios > Tu cuenta > Administración**. Quien no esté invitado se quedaría fuera.
+
+## Probar algo antes de que llegue a todos
+
+La rama `prueba` saca una **versión de prueba**: los móviles no la ofrecen y se instala a mano desde *Releases*. Cuando todo va bien, los cambios pasan a `main` y la versión llega a todos.
 
 ## Quién puede entrar
 

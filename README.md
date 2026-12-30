@@ -33,7 +33,7 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Bienvenida** la primera vez: idioma, usuario, cursos, personaje, puntos y ajustes. Se puede volver a ver desde «Usuarios».
 - **Control de tiempo** por usuario: límite diario, horario, tiempo extra y PIN de mayores.
 - **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
-- **Cuentas** (si se activan): se entra con Google o con correo y contraseña, y los perfiles, el progreso, la configuración y la licencia van con la cuenta a todos sus dispositivos.
+- **Cuentas** (si se activan; opcionales): se entra con Google o con correo y contraseña, y los perfiles, el progreso, la configuración y la licencia van con la cuenta a todos sus dispositivos.
 - **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 
 ## Cómo sale una versión nueva
@@ -110,7 +110,8 @@ Los pasos para activarlas están en [firebase/LEEME.md](firebase/LEEME.md). Sin 
 
 Con las cuentas activadas:
 
-- Hay que entrar siempre, con Google o con correo y contraseña. El idioma se toma del dispositivo y se puede cambiar en esa misma ventana.
+- Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida, con Google o con correo y contraseña. El idioma se toma del dispositivo y se puede cambiar en esa misma ventana.
+- Ahora es opcional: sin cuenta, la app va como siempre. Para que haya que entrar siempre, se cambia una etiqueta: [firebase/LEEME.md](firebase/LEEME.md#cuenta-opcional-u-obligatoria).
 - Solo entra quien está invitado. Quien administra invita, da días de licencia y pasa una cuenta a otro correo desde la propia app.
 - Al entrar en un dispositivo nuevo se baja todo. Si se juega en dos a la vez, o sin conexión, los puntos se suman. Se puede jugar 7 días seguidos sin conexión.
 - La licencia va con la cuenta: no hace falta ningún código. Los de un móvil siguen valiendo en ese móvil.

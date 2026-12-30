@@ -8,11 +8,12 @@ const { chromium } = createRequire(import.meta.url)('playwright'), RAIZ = new UR
 const TIPO = { '.html':'text/html', '.bin':'application/octet-stream', '.txt':'text/plain' };
 let B = null, S = null;
 export async function empieza() {
-  // La app se sirve como la dejaría android/build.sh con un proyecto de Firebase
-  const html = fs.readFileSync(RAIZ + 'index.html', 'utf8').replace(/<meta name="app-nube"[^>]*>/, `<meta name="app-nube" content="${PR}" data-k="clave" data-w="web.apps.googleusercontent.com">`);
+  // La app se sirve como la dejaría android/build.sh con un proyecto de Firebase, con la cuenta obligatoria (index.html) y opcional (opcional.html)
+  const tal = fs.readFileSync(RAIZ + 'index.html', 'utf8').replace(/<meta name="app-nube"[^>]*>/, `<meta name="app-nube" content="${PR}" data-k="clave" data-w="web.apps.googleusercontent.com">`), con = c => tal.replace(/<meta name="app-cuenta"[^>]*>/, `<meta name="app-cuenta" content="${c}">`);
+  const html = { 'index.html':con('obligatoria'), 'opcional.html':con('opcional') };
   S = http.createServer((q, r) => {
     const f = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
-    if (f === 'index.html') { r.writeHead(200, { 'Content-Type':'text/html' }); return r.end(html); }
+    if (html[f]) { r.writeHead(200, { 'Content-Type':'text/html' }); return r.end(html[f]); }
     if (f.includes('..') || !fs.existsSync(RAIZ + f)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type':TIPO[path.extname(f)] || 'text/plain' }); fs.createReadStream(RAIZ + f).pipe(r);
   });
@@ -20,10 +21,10 @@ export async function empieza() {
 }
 export async function acaba() { await B.close(); S.close(); }
 const HOSTS = { 'identitytoolkit.googleapis.com':`${AUTH}/identitytoolkit.googleapis.com`, 'securetoken.googleapis.com':`${AUTH}/securetoken.googleapis.com`, 'firestore.googleapis.com':FS };
-// movil: { id, nombre, google (correo con el que entra; o «cancela», «nunca» o «falla …»), dias (licencia antigua) }, o null para un navegador sin Android. ls: lo que ya había guardado
-export async function dispositivo({ w = 360, h = 720, lang = 'es-ES', movil = {}, ls = null, escala = 1 } = {}) {
+// libre: con la cuenta opcional; D.libre se puede cambiar antes de volver a abrir. movil: { id, nombre, google (correo con el que entra; o «cancela», «nunca» o «falla …»), dias (licencia antigua; -1, caducada), prueba (días de prueba del móvil) }, o null para un navegador sin Android. ls: lo que ya había guardado
+export async function dispositivo({ w = 360, h = 720, lang = 'es-ES', movil = {}, ls = null, escala = 1, libre = false } = {}) {
   const x = await B.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:escala, hasTouch:true, isMobile:true, locale:lang, reducedMotion:'reduce' });
-  const D = { x, er:[], red:true, pierde:null, antes:null, falsa:null, pide:0, vuelo:0, ult:0, log:[], docs:0 };
+  const D = { x, er:[], red:true, pierde:null, antes:null, falsa:null, pide:0, vuelo:0, ult:0, log:[], docs:0, libre };
   await x.route(/fonts\.(googleapis|gstatic)\.com|api\.github\.com|raw\.githubusercontent/, r => r.abort());
   await x.route(/https:\/\/(identitytoolkit|securetoken|firestore)\.googleapis\.com\//, async r => {
     const q = r.request(), u = new URL(q.url()), que = u.pathname.split(':').pop(); D.pide++; D.vuelo++; D.log.push(que);
@@ -41,16 +42,16 @@ export async function dispositivo({ w = 360, h = 720, lang = 'es-ES', movil = {}
   });
   if (movil) await x.addInitScript(M => {
     window.AndroidApp = {
-      licState:() => JSON.stringify({ id:M.id, free:0, had:!!M.dias, left:M.dias || 0, until:0 }), devName:() => M.nombre || 'OPPO A80', googleOk:() => !!M.google, shareMsg:t => { window.__mensaje = t; },
+      licState:() => JSON.stringify({ id:M.id, free:M.prueba || 0, had:!!M.dias, left:Math.max(0, M.dias || 0), until:0 }), devName:() => M.nombre || 'OPPO A80', googleOk:() => !!M.google, shareMsg:t => { window.__mensaje = t; },
       googleIn:() => { if (M.google === 'nunca') return; const no = /^(cancela$|falla )/.test(M.google); setTimeout(() => window.__google(no ? null : JSON.stringify({ sub:'g-' + M.google, email:M.google, email_verified:true, name:M.gn || 'Persona de Google' }), no ? M.google : null), 30); }
     };
   }, { id:'M' + Math.random().toString(36).slice(2, 9).toUpperCase(), ...movil });
-  await x.addInitScript(L => { if (L && !localStorage.getItem('puesto')) { localStorage.setItem('puesto', '1'); Object.entries(L).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))); } }, ls);
-  const url = `http://localhost:${S.address().port}/index.html`;
+  const url = `http://localhost:${S.address().port}/`;
+  if (ls) { const p = await x.newPage(); await p.goto(url + 'nada'); await p.evaluate(L => Object.entries(L).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))), ls); await p.close(); }
   D.abre = async () => {
     if (D.p) await D.p.close(); D.p = await x.newPage(); D.p.on('pageerror', e => D.er.push(e.message));
     D.p.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|404|Failed to load|400 \(|403 \(/.test(m.text())) D.er.push('consola: ' + m.text()); });
-    await D.p.goto(url); await D.p.waitForSelector('#app h1, #app .hud, #app .nb', { timeout:15000 }); return D;
+    await D.p.goto(`${url}${D.libre ? 'opcional' : 'index'}.html`); await D.p.waitForSelector('#app h1, #app .hud, #app .nb', { timeout:15000 }); return D;
   };
   D.txt = () => D.p.evaluate(() => document.getElementById('app').innerText);
   D.h1 = () => D.p.evaluate(() => { const h = document.querySelector('#app h1'); return h ? h.innerText : ''; });

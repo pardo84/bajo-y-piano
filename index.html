@@ -8,6 +8,7 @@
 <meta name="claude:search" content="Lolalá: app familiar para aprender en casa. Cursos de bajo, guitarra, ukelele, piano, ajedrez, matemáticas, inglés, lectura en español y catalán, y ACTIC, con varios usuarios y el progreso de cada uno. En música, la partitura avanza y cada nota se marca según la toques bien, a destiempo o mal; incluye afinador, ensayo con canciones e importar un MP3 para sacar la tablatura solo del bajo. Lola, una profe dibujada, explica cada lección en español o catalán. Se parece a Yousician y a Duolingo.">
 <meta name="app-version" content="1.0.44" data-serial="BP-261224-0044" data-code="44" data-repo="">
 <meta name="app-nube" content="" data-k="" data-w="">
+<meta name="app-cuenta" content="opcional">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
 <style>
@@ -705,7 +706,7 @@ body.nbB{background:radial-gradient(120% 60% at 50% 0,#4a2a86,var(--bg) 75%) no-
 .nbz{border-color:var(--red)}.nbh{text-align:center;max-width:440px;margin:0 auto}.nbn .nbc{text-align:left}.nbn .nbc h1{text-align:center}
 .nbq{display:block}.nbq summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer}.nbq summary small{color:var(--mut);text-align:right;white-space:nowrap}.nbq[open] summary{margin-bottom:8px}.nbq>.row{margin-top:12px}.nbq .nbr+.nbr{padding-top:4px;margin-top:4px}
 .nb1,.nb2{display:contents}
-@media(orientation:landscape) and (max-height:560px){.nb{max-width:none}.nb1,.nb2{display:grid;gap:8px;align-content:start}.nb2{position:sticky;top:10px;align-self:start}.nb:not(.nbn){display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;background:var(--card);border-radius:22px;padding:8px 16px 14px}.nb:not(.nbn) .nbc{display:contents}.nb:not(.nbn) :is(.nbt,h1,.nb1){grid-column:1}.nb:not(.nbn) .nb2{grid-column:2;grid-row:1/span 3;padding-top:6px}.nb:not(.nbn) h1{font-size:22px;padding:2px 0 4px}.nbn .nbc{grid-template-columns:1fr 1fr;gap:10px 24px}.nbn .nbc h1{grid-column:1/-1}.nbl{width:62px;height:62px;margin-bottom:0}.nbi{margin-bottom:0}.nbh{max-width:none}.nbh .lilola{width:84px;height:84px}}
+@media(orientation:landscape) and (max-height:560px){.nb{max-width:none}.nb1,.nb2{display:grid;gap:8px;align-content:start}.nb2{position:sticky;top:10px;align-self:start}.nb:not(.nbn){display:grid;grid-template:auto auto 1fr/1fr 1fr;gap:4px 24px;background:var(--card);border-radius:22px;padding:8px 16px 14px}.nb:not(.nbn) .nbc{display:contents}.nb:not(.nbn) :is(.nbt,h1,.nb1){grid-column:1}.nb:not(.nbn) .nb2{grid-column:2;grid-row:1/span 3;padding-top:6px}.nb:not(.nbn) h1{font-size:22px;padding:2px 0 4px}.nbn .nbc{grid-template-columns:1fr 1fr;gap:10px 24px}.nbn .nbc h1{grid-column:1/-1}.nbl{width:62px;height:62px;margin-bottom:0}.nbi{margin-bottom:0}.nbh{max-width:none}.nbh .lilola{width:84px;height:84px}.celbox[aria-labelledby=agT]{display:flex;width:min(440px,100%)}}
 </style>
 </head>
 <body>
@@ -11122,7 +11123,7 @@ Object.assign(VIEWS, {
         <label class="row small" style="gap:6px">Voz <select id="oEst" style="min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px;font-size:15px">${Object.entries(VSTYLES).map(([k, v]) => `<option value="${k}" ${k === vstyle() ? 'selected' : ''}>${v.n}</option>`).join('')}</select></label>
         <div class="seg" role="group" aria-label="Idioma" style="width:100%;max-width:320px"><button data-lang="es" aria-pressed="${LANG === 'es'}">Castellano</button><button data-lang="ca" aria-pressed="${LANG === 'ca'}">Català</button></div></div>
       ${tCard()}
-      ${NUBE ? nCard() : licCard()}
+      ${NUBE ? nCard() : (C_LIBRE ? nOferta() : '') + licCard()}
       <div class="card stack" style="gap:8px"><b>¿Cómo funciona la app?</b><p class="small">Lola te explica los puntos, el personaje y los ajustes.</p><div class="row"><button class="sec" id="hoGo">Ver la bienvenida</button></div></div>
       <div class="card stack" style="gap:10px"><b>Versión de la app</b><p class="small">${verText()}</p><p class="mut small">El bajo de las canciones se separa con Spleeter, © Deezer SA (licencia MIT). Muchas partituras vienen de Mutopia Project (dominio público, CC0).</p><p class="mut small" translate="no">Playwrite España, © The Playwrite Project Authors (SIL OFL 1.1).</p>
         <details class="small"><summary>De quién son las grabaciones</summary><p class="mut small">Vienen de archive.org. Las hemos recortado y, a veces, cambiado de tono para que vayan con la partitura.</p><p class="mut small" translate="no">CC BY 4.0: creativecommons.org/licenses/by/4.0</p><ul class="mut small" style="padding-left:18px">${[...new Map(Object.values(SONGS).filter(x => x.audio && x.audio.f).map(x => [x.t + x.audio.de, x])).values()].map(x => `<li><span>${x.t}</span>: <span translate="no">${x.audio.de.split(' (')[0]}</span>, <span>${x.audio.de.split(' (')[1].slice(0, -1)}</span></li>`).join('')}</ul></details>
@@ -11146,6 +11147,7 @@ Object.assign(VIEWS, {
     const vb = app.querySelector('#vChk'), vm = app.querySelector('#vMsg');
     vb.onclick = async () => { vb.disabled = true; await forceUpdate(t => { vm.textContent = t; }); vb.disabled = false; };
     syncText(); if (NUBE) { app.querySelector('#ctaGo').onclick = () => adultGate(() => go('cuenta'), true); return nAdmN(); }
+    if (C_LIBRE) app.querySelector('#ctaIn').onclick = () => adultGate(nPuerta, true);
     const bm = app.querySelector('#bkMsg'), bf = app.querySelector('#bkFile');
     app.querySelector('#bkNow').hidden = !SYNC.db;
     app.querySelector('#bkNow').onclick = async () => { bm.textContent = 'Sincronizando…'; await syncNow(); if (bm.isConnected) { bm.textContent = ''; syncText(); } };
@@ -11254,6 +11256,7 @@ VIEWS.welcome = arg => {
       <div class="holang" role="group" aria-label="Idioma" translate="no"><button data-lang="es" aria-pressed="${LANG === 'es'}">Castellano</button><button data-lang="ca" aria-pressed="${LANG === 'ca'}">Català</button></div>
       <p class="small mut">Se puede cambiar cuando quieras. Cada persona tiene el suyo.</p>
       <label class="ck"><input type="checkbox" id="hoV" ${P.voice !== false ? 'checked' : ''}> Que Lola lo lea en voz alta</label>
+      ${W.full && C_LIBRE ? '<div class="card stack" style="gap:8px"><b>Tu cuenta</b><p class="small">Con una cuenta tendrás a tus usuarios y su progreso en todos tus dispositivos. Hace falta invitación.</p><div class="row"><button class="sec" id="hoE">Entrar o crear cuenta</button></div></div>' : ''}
       ${W.full ? '<div class="card stack" style="gap:8px"><b>¿Vienes de otro móvil?</b><p class="small">Si guardaste una copia, cárgala y tendrás tus usuarios con su progreso.</p><div class="row"><button class="sec" id="hoB">Cargar copia</button></div><input type="file" id="hoF" accept=".json,application/json" hidden></div>' : ''}` },
     who:{ t:'¿Quién va a aprender?', say:'Dime tu nombre. Luego podrás añadir a más personas: cada una tiene sus cursos y sus puntos.', h:() => `
       <div class="card stack" style="gap:12px"><label class="stack" style="gap:6px"><b>Nombre</b><input id="pn" maxlength="20" value="${u.name === 'Yo' ? '' : esc(u.name)}" placeholder="Por ejemplo: Lucía" autocomplete="off"></label>
@@ -11292,6 +11295,7 @@ VIEWS.welcome = arg => {
   if ($('#hoH')) $('#hoH').onclick = () => end(false);
   all('[data-lang]', b => b.onclick = () => { P.lang = b.dataset.lang; W.spoke = 1; save(); setLang(P.lang); go('welcome'); });
   if ($('#hoV')) $('#hoV').onchange = e => { P.voice = e.target.checked; W.spoke = 1; save(); if (P.voice) go('welcome'); else { hush(); go('welcome'); } };
+  if ($('#hoE')) $('#hoE').onclick = nPuerta;
   if ($('#hoB')) { $('#hoB').onclick = () => $('#hoF').click(); $('#hoF').onchange = async () => { const f = $('#hoF').files[0]; if (!f) return; const t = await backupLoad(f); if (/^Copia cargada/.test(t)) { holaEnd(); go('profiles'); app.querySelector('#bkMsg').textContent = t; } else msg(t); }; }
   // Al cambiar el tipo se ajustan la meta y el personaje de partida, si aún no se han tocado
   all('[data-kd]', b => b.onclick = () => { const was = JSON.stringify(avDefault(u)), g = kid() ? 10 : 30; u.kind = b.dataset.kd; if (JSON.stringify(P.av) === was) P.av = avDefault(u); if (P.goal === g) P.goal = kid() ? 10 : 30; save(); all('[data-kd]', x => x.setAttribute('aria-pressed', x === b)); });
@@ -13790,9 +13794,13 @@ setInterval(() => { if (!NUBE && !document.hidden && Date.now() - SYNC.at > 6000
 // ===== Cuentas: se entra con Google o con correo y contraseña, y los perfiles, el progreso, los ajustes y la licencia van con la cuenta =====
 // Se activan al compilar la app con un proyecto de Firebase (etiqueta app-nube). Sin él, todo sigue guardado solo en el dispositivo.
 // Se habla con Firebase por su API web, sin bibliotecas. Quién puede ver y cambiar cada cosa: firebase/firestore.rules
-const NUBE = (() => { const m = document.querySelector('meta[name=app-nube]'); return m && m.content && m.dataset.k ? { p:m.content, k:m.dataset.k, w:m.dataset.w || '' } : null; })();
+const NUBE0 = (() => { const m = document.querySelector('meta[name=app-nube]'); return m && m.content && m.dataset.k ? { p:m.content, k:m.dataset.k, w:m.dataset.w || '' } : null; })();
+// Con la cuenta opcional (etiqueta app-cuenta), sin entrar todo va como siempre: se ofrece en Usuarios y en la bienvenida
+const C_LIBRE = !!(NUBE0 && document.querySelector('meta[name=app-cuenta][content=opcional]'));
 const C_DISP = 5, C_DIAS = 7, C_PRUEBA = 30, C_GOO = 20;
-let CTA = (NUBE && readJ('bp-cta')) || {};
+let CTA = (NUBE0 && readJ('bp-cta')) || {};
+// NUBE solo tiene valor si se usa una cuenta, o si se está entrando en ella
+let NUBE = !C_LIBRE || CTA.s || CTA.de || (CTA.pre && !CTA.pre.x) ? NUBE0 : null;
 const nGuarda = () => writeJ('bp-cta', CTA);
 const NB = { tok:'', exp:0, dame:null, base:null, rev:{}, env:null, leida:'', H:null, busy:false, again:false, timer:0, para:0, state:'espera', at:0 };
 const nDuerme = ms => new Promise(r => setTimeout(r, ms)), nBorraK = k => { try { localStorage.removeItem(k); } catch (e) {} };
@@ -13983,12 +13991,12 @@ function nFuera(m, borrada) {
   if (borrada && !nPend()) CTA.borra = 1; CTA.s = null; ['pre', 'adm', 'alta'].forEach(k => delete CTA[k]); NB.tok = ''; NB.H = null; CTA.msg = m; nGuarda(); clearTimeout(NB.timer); NB.timer = 0;
   if (!TACT.includes(VIEW)) go('entrar'); else toast(m);
 }
-// Idioma de la puerta: el que se eligió allí o el del dispositivo
-const nIdi = () => CTA.idi || (/^ca/i.test(navigator.language || '') ? 'ca' : 'es');
+// Idioma de la puerta: el que se eligió allí, el que ya se usaba en la app o el del dispositivo
+const nIdi = () => CTA.idi || (!freshLocal() && P.lang) || (/^ca/i.test(navigator.language || '') ? 'ca' : 'es');
 // Deja el dispositivo como recién instalado. La cuenta no se toca
 function nLimpia() {
   try { Object.keys(localStorage).forEach(k => { if (!['bp-cta', 'bp-dev', 'bp-rel', 'bp-upd-check', 'bp-forzar'].includes(k)) localStorage.removeItem(k); }); } catch (e) {}
-  NB.leida = ''; NB.base = NB.env = NB.H = null; NB.rev = {}; CTA.de = null; delete CTA.borra; HOLA = null; TU = null; TLOCK = false; LIC.s = null; BADREAD.length = 0; Object.keys(RAW).forEach(k => delete RAW[k]);
+  NB.leida = ''; NB.base = NB.env = NB.H = null; NB.rev = {}; CTA.de = null; delete CTA.ant; delete CTA.borra; HOLA = null; TU = null; TLOCK = false; LIC.s = null; BADREAD.length = 0; Object.keys(RAW).forEach(k => delete RAW[k]);
   PROF = { cur:'p1', list:[{ id:'p1', name:'Yo', kind:'adulto', color:PCOLORS[0], courses:['bajo', 'guitarra', 'ukelele', 'piano', 'ajedrez'] }] }; writeJ(PKEY, PROF); loadP(); P.lang = nIdi(); setLang(P.lang); save(); saveWarn(); nGuarda();
 }
 // ----- Entrar: primero quién eres; luego, si tienes invitación; luego, tu cuenta. Cada paso devuelve la pantalla que toca -----
@@ -14004,7 +14012,7 @@ async function nSigue(ya) {
   if (CTA.pre !== p) throw { code:'red' };
   CTA.adm = adm ? 1 : 0; const ve = v => { p.v = v; nGuarda(); return v; };
   if (!A || A.d.baja) return ve('noinv');
-  p.c = A.d.cuenta; const [H] = await nLee('cuentas/' + p.c); NB.H = H;
+  p.c = A.d.cuenta; const [H] = await nLee('cuentas/' + p.c); if (CTA.pre !== p) throw { code:'red' }; NB.H = H; if (!CTA.de && CTA.ant === p.c) CTA.de = p.c; // vuelve a la cuenta que dejó: se sigue desde allí
   if (!H) return ve('acepta');
   if (!p.n) p.n = String(H.d.nombre || '').slice(0, 40);
   if (!H.d.disp[nDev()] && Object.keys(H.d.disp).length >= C_DISP) return ve('dispos');
@@ -14033,9 +14041,9 @@ async function nAbre(solo) {
     if (e.code === 'sitio') { PROF.list.forEach(u => nBorraK(profKey(u.id))); PROF = foto.prof; PROF.list.forEach(u => writeJ(profKey(u.id), foto.p[u.id])); writeJ(PKEY, PROF); loadP(); setLang(nIdi()); saveWarn(); }
     if (e.code === 'dispos') return p.v = 'dispos'; throw e;
   }
-  // Las canciones con audio propio se quedan en el dispositivo: si entra otra cuenta, se quitan
-  if (CTA.ult && CTA.ult !== p.c) AudioDB.op('readwrite', s => s.clear()).catch(() => {});
-  CTA.ult = p.c; delete p.v; delete CTA.msg; nGuarda(); NB.state = 'bien'; NB.at = Date.now(); licGet(true); nVieja();
+  // Las canciones con audio propio se quedan en el dispositivo: si entra otra cuenta, se quitan las que ya no son de nadie de aquí
+  if (solo || (CTA.ult && CTA.ult !== p.c)) { const son = new Set(PROF.list.flatMap(u => ((u.id === PROF.cur ? P : localP(u.id)).mine || []).map(x => x.id))); AudioDB.op('readwrite', s => { const q = s.getAllKeys(); q.onsuccess = () => q.result.forEach(k => { if (!son.has(k)) s.delete(k); }); return q; }).catch(() => {}); }
+  CTA.ult = p.c; delete p.v; delete p.x; delete CTA.ant; delete CTA.msg; nGuarda(); NB.state = 'bien'; NB.at = Date.now(); licGet(true); nVieja();
   if (freshLocal()) { nBorraK(HKEY); HOLA = null; P.lang = nIdi(); save(); } else lsSet(HKEY, 'si');
   setLang(P.lang); return 'listo';
 }
@@ -14072,7 +14080,7 @@ const nTarde = () => !!CTA.s && nAhora() - (CTA.ok || 0) > C_DIAS * 864e5;
 const C_PUERTA = ['entrar', 'conecta', 'listo'];
 const nGo = view => !NUBE ? view : !CTA.s ? 'entrar' : nTarde() ? 'conecta' : ['entrar', 'conecta'].includes(view) ? 'home' : view;
 function nArranca() { nTexto(); if (CTA.s) nSync(); }
-if (NUBE) {
+if (NUBE0) {
   document.addEventListener('visibilitychange', () => { if (CTA.s && document.hidden && nPend()) nSync(true); });
   // De vez en cuando se mira si otro dispositivo ha guardado algo, solo con la app en uso y fuera de las lecciones
   setInterval(() => { if (!document.hidden && CTA.s && !NB.busy && !TACT.includes(VIEW) && Date.now() - NB.at > 6e4 && Date.now() - tTouch < 6e5) nSync(); }, 2e4);
@@ -14107,6 +14115,8 @@ Object.assign(I18N.ca, {
   'Administración':'Administració', 'Abrir':'Obrir', '1 petición por contestar.':'1 petició per contestar.', '{#} peticiones por contestar.':'{#} peticions per contestar.', 'No hay peticiones.':'No hi ha peticions.', 'Peticiones':'Peticions', 'Sin licencia':'Sense llicència', 'Licencia terminada':'Llicència acabada', 'Prueba terminada':'Prova acabada', 'Licencia: 1 día':'Llicència: 1 dia', 'Licencia: {#} días':'Llicència: {#} dies', 'Prueba: 1 día':'Prova: 1 dia', 'Prueba: {#} días':'Prova: {#} dies',
   'Ya está en la lista.':'Ja és a la llista.', 'Pide que le invites.':'Demana que el convidis.', 'Invitar':'Convidar', 'Tenía una licencia en su móvil. Le quedaban {#} días.':'Tenia una llicència al mòbil. Li quedaven {#} dies.', 'Tenía una licencia en su móvil. Le quedaban 1 día.':'Tenia una llicència al mòbil. Li quedava 1 dia.', 'Pide licencia.':'Demana llicència.', 'Pasar sus {#} días':'Passar els seus {#} dies', 'Pasar sus 1 día':'Passar el seu dia', 'Dar 30 días':'Donar 30 dies', 'Dar 1 año':'Donar 1 any', 'Pide pasar a este correo la cuenta de':'Demana passar a aquest correu el compte de', 'Antes de aceptar, habla con esa persona y comprueba que es ella.':'Abans d\'acceptar-ho, parla amb aquesta persona i comprova que és ella.', 'Es quien dice, pasar la cuenta':'És qui diu, passar el compte', 'Pide pasar a este correo una cuenta que no existe:':'Demana passar a aquest correu un compte que no existeix:', 'Descartar':'Descartar',
   'Escribe su correo. Puedes poner varios, separados por comas o en líneas distintas.':'Escriu el seu correu. En pots posar uns quants, separats per comes o en línies diferents.', 'Correos para invitar':'Correus per convidar', 'Invitados que aún no han entrado':'Convidats que encara no han entrat', 'Avisar':'Avisar', 'Cuentas':'Comptes', '1 cuenta':'1 compte', '{#} cuentas':'{#} comptes', 'Sin acceso':'Sense accés', 'Último uso: {}':'Últim ús: {}', '{#} puntos':'{#} punts', 'Quitar el acceso':'Treure l\'accés', 'Devolver el acceso':'Tornar l\'accés', 'Este correo no parece completo: {}':'Aquest correu no sembla complet: {}', 'Escribe un correo.':'Escriu un correu.',
+  'Entra y tendrás a todos los usuarios y su progreso en todos tus dispositivos. Hace falta invitación.':'Entra i tindràs tots els usuaris i el seu progrés a tots els teus dispositius. Cal invitació.', 'Te falta un paso para terminar de entrar.':'Et falta un pas per acabar d\'entrar.', 'Entrar o crear cuenta':'Entrar o crear un compte', 'Seguir sin cuenta':'Continuar sense compte', 'Tus usuarios pasarán a la cuenta:':'Els teus usuaris passaran al compte:', 'Con una cuenta tendrás a tus usuarios y su progreso en todos tus dispositivos. Hace falta invitación.':'Amb un compte tindràs els teus usuaris i el seu progrés a tots els teus dispositius. Cal invitació.',
+  'Ya tienes invitación para Lolalá. Descarga o actualiza la app, busca «Tu cuenta» (al abrirla o tocando tu nombre) y regístrate con este correo:':'Ja tens invitació per a Lolalá. Baixa o actualitza l\'app, busca «El teu compte» (en obrir-la o tocant el teu nom) i registra\'t amb aquest correu:',
   'Ya puedes entrar en Lolalá. Descarga la app, regístrate con este correo y listo:':'Ja pots entrar a Lolalá. Baixa l\'app, registra\'t amb aquest correu i ja està:'
 }); I18_PAT = I18_RX = null;
 // ----- Pantallas de la cuenta -----
@@ -14176,6 +14186,13 @@ function cuVe(v) {
   if (v === 'noinv' && CUI.viejo && !CTA.pre.pet) CUI.v = 'cambio';
   go('entrar');
 }
+// Con la cuenta opcional se llega a la puerta desde Usuarios o la bienvenida, y se puede salir sin entrar: lo de aquí se queda aquí
+const nPuerta = () => { NUBE = NUBE0; LIC.s = null; CTA.idi = LANG; if (CTA.pre) delete CTA.pre.x; nGuarda(); CUI.v = ''; go('entrar'); };
+const nDeja = () => {
+  if (CUI.busy || VIEW !== 'entrar' || CTA.s) return; if (CTA.de) { CTA.ant = CTA.de; CTA.de = null; } if (CTA.pre) CTA.pre = { ...CTA.pre, x:1 }; delete CTA.msg; nGuarda();
+  if (freshLocal()) { P.lang = nIdi(); save(); } NUBE = null; LIC.s = null; CUI.f = {}; CUI.viejo = false; setLang(P.lang); go(holaPend() ? 'welcome' : 'profiles');
+};
+const nOferta = () => `<div class="card stack" style="gap:10px"><b>Tu cuenta</b>${CTA.pre ? `<p class="small nbm" translate="no">${cuMl(CTA.pre.m)}</p>` : ''}<p class="small">${!CTA.pre ? 'Entra y tendrás a todos los usuarios y su progreso en todos tus dispositivos. Hace falta invitación.' : CTA.pre.pet ? 'Petición enviada. Cuando te acepten, entrarás desde aquí.' : 'Te falta un paso para terminar de entrar.'}</p><div class="row"><button class="sec" id="ctaIn">${CTA.pre ? 'Seguir' : 'Entrar o crear cuenta'}</button></div></div>`;
 const cuSuelta = () => { delete CTA.pre; delete CTA.adm; NB.tok = ''; nGuarda(); };
 // Con el móvil tumbado, los botones van al lado: del primero en adelante, a la segunda columna
 const cuPar = F => { const h = [...F.children], i = h.findIndex((x, k) => k && (x.tagName === 'BUTTON' || x.className === 'nbs')); [h.slice(1, i), h.slice(i)].forEach((l, k) => { const d = document.createElement('div'); d.className = 'nb' + (k + 1); d.append(...l); F.append(d); }); };
@@ -14186,6 +14203,8 @@ const CUQ = {
   otra:b => cuHaz(async () => { await nId('sendOobCode', { requestType:'VERIFY_EMAIL', idToken:await nTok() }); cuDice('Enviado otra vez.', true); }, b),
   // Correo mal escrito: la cuenta a medias se borra y se vuelve al formulario
   mal:b => cuHaz(async () => { await nId('delete', { idToken:await nTok() }).catch(() => {}); cuSuelta(); return 'registro'; }, b),
+  // Si lo que hay aquí es de una cuenta, dejarla es cosa de mayores: su progreso ya no se guardaría en ella
+  deja:() => CTA.de ? adultGate(nDeja, true) : nDeja(),
   invita:b => cuHaz(async () => { await nPeti({ tipo:'entrar' }); return 'noinv'; }, b),
   suelta() { CUI.viejo = false; cuSuelta(); cuVe('entrar'); },
   noacepto:b => cuHaz(async () => { await nId('delete', { idToken:await nTok() }).catch(() => {}); cuSuelta(); return 'entrar'; }, b),
@@ -14195,7 +14214,7 @@ const CUQ = {
 const cuClaves = () => { if (cuV('p').length < 8) throw { t:'La contraseña debe tener 8 letras o números, o más.' }; if (cuV('p') !== cuV('q')) throw { t:'Las dos contraseñas no son iguales.' }; };
 // Pantallas de la puerta: [título, contenido, qué hace el botón principal, a dónde vuelve]
 const CUP = {
-  entrar:() => ['Iniciar sesión', `${cuCorreo()}${cuClave('p', 'Contraseña', 'current-password', true)}<p class="nba" id="cuM" role="alert" hidden></p>${cuS('Entrar')}${cuB('ir:olvido', '¿Has olvidado la contraseña?')}${cuGo('Entrar con Google')}${cuB('ir:registro', '¿No tienes cuenta? <b>Regístrate</b>')}`, async () => {
+  entrar:() => ['Iniciar sesión', `${cuCorreo()}${cuClave('p', 'Contraseña', 'current-password', true)}<p class="nba" id="cuM" role="alert" hidden></p>${cuS('Entrar')}${cuB('ir:olvido', '¿Has olvidado la contraseña?')}${cuGo('Entrar con Google')}${cuB('ir:registro', '¿No tienes cuenta? <b>Regístrate</b>')}${C_LIBRE ? cuB('deja', 'Seguir sin cuenta') : ''}`, async () => {
     if (!okM(cuMail('m'))) throw { t:'Ese correo no parece completo.' }; if (!cuV('p')) throw { t:'Escribe la contraseña.' };
     return nEntra(await nId('signInWithPassword', { email:cuMail('m'), password:cuV('p'), returnSecureToken:true }));
   }],
@@ -14212,7 +14231,7 @@ const CUP = {
   }, 'entrar'],
   enviado:() => ['Mira tu correo', `<p>Si hay una cuenta con</p>${cuNo(cuMail('m'))}<p>llegará un enlace para poner una contraseña nueva. Solo sirve una vez.</p>${cuSpam}${cuB('ir:entrar', 'Volver a iniciar sesión', 'pri')}${cuB('ir:olvido', 'No me ha llegado')}`, null, 'olvido'],
   sinco:() => ['Ya no tengo ese correo', `<p>Crea una cuenta con tu correo nuevo. Desde ella podrás pedir que pasen la tuya, con todo.</p>${cuB('sinco', 'Crear cuenta con el correo nuevo', 'pri')}${cuB('ir:entrar', '<b>Volver a iniciar sesión</b>')}`, null, 'olvido'],
-  noinv:() => ['Todavía no tienes invitación', `${cuNo(CTA.pre.m)}${CTA.pre.pet ? `<p class="nba bien">${CTA.pre.pet === 'cambio' ? 'Cambio pedido. Cuando lo acepten, tendrás aquí tu cuenta.' : 'Petición enviada. Cuando te acepten, entrarás desde aquí.'}</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('sigue', 'Mirar otra vez', 'pri')}` : `<p>no está en la lista de invitados. Pide entrar a quien lleva Lolalá.</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('invita', 'Pedir que me inviten', 'pri')}`}${cuB('ir:cambio', '¿Ya tenías cuenta con otro correo?')}${cuB('suelta', 'Probar con otra cuenta')}`],
+  noinv:() => ['Todavía no tienes invitación', `${cuNo(CTA.pre.m)}${CTA.pre.pet ? `<p class="nba bien">${CTA.pre.pet === 'cambio' ? 'Cambio pedido. Cuando lo acepten, tendrás aquí tu cuenta.' : 'Petición enviada. Cuando te acepten, entrarás desde aquí.'}</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('sigue', 'Mirar otra vez', 'pri')}` : `<p>no está en la lista de invitados. Pide entrar a quien lleva Lolalá.</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('invita', 'Pedir que me inviten', 'pri')}`}${C_LIBRE ? cuB('deja', 'Seguir sin cuenta', 'sec') : ''}${cuB('ir:cambio', '¿Ya tenías cuenta con otro correo?')}${cuB('suelta', 'Probar con otra cuenta')}`],
   cambio:() => ['Pasar mi cuenta a este correo', `<p>¿Qué correo usabas antes? Quien lleva Lolalá comprobará que eres tú y pasará tu cuenta, con todo, a</p>${cuNo(CTA.pre.m)}${cuCorreo('o', 'Correo antiguo')}<p class="nba" id="cuM" role="alert" hidden></p>${cuS('Pedir el cambio')}${cuB('ir:noinv', 'Volver')}`, async () => {
     const o = cuMail('o'); if (!okM(o) || o === CTA.pre.m) throw { t:'Escribe el correo que usabas antes.' }; await nPeti({ tipo:'cambio', viejo:o }); CUI.viejo = false; return 'noinv';
   }, 'noinv'],
@@ -14220,7 +14239,7 @@ const CUP = {
   dispos:() => ['Ya hay 5 dispositivos', `<p>Quita uno para usar la cuenta en este.</p>${cuDisp()}<p class="nba" id="cuM" role="alert" hidden></p>${cuB('suelta', 'Probar con otra cuenta')}`],
   juntar:() => CTA.de ? ['Hay progreso de otra cuenta', `<p>En este dispositivo queda progreso de otra cuenta que aún no se ha subido. Si entras con esta, se perderá.</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('suelta', 'Entrar con la otra cuenta', 'pri')}${cuB('junta', 'Entrar con esta y perderlo', 'sec')}`]
     : ['Este dispositivo ya tenía usuarios', `<p>¿Qué hacemos con ellos?</p><div class="plist">${(l => PROF.list.map(u => { const t = l.find(x => nameKey(x.name) === nameKey(u.name)), n = Math.round(+localP(u.id).xp || 0); return `<div class="nbr"><span class="pav" style="background:${u.color}">${esc(u.name.slice(0, 1).toUpperCase())}</span><span><b translate="no">${esc(u.name)}</b> <small>${n} puntos</small><small class="nbx">${t ? `Ya está en la cuenta con ${(NB.H.d.pts || {})[t.id] || 0} puntos. Quedará el progreso más alto.` : 'Se añadirá a la cuenta.'}</small></span></div>`; }).join(''))(nPerfiles(NB.H.d))}</div><p class="nba" id="cuM" role="alert" hidden></p>${cuB('junta', 'Juntarlos con la cuenta', 'pri')}${cuB('solo', 'Usar solo los de la cuenta', 'sec')}`],
-  espera:() => ['Un momento…', `<p>Estamos buscando tu cuenta.</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('sigue', 'Probar otra vez', 'pri')}${cuB('suelta', 'Probar con otra cuenta')}`]
+  espera:() => ['Un momento…', `<p>Estamos buscando tu cuenta.</p><p class="nba" id="cuM" role="alert" hidden></p>${cuB('sigue', 'Probar otra vez', 'pri')}${cuB('suelta', 'Probar con otra cuenta')}${C_LIBRE ? cuB('deja', 'Seguir sin cuenta') : ''}`]
 };
 const cuDisp = () => `<div class="plist">${Object.entries(NB.H.d.disp || {}).sort((a, b) => (b[0] === nDev()) - (a[0] === nDev()) || b[1].t - a[1].t).map(([id, d]) => `<div class="nbr"><span><b translate="no">${esc(d.n)}</b><small class="nbx">${id === nDev() ? 'Es este dispositivo.' : `Última vez: ${cuDia(d.t)}`}</small></span>${id === nDev() ? '' : `<button type="button" class="sec" data-echa="${esc(id)}" aria-label="Quitar ${esc(d.n)}">Quitar</button>`}</div>`).join('')}</div>`;
 const cuEchar = luego => app.querySelectorAll('[data-echa]').forEach(b => b.onclick = () => { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = '¿Seguro?'; return; } cuHaz(async () => { await nEcha(b.dataset.echa); return luego(); }, b); });
@@ -14231,9 +14250,9 @@ VIEWS.entrar = () => {
   if (p && !dePre.includes(CUI.v)) CUI.v = p.v === 'verifica' ? 'verifica' : 'espera'; else if (!p && (!CUP[CUI.v] || dePre.includes(CUI.v))) CUI.v = 'entrar';
   if (['dispos', 'juntar'].includes(CUI.v) && !NB.H) CUI.v = 'espera';
   setLang(nIdi()); const v = CUI.v, [t, h, f, atras] = CUP[v](), viejos = !p && !CTA.de && !freshLocal();
-  VIEWS.entrar.back = () => cuVe(atras); backBtn.hidden = !atras; document.body.classList.add('nbB'); cleanup.push(() => document.body.classList.remove('nbB'));
+  VIEWS.entrar.back = () => { if (atras) cuVe(atras); else if (C_LIBRE && !CUI.busy) CUQ.deja(); }; backBtn.hidden = !atras && !C_LIBRE; document.body.classList.add('nbB'); cleanup.push(() => document.body.classList.remove('nbB'));
   app.innerHTML = `<div class="nb"><div class="nbt"><div class="nbl" id="cuL"></div><div class="nbi" role="group" aria-label="Idioma" translate="no"><button data-i="es" aria-pressed="${LANG === 'es'}">Castellano</button><button data-i="ca" aria-pressed="${LANG === 'ca'}">Català</button></div></div>
-    <form class="nbc" id="cuF" novalidate><h1 tabindex="-1">${t}</h1>${v === 'entrar' && CTA.msg ? `<p class="nba">${CTA.msg}</p>` : ''}${viejos && ['entrar', 'registro'].includes(v) ? `<p class="nba">Ahora la app se usa con una cuenta. Tus usuarios siguen aquí y pasarán a ella: <span translate="no">${PROF.list.map(u => esc(u.name)).join(', ')}</span>.</p>` : ''}${h}</form></div>`;
+    <form class="nbc" id="cuF" novalidate><h1 tabindex="-1">${t}</h1>${v === 'entrar' && CTA.msg ? `<p class="nba">${CTA.msg}</p>` : ''}${viejos && ['entrar', 'registro'].includes(v) ? `<p class="nba">${C_LIBRE ? 'Tus usuarios pasarán a la cuenta:' : 'Ahora la app se usa con una cuenta. Tus usuarios siguen aquí y pasarán a ella:'} <span translate="no">${PROF.list.map(u => esc(u.name)).join(', ')}</span>.</p>` : ''}${h}</form></div>`;
   lola(app.querySelector('#cuL'), { mood:{ noinv:'triste', enviado:'hola', juntar:'calma' }[v] || 'hola', bust:1, mute:1, calm:1 });
   const F = app.querySelector('#cuF'); cuPar(F); if (CUI.falla) { cuDice(CUI.falla); CUI.falla = ''; }
   app.querySelectorAll('[data-c]').forEach(i => { i.value = CUI.f[i.dataset.c] || ''; i.oninput = i.onchange = () => { CUI.f[i.dataset.c] = i.value; }; });
@@ -14341,7 +14360,7 @@ VIEWS.admin = async () => {
     dar:(b, c, n, m) => haz(() => nEscribe(dar(c, +n), ...(m ? [nQuita('peticiones/' + m)] : [])), b),
     cam:(b, a, m) => haz(() => nEscribe(nPon('accesos/' + m, { cuenta:A[a].cuenta, alta:nAhora() }), nQuita('accesos/' + a), nQuita('peticiones/' + m)), b),
     qui:(b, m) => haz(() => nEscribe(nQuita('accesos/' + m)), b), baja:(b, m) => haz(() => nEscribe(nPon('accesos/' + m, { baja:true }, { solo:1 })), b),
-    avi:(b, m) => AndroidApp.shareMsg(`${tr('Ya puedes entrar en Lolalá. Descarga la app, regístrate con este correo y listo:')} ${m} https://github.com/${VER.repo}/releases/latest`)
+    avi:(b, m) => AndroidApp.shareMsg(`${tr(C_LIBRE ? 'Ya tienes invitación para Lolalá. Descarga o actualiza la app, busca «Tu cuenta» (al abrirla o tocando tu nombre) y regístrate con este correo:' : 'Ya puedes entrar en Lolalá. Descarga la app, regístrate con este correo y listo:')} ${m} https://github.com/${VER.repo}/releases/latest`)
   };
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const [q, ...x] = JSON.parse(b.dataset.a); if (['qui', 'baja', 'cam'].includes(q) && !b.dataset.si) { b.dataset.si = 1; b.textContent = '¿Seguro?'; return; } Q[q](b, ...x); });
   $('#adF').onsubmit = e => { e.preventDefault(); const l = [...new Set($('#adM').value.toLowerCase().split(/[\s,;]+/).filter(Boolean))], mal = l.filter(m => !okM(m) || m.includes('/')); aqui($('#adF')); if (!l.length || mal.length) return cuDice(mal.length ? `Este correo no parece completo: ${mal[0]}` : 'Escribe un correo.'); haz(() => nEscribe(...l.flatMap(m => [nueva(m), nQuita('peticiones/' + m)])), $('#adF .pri')); };
