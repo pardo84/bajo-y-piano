@@ -124,6 +124,8 @@ Las bibliotecas de Google solo se usan para la ventana de elegir cuenta de Andro
 
 La app de Android pide licencia. En Claude o en el navegador no se pide.
 
+Con las cuentas activadas, la licencia va con la cuenta y los días se dan en **Administración**, dentro de la app. Los códigos de abajo solo hacen falta si la app sale sin cuentas.
+
 - **Sin licencia:** solo el nivel 1 de cada curso, durante 30 días desde que se abre por primera vez una versión con licencias en ese móvil. Después se cierran todos los cursos.
 - **Con licencia:** todo abierto durante los días contratados (30 por defecto). Cuentan desde el día en que se crea el código.
 - **Caducada:** se cierran todos los cursos hasta poner un código nuevo. El progreso no se borra.
