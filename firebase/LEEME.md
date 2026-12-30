@@ -2,7 +2,7 @@
 
 Las cuentas usan **Firebase**, el servicio de Google para guardar datos y para entrar con correo o con Google. Hay que crear el proyecto **una sola vez**. Son unos 20 minutos, mejor en un ordenador. Con el plan gratuito basta para 50 familias y no pide tarjeta.
 
-Hasta que no se da el último paso, la app sigue como siempre: sin cuentas. Después, la cuenta es [opcional](#cuenta-opcional-u-obligatoria) hasta que se decida lo contrario.
+Hasta que no se da el último paso, la app sigue como siempre: sin cuentas. Después, hay que [entrar con una cuenta](#cuenta-opcional-u-obligatoria) para usarla.
 
 Los menús de Firebase cambian de sitio de vez en cuando. Si no encuentras uno, usa estos enlaces o el buscador de la consola:
 
@@ -58,13 +58,13 @@ No subas `google-services.json` al repositorio, que es público.
 Lo dice una etiqueta al principio de `index.html`:
 
 ```html
-<meta name="app-cuenta" content="opcional">
+<meta name="app-cuenta" content="obligatoria">
 ```
 
-- **`opcional`**, como está ahora: quien no tiene cuenta sigue igual que siempre. Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida si la app está recién instalada. Los usuarios que ya había en el móvil pasan a la cuenta con todo su progreso.
-- **`obligatoria`**: la app se abre en «Iniciar sesión» y no se puede usar sin cuenta. Los usuarios de cada móvil siguen ahí y pasan a la cuenta al entrar.
+- **`opcional`**: quien no tiene cuenta sigue igual que siempre. Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida si la app está recién instalada. Los usuarios que ya había en el móvil pasan a la cuenta con todo su progreso.
+- **`obligatoria`**, como está ahora: la app se abre en «Iniciar sesión» y no se puede usar sin cuenta. Los usuarios de cada móvil siguen ahí y pasan a la cuenta al entrar.
 
-Antes de hacerla obligatoria, entra con tu correo e invita a las familias desde **Usuarios > Tu cuenta > Administración**. Quien no esté invitado se quedaría fuera.
+En cuanto se active la cuenta obligatoria, entra con tu correo e invita a las familias desde **Usuarios > Tu cuenta > Administración**. Quien no esté invitado no puede usar la app hasta que se acepte su petición.
 
 ## Probar algo antes de que llegue a todos
 
