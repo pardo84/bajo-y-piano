@@ -12,7 +12,18 @@ const crea = (c, m, o) => [pon('cuentas/' + c, cab(m, o), { ahora:['creada', 't'
 const guarda = (c, m, creada, o) => ({ ...pon('cuentas/' + c, cab(m, { creada:new Date(creada), ...o }), { ahora:['t'] }) });
 
 // Lista de invitados
-await no('invitarse uno mismo', commit(ana, pon('accesos/ana@x.com', { cuenta:A })));
+const yo = (p, m, o, si = { exists:false }) => commit(p, pon('accesos/' + m, { cuenta:'cuentanueva0001', alta:1, ...o }, { si }));
+const nueva = await persona('nueva@x.com');
+await no('registrarse sin confirmar el correo', yo(sin, 'sin@x.com'));
+await no('registrar a otra persona', yo(ana, 'pau@x.com'));
+await no('registrarse sin sesión', yo(null, 'pau@x.com'));
+await no('registrarse con campos de más', yo(nueva, 'nueva@x.com', { baja:false }));
+await no('registrarse con una cuenta rara', yo(nueva, 'nueva@x.com', { cuenta:'a/b' }));
+await si('registrarse', yo(nueva, 'nueva@x.com'));
+await no('cambiarse de cuenta después', yo(nueva, 'nueva@x.com', { cuenta:'cuentanueva0002' }, { exists:true }));
+await si('y crear su cuenta', commit(nueva, ...crea('cuentanueva0001', 'nueva@x.com')));
+await no('registrarse en una cuenta que ya existe', yo(ana, 'ana@x.com'));
+await no('registrarse y darse días', commit(nueva, pon('licencias/cuentanueva0001', { hasta:99999 })));
 await si('invitar, quien administra', commit(jefa, pon('accesos/ana@x.com', { cuenta:A }), pon('accesos/pau@x.com', { cuenta:B }), pon('accesos/sin@x.com', { cuenta:'cuentasin000001' })));
 await no('invitar con mayúsculas', commit(jefa, pon('accesos/Ana@x.com', { cuenta:A })));
 await si('ver la propia invitación', get(ana, 'accesos/ana@x.com'));
@@ -27,7 +38,7 @@ await no('saber quién administra', get(ana, 'admins/jefa@x.com'));
 
 // Crear la cuenta
 await no('sin confirmar el correo', commit(sin, ...crea('cuentasin000001', 'sin@x.com')));
-await no('sin invitación', commit(intruso, ...crea('cuentaintruso01', 'intruso@x.com')));
+await no('sin registrar', commit(intruso, ...crea('cuentaintruso01', 'intruso@x.com')));
 await no('crear en la cuenta de otro', commit(pau, ...crea(A, 'pau@x.com')));
 await no('empezar con días de licencia', commit(ana, crea(A, 'ana@x.com')[0], pon('licencias/' + A, { hasta:99999 }, { ahora:['ini'] })));
 await no('empezar la prueba en el futuro', commit(ana, crea(A, 'ana@x.com')[0], pon('licencias/' + A, { ini:new Date('2030-01-01') })));
@@ -81,6 +92,8 @@ await no('el viejo ya no', get(pau, 'cuentas/' + B));
 // Dar de baja sin perder nada
 await si('dar de baja', commit(jefa, pon('accesos/ana@x.com', { cuenta:A, baja:true })));
 await no('de baja no se lee', get(ana, 'cuentas/' + A));
+await no('de baja no puede registrarse otra vez', yo(ana, 'ana@x.com', { cuenta:'cuentanueva0003' }, { exists:true }));
+await no('ni borrarse para volver', commit(ana, quita('accesos/ana@x.com')));
 await no('de baja no se escribe', commit(ana, pon(`cuentas/${A}/perfiles/p1`, { j:'{}' }, { ahora:['t'] })));
 await si('volver a invitar', commit(jefa, pon('accesos/ana@x.com', { cuenta:A })));
 await si('y sigue todo', get(ana, `cuentas/${A}/perfiles/p1`));
@@ -93,6 +106,6 @@ await no('otra colección cualquiera', commit(jefa, pon('otra/x', {})));
 
 // La marca para saber desde fuera que estas reglas están puestas (android/google/google.py): se puede mirar, no hay nada, y no se puede escribir
 const nadie = async d => (await get(null, d)).s; n += 3;
-if (await nadie('reglas/1') !== 404 || await nadie('reglas/0') !== 403 || await nadie('accesos/ana@x.com') !== 403) { mal++; console.log('✗ la marca de las reglas'); }
+if (await nadie('reglas/1') !== 404 || await nadie('reglas/2') !== 404 || await nadie('reglas/0') !== 403 || await nadie('accesos/ana@x.com') !== 403) { mal++; console.log('✗ la marca de las reglas'); }
 await no('escribir la marca', commit(jefa, pon('reglas/1', {})));
 console.log(mal ? `${mal} de ${n} mal` : `Reglas: ${n} comprobaciones bien`); process.exit(mal ? 1 : 0);

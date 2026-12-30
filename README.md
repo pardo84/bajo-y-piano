@@ -112,7 +112,7 @@ Con las cuentas activadas:
 
 - Hay que entrar siempre, con Google o con correo y contraseña. El idioma se toma del dispositivo y se puede cambiar en esa misma ventana.
 - La cuenta es obligatoria. Para que sea opcional, se cambia una etiqueta: [firebase/LEEME.md](firebase/LEEME.md#cuenta-opcional-u-obligatoria).
-- Solo entra quien está invitado. Quien administra invita, da días de licencia y pasa una cuenta a otro correo desde la propia app.
+- Entra cualquiera que se registre, con 30 días de prueba y solo el nivel 1 de cada curso. Quien administra da días de licencia y pasa una cuenta a otro correo desde la propia app.
 - Al entrar en un dispositivo nuevo se baja todo. Si se juega en dos a la vez, o sin conexión, los puntos se suman. Se puede jugar 7 días seguidos sin conexión.
 - La licencia va con la cuenta: no hace falta ningún código. Los de un móvil siguen valiendo en ese móvil.
 - Si un móvil ya tenía usuarios, pasan a la cuenta la primera vez que se entra.

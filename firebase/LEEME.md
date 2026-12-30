@@ -64,7 +64,7 @@ Lo dice una etiqueta al principio de `index.html`:
 - **`opcional`**: quien no tiene cuenta sigue igual que siempre. Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida si la app está recién instalada. Los usuarios que ya había en el móvil pasan a la cuenta con todo su progreso.
 - **`obligatoria`**, como está ahora: la app se abre en «Iniciar sesión» y no se puede usar sin cuenta. Los usuarios de cada móvil siguen ahí y pasan a la cuenta al entrar.
 
-En cuanto se active la cuenta obligatoria, entra con tu correo e invita a las familias desde **Usuarios > Tu cuenta > Administración**. Quien no esté invitado no puede usar la app hasta que se acepte su petición.
+Los días de licencia se dan en **Usuarios > Tu cuenta > Administración**.
 
 ## Probar algo antes de que llegue a todos
 
@@ -72,7 +72,8 @@ La rama `prueba` saca una **versión de prueba**: los móviles no la ofrecen y s
 
 ## Quién puede entrar
 
-- Solo entran los correos de la lista de invitados (**Administración**). Los demás ven un botón para pedir la invitación, y la petición te llega allí.
+- Entra cualquiera que se registre, con 30 días de prueba y solo el nivel 1 de cada curso. Los días de licencia los da quien administra, en **Administración**. Allí también se puede quitar el acceso a una cuenta.
+- Si en Firebase siguen puestas las reglas antiguas, quien se registra ve un botón para pedir entrar, y la petición llega a **Administración**.
 - Cada cuenta puede usarse en 5 dispositivos y funciona hasta 7 días seguidos sin conexión.
 - La cuenta la crea siempre una persona adulta. En España, los datos de menores de 14 años necesitan el permiso de su familia.
 - Si la usan otras familias, quien administra responde de sus datos. Conviene que alguien que entienda de protección de datos revise lo que se explica en la pantalla «Antes de empezar».
@@ -97,7 +98,7 @@ Con 50 familias se usa una parte pequeña. Si un día se agotara, la app seguir�
 
 ## Si cambian las reglas
 
-`firestore.rules` se pega a mano en la consola. Si las cambias, sube el número de `match /reglas/1`: GitHub no dejará salir ninguna versión hasta que las nuevas estén puestas.
+`firestore.rules` se pega a mano en la consola. Si la app necesita las nuevas para funcionar, sube el número de `match /reglas/1`: GitHub no dejará salir ninguna versión hasta que las nuevas estén puestas.
 
 ## Pruebas
 

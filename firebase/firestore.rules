@@ -3,12 +3,12 @@ rules_version = '2';
 // Pruebas: tests/cuentas/reglas.mjs
 //
 //   admins/{correo}               quien administra. Se crea a mano en la consola, nunca desde la app
-//   accesos/{correo}              lista de invitados: a qué cuenta entra cada correo
+//   accesos/{correo}              a qué cuenta entra cada correo, y si se le ha quitado el acceso
 //   cuentas/{cuenta}              cabecera: perfiles, dispositivos y número de cambio de cada perfil
 //   cuentas/{cuenta}/perfiles/*   el progreso y la configuración de cada persona
 //   licencias/{cuenta}            inicio de la prueba y hasta qué día llega la licencia
 //   peticiones/{correo}           pedir entrar, pedir licencia o cambiar de correo
-//   reglas/1                      no guarda nada: sirve para saber desde fuera si estas reglas están puestas
+//   reglas/1 y 2                  no guarda nada: sirve para saber desde fuera si estas reglas están puestas
 service cloud.firestore {
   match /databases/{database}/documents {
     // Solo vale un correo confirmado: con Google siempre lo está; con contraseña, al abrir el enlace
@@ -20,8 +20,10 @@ service cloud.firestore {
     function mia(c) { return entra() && acceso().cuenta == c && acceso().get('baja', false) == false; }
     function corto(t, n) { return t is string && t.size() <= n; }
 
-    // Si las reglas cambian, sube este número: hasta que se peguen en la consola, no saldrá ninguna versión de la app
+    // Si la app necesita reglas nuevas, sube este número: hasta que se peguen en la consola, no saldrá ninguna versión de la app
     match /reglas/1 { allow get: if true; }
+    // La 2 deja registrarse sin invitación. Con la 1 la app también funciona: quien es nuevo pide entrar
+    match /reglas/2 { allow get: if true; }
 
     match /admins/{m} { allow get: if soy(m); }
 
@@ -30,6 +32,11 @@ service cloud.firestore {
       allow list: if admin();
       allow create, update: if admin() && m == m.lower() && request.resource.data.keys().hasOnly(['cuenta', 'alta', 'baja'])
         && request.resource.data.cuenta.matches('^[A-Za-z0-9]{12,40}$');
+      // Quien se registra se apunta a sí mismo, a una cuenta que no exista. A quien se le quita el acceso sigue aquí, de baja, y no puede
+      allow create: if soy(m) && request.resource.data.keys().hasOnly(['cuenta', 'alta']) && request.resource.data.alta is int
+        && request.resource.data.cuenta is string && request.resource.data.cuenta.matches('^[A-Za-z0-9]{12,40}$')
+        && !exists(/databases/$(database)/documents/cuentas/$(request.resource.data.cuenta))
+        && !exists(/databases/$(database)/documents/licencias/$(request.resource.data.cuenta));
       // Quien borra su cuenta se borra también de la lista, pero solo si se borra todo a la vez
       allow delete: if admin() || (soy(m) && !existsAfter(/databases/$(database)/documents/cuentas/$(resource.data.cuenta)));
     }
