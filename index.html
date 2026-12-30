@@ -2326,41 +2326,44 @@ function writeJ(k, v) {
   if (SAVE_BAD === ok) { SAVE_BAD = !ok; saveWarn(); }
   return ok;
 }
-// Une dos versiones del mismo dato (l y r) a partir de la última común (b)
+// Une dos versiones del mismo dato (l y r) a partir de la última común (b). con: hay copia común, así que un número que le falte vale cero
 const M_SUM = /^(xp|coins|frz|days\.[^.]+\.(xp|les)|wins\.[^.]+)$/, M_MAX = /^((done|daily|mdaily|skip)\.|best$)/, M_UNI = /^(frozen|own)$/;
 const byId = a => Object.fromEntries(a.map(x => [x.id, x]));
 const idList = a => Array.isArray(a) && a.length > 0 && a.every(x => isObj(x) && x.id != null);
-function merge3(b, l, r, p) {
-  p = p || '';
-  if (sameJ(l, r) && !(p && isObj(l) && b !== undefined && !sameJ(l, b))) return M_SUM.test(p) && typeof b === 'number' && typeof l === 'number' ? Math.max(0, l + r - b) : l;
+function merge3(b, l, r, p, con) {
+  if (!p) { p = ''; con = isObj(b); }
+  if (sameJ(l, r) && !(p && isObj(l) && (con || b !== undefined) && !sameJ(l, b))) return M_SUM.test(p) && (con || typeof b === 'number') && typeof l === 'number' ? Math.max(0, l + r - (+b || 0)) : l;
   if (l === undefined) return b !== undefined && sameJ(b, r) ? undefined : r;
   if (r === undefined) return b !== undefined && sameJ(b, l) ? undefined : l;
   if (isObj(l) && isObj(r)) {
     const o = {}, bb = isObj(b) ? b : {};
-    new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => { const v = merge3(bb[k], l[k], r[k], p ? p + '.' + k : k); if (v !== undefined) o[k] = v; });
+    new Set([...Object.keys(r), ...Object.keys(l)]).forEach(k => { const v = merge3(bb[k], l[k], r[k], p ? p + '.' + k : k, con); if (v !== undefined) o[k] = v; });
     return o;
   }
   if (typeof l === 'number' && typeof r === 'number') {
     if (M_MAX.test(p)) return Math.max(l, r);
-    if (M_SUM.test(p)) return typeof b === 'number' ? Math.max(0, l + r - b) : Math.max(l, r);
+    if (M_SUM.test(p)) return con || typeof b === 'number' ? Math.max(0, l + r - (+b || 0)) : Math.max(l, r);
   }
   if (M_UNI.test(p) && Array.isArray(l) && Array.isArray(r)) return [...new Set([...l, ...r])];
-  if (idList(l) && idList(r)) return Object.values(merge3(idList(b) ? byId(b) : {}, byId(l), byId(r), p + '[]'));
+  if (idList(l) && idList(r)) return Object.values(merge3(idList(b) ? byId(b) : {}, byId(l), byId(r), p + '[]', con));
   if (/\.(met|p)$/.test(p)) return l || r;
   if (b !== undefined && sameJ(l, b)) return r;
   return l;
 }
 // Une el progreso de una persona y repasa las cuentas que dependen de varios datos
 function mergeP(b, l, r) {
-  const m = merge3(b, l, r);
+  // Un perfil que aún no se ha abierto no tiene los puntos y el protector con los que se empieza: se ponen antes de comparar
+  [b, l, r] = [b, l, r].map(x => { if (!x) return x; const { xp, coins, frz, rv } = rinit({ xp:x.xp, coins:x.coins, frz:x.frz, rv:x.rv, done:x.done }); return { ...x, xp, coins, frz, rv }; });
+  const m = merge3(b, l, r), de = (x, d) => +((x.days || {})[d] || {}).xp || 0;
   if (!isObj(m.days)) m.days = {};
+  // Entre los dos dispositivos se ha llegado a la meta de ese día
+  Object.entries(m.days).forEach(([d, x]) => { if (isObj(x) && m.goal && x.xp >= m.goal && (d === todayS() || x.xp > Math.max(de(l, d), de(r, d)))) x.met = true; });
   if (Array.isArray(m.frozen)) {
     const was = b && b.frozen || [], twice = m.frozen.filter(d => !was.includes(d) && (l.frozen || []).includes(d) && (r.frozen || []).includes(d)).length;
     const used = m.frozen.filter(d => m.days[d] && (m.days[d].met || m.days[d].p) && !was.includes(d));
     m.frozen = m.frozen.filter(d => !used.includes(d)).sort();
     if (b) m.frz = Math.min(FRZ_MAX, (m.frz || 0) + twice + used.length);
   }
-  const t = m.days[todayS()]; if (t && m.goal && t.xp >= m.goal) t.met = true;
   return m;
 }
 // Limpia lo que llega de fuera (otro dispositivo o un archivo) antes de usarlo

@@ -1,23 +1,7 @@
 // Pruebas del motor de las cuentas: la app de verdad en varios dispositivos a la vez, con los simuladores de Firebase.
 //   NO_PROXY=127.0.0.1 node tests/cuentas/motor.mjs [texto]     con texto, solo las pruebas que lo llevan en el nombre
-import { limpia, persona, commit, pon, quita, get, j, AUTH, PR } from './base.mjs';
-import { empieza, acaba, dispositivo } from './dispositivo.mjs';
-const duerme = ms => new Promise(o => setTimeout(o, ms)), solo = process.argv[2] || '';
-let mal = 0, bien = 0; const linea = [];
-const enOrden = v => Array.isArray(v) ? v.map(enOrden) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, enOrden(v[k])])) : v;
-const igual = (T, t, a, b) => { const x = JSON.stringify(enOrden(a)), y = JSON.stringify(enOrden(b)); if (x === y) { bien++; return; } mal++; linea.push(`  ✗ ${T}: ${t}\n      hay ${x}\n      esperaba ${y}`); };
-const vale = (T, t, a) => igual(T, t, !!a, true);
-let nc = 0;
-// Persona con el correo confirmado e invitada. Devuelve su correo y su cuenta
-async function invitada(nombre) { const n = `${nombre}${++nc}`.toLowerCase(), m = `${n}@example.com`, c = `cuenta${n}`.padEnd(14, '0'); await persona(m); await commit('owner', pon(`accesos/${m}`, { cuenta:c, alta:1 })); return { m, c }; }
-async function entra(D, m, clave = 'secreta123') { await D.es('Iniciar sesión'); await D.pon('m', m); await D.pon('p', clave); await D.toca('Entrar', 'button[type=submit]'); }
-// Primera vez: acepta, y crea el primer usuario
-async function estrena(D, u, nombre) { await entra(D, u.m); await D.es('Antes de empezar'); await D.toca('Soy madre'); await D.es('¿Quién va a aprender?'); await D.p.fill('#pn', nombre); await D.toca('Siguiente'); await D.toca('Saltar'); await D.sube(); }
-async function otro(D, u, clave) { await entra(D, u.m, clave); await D.p.waitForFunction(() => /todo aquí/.test((document.querySelector('#app h1') || {}).innerText || ''), null, { timeout:9000 }); await D.toca('Empezar'); await D.quieto(); }
-const campo = v => v == null ? v : 'integerValue' in v ? +v.integerValue : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, campo(x)])) : Object.values(v)[0];
-const nube = async c => { const r = await get('owner', 'cuentas/' + c); return r.s === 200 ? Object.fromEntries(Object.entries(r.d.fields).map(([k, v]) => [k, campo(v)])) : null; };
-const enNube = async c => { const h = await nube(c); return h && Object.fromEntries(JSON.parse(h.perfiles).list.map(u => [u.name, h.pts[u.id]])); };
-const xp = async (D, n) => { const u = (await D.us())[n]; return u ? u.xp : null; };
+import { commit, pon, get, j, AUTH, PR } from './base.mjs';
+import { corre, dispositivo, duerme, igual, vale, invitada, entra, estrena, otro, todoAqui, nube, enNube, xp } from './comun.mjs';
 
 const P = {
   async 'cuenta nueva y segundo dispositivo'(T) {
@@ -93,7 +77,7 @@ const P = {
   async 'dejar de estar invitado, y volver'(T) {
     const u = await invitada('nil'), A = await dispositivo(); await estrena(A, u, 'Nil'); await A.juega(10); await A.sube();
     await commit('owner', pon('accesos/' + u.m, { cuenta:u.c, alta:1, baja:true })); await A.juega(4); await A.sube(); await A.es('Iniciar sesión'); vale(T, 'se le dice', /ya no está en la lista de invitados/.test(await A.txt()));
-    await entra(A, u.m); await A.es('Todavía no tienes invitación'); await commit('owner', pon('accesos/' + u.m, { cuenta:u.c, alta:1 })); await A.toca('Pedir que me inviten'); await A.toca('Mirar otra vez'); await A.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); await A.toca('Empezar'); await A.sube(); igual(T, 'todo sigue, y se suma', [await xp(A, 'Nil'), await enNube(u.c)], [14, { Nil:14 }]); igual(T, 'sin errores', A.er, []); await A.x.close();
+    await entra(A, u.m); await A.es('Todavía no tienes invitación'); await commit('owner', pon('accesos/' + u.m, { cuenta:u.c, alta:1 })); await A.toca('Pedir que me inviten'); await A.toca('Mirar otra vez'); await todoAqui(A); await A.toca('Empezar'); await A.sube(); igual(T, 'todo sigue, y se suma', [await xp(A, 'Nil'), await enNube(u.c)], [14, { Nil:14 }]); igual(T, 'sin errores', A.er, []); await A.x.close();
   },
   async 'borrar la cuenta'(T) {
     const u = await invitada('gala'), A = await dispositivo(), B = await dispositivo(); await estrena(A, u, 'Gala'); await A.juega(10); await A.sube(); await otro(B, u);
@@ -104,7 +88,7 @@ const P = {
   },
   async 'cinco dispositivos'(T) {
     const u = await invitada('roc'), D = []; for (let k = 0; k < 6; k++) D.push(await dispositivo({ movil:{ nombre:'Móvil ' + (k + 1) } })); await estrena(D[0], u, 'Roc'); await D[0].juega(5); await D[0].sube(); for (let k = 1; k < 5; k++) await otro(D[k], u);
-    const S = D[5]; await entra(S, u.m); await S.es('Ya hay 5 dispositivos'); igual(T, 'cinco en la lista', await S.p.locator('[data-echa]').count(), 5); await S.p.locator('.nbr', { hasText:'Móvil 3' }).locator('button').click(); await S.p.locator('.nbr', { hasText:'Móvil 3' }).locator('button').click(); await S.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); await S.toca('Empezar'); await S.quieto();
+    const S = D[5]; await entra(S, u.m); await S.es('Ya hay 5 dispositivos'); igual(T, 'cinco en la lista', await S.p.locator('[data-echa]').count(), 5); await S.p.locator('.nbr', { hasText:'Móvil 3' }).locator('button').click(); await S.p.locator('.nbr', { hasText:'Móvil 3' }).locator('button').click(); await todoAqui(S); await S.toca('Empezar'); await S.quieto();
     igual(T, 'entra en su sitio', [await xp(S, 'Roc'), Object.values((await nube(u.c)).disp).map(x => x.n).sort()], [5, ['Móvil 1', 'Móvil 2', 'Móvil 4', 'Móvil 5', 'Móvil 6']]); await D[2].sube(); await D[2].es('Iniciar sesión'); await entra(D[2], u.m); await D[2].es('Ya hay 5 dispositivos'); igual(T, 'sin errores', D.flatMap(x => x.er), []); for (const x of D) await x.x.close();
   },
   async 'siete días sin internet'(T) {
@@ -117,22 +101,22 @@ const P = {
   async 'la familia que ya usaba la app'(T) {
     const viejo = (us, cur) => ({ 'bp-perfiles':{ cur, list:us.map(x => ({ id:x[0], name:x[1], kind:x[3] || 'nino', color:'#3fd1c0', courses:['bajo', 'mates'] })) }, 'bp-hola':'si', ...Object.fromEntries(us.map(x => ['bajo-piano-v1' + (x[0] === 'p1' ? '' : '-' + x[0]), { inst:'bajo', xp:x[2], coins:x[2], done:x[4] || {}, days:{}, rv:1, voice:false }])) });
     const u = await invitada('familia'), A = await dispositivo({ ls:viejo([['p1', 'Nora', 100, 'adulto', { b1:3 }], ['uaaa1', 'Pau', 50]], 'p1') }), lb = viejo([['p1', 'Pau', 80, 'nino', { b2:2 }], ['ubbb1', 'nora ', 40, 'adulto', { b3:1 }], ['uccc1', 'Tieta', 7, 'adulto']], 'p1'); lb['bp-perfiles'].list[0].courses = ['bajo', 'ajedrez']; const B = await dispositivo({ ls:lb });
-    vale(T, 'dice que siguen aquí', /Tus usuarios siguen aquí y pasarán a ella: Nora, Pau/.test((await A.txt()).replace(/\s+/g, ' '))); await entra(A, u.m); await A.es('Antes de empezar'); await A.toca('Soy madre'); await A.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); igual(T, 'suben los dos', await enNube(u.c), { Nora:100, Pau:50 }); vale(T, 'sin el número repetido', !JSON.parse((await nube(u.c)).perfiles).list.some(x => x.id === 'p1')); await A.toca('Empezar');
-    await entra(B, u.m); await B.es('Este dispositivo ya tenía usuarios'); const t = (await B.txt()).replace(/\s+/g, ' '); vale(T, 'explica quién se junta', /Pau 80 puntos Ya está en la cuenta con 50 puntos/.test(t) && /Tieta 7 puntos Se añadirá/.test(t)); await B.toca('Juntarlos'); await B.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); await B.toca('Empezar'); await B.quieto(); await A.sube();
+    vale(T, 'dice que siguen aquí', /Tus usuarios siguen aquí y pasarán a ella: Nora, Pau/.test((await A.txt()).replace(/\s+/g, ' '))); await entra(A, u.m); await A.es('Antes de empezar'); await A.toca('Soy madre'); await todoAqui(A); igual(T, 'suben los dos', await enNube(u.c), { Nora:100, Pau:50 }); vale(T, 'sin el número repetido', !JSON.parse((await nube(u.c)).perfiles).list.some(x => x.id === 'p1')); await A.toca('Empezar');
+    await entra(B, u.m); await B.es('Este dispositivo ya tenía usuarios'); const t = (await B.txt()).replace(/\s+/g, ' '); vale(T, 'explica quién se junta', /Pau 80 puntos Ya está en la cuenta con 50 puntos/.test(t) && /Tieta 7 puntos Se añadirá/.test(t)); await B.toca('Juntarlos'); await todoAqui(B); await B.toca('Empezar'); await B.quieto(); await A.sube();
     igual(T, 'queda lo más alto', await enNube(u.c), { Nora:100, Pau:80, Tieta:7 }); igual(T, 'en el orden de la cuenta', JSON.parse((await nube(u.c)).perfiles).list.map(x => x.name), ['Nora', 'Pau', 'Tieta']); const a = await A.us(); igual(T, 'lecciones de los dos sitios', [a.Nora.done, a.Pau.done], [{ b1:3, b3:1 }, { b2:2 }]); igual(T, 'cursos de los dos sitios', a.Pau.courses.sort(), ['ajedrez', 'bajo', 'mates']); vale(T, 'queda una copia de antes', await B.ls('bp-copia'));
-    const C = await dispositivo({ ls:viejo([['p1', 'Extraña', 999]], 'p1') }); await entra(C, u.m); await C.es('Este dispositivo ya tenía usuarios'); await C.toca('Usar solo los de la cuenta'); await C.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); await C.toca('Empezar'); await C.quieto(); igual(T, 'solo los de la cuenta', [Object.keys(await C.us()).sort(), await enNube(u.c)], [['Nora', 'Pau', 'Tieta'], { Nora:100, Pau:80, Tieta:7 }]);
+    const C = await dispositivo({ ls:viejo([['p1', 'Extraña', 999]], 'p1') }); await entra(C, u.m); await C.es('Este dispositivo ya tenía usuarios'); await C.toca('Usar solo los de la cuenta'); await todoAqui(C); await C.toca('Empezar'); await C.quieto(); igual(T, 'solo los de la cuenta', [Object.keys(await C.us()).sort(), await enNube(u.c)], [['Nora', 'Pau', 'Tieta'], { Nora:100, Pau:80, Tieta:7 }]);
     igual(T, 'sin errores', [...A.er, ...B.er, ...C.er], []); for (const x of [A, B, C]) await x.x.close();
   },
   async 'dos cuentas en el mismo dispositivo'(T) {
     const u = await invitada('uma'), v = await invitada('vera'), A = await dispositivo(); await estrena(A, u, 'Uma'); await A.juega(12); await A.sube(); await A.toca('Uma', '#profBtn'); await A.toca('Abrir la cuenta'); await A.es('Cuenta'); await A.toca('Cerrar la sesión'); await A.es('¿Cerrar la sesión?'); await A.toca('Cerrar la sesión'); await A.es('Iniciar sesión');
     igual(T, 'no queda nada aquí', [Object.keys(await A.us()), await A.ls('bp-nube')], [['Yo'], null]); igual(T, 'libera su sitio', Object.keys((await nube(u.c)).disp).length, 0); await estrena(A, v, 'Vera'); await A.juega(3); await A.sube(); igual(T, 'cada una lo suyo', [await enNube(u.c), await enNube(v.c)], [{ Uma:12 }, { Vera:3 }]);
     // La sesión se corta con cosas sin subir y entra otra persona
-    A.red = false; await A.juega(5); await A.sube(); A.red = true; await commit('owner', pon('accesos/' + v.m, { cuenta:v.c, alta:1, baja:true })); await A.sube(); await A.es('Iniciar sesión'); await entra(A, u.m); await A.es('Hay progreso de otra cuenta'); await A.toca('Entrar con la otra'); await A.es('Iniciar sesión'); await entra(A, u.m); await A.es('Hay progreso de otra cuenta'); await A.toca('Entrar con esta y perderlo'); await A.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText)); await A.toca('Empezar'); await A.quieto(); await A.sube();
+    A.red = false; await A.juega(5); await A.sube(); A.red = true; await commit('owner', pon('accesos/' + v.m, { cuenta:v.c, alta:1, baja:true })); await A.sube(); await A.es('Iniciar sesión'); await entra(A, u.m); await A.es('Hay progreso de otra cuenta'); await A.toca('Entrar con la otra'); await A.es('Iniciar sesión'); await entra(A, u.m); await A.es('Hay progreso de otra cuenta'); await A.toca('Entrar con esta y perderlo'); await todoAqui(A); await A.toca('Empezar'); await A.quieto(); await A.sube();
     igual(T, 'nada se mezcla', [Object.keys(await A.us()), await enNube(u.c), await enNube(v.c)], [['Uma'], { Uma:12 }, { Vera:3 }]); igual(T, 'sin errores', A.er, []); await A.x.close();
   },
   async 'no cabe en el dispositivo'(T) {
     const u = await invitada('bru'), A = await dispositivo(); await estrena(A, u, 'Bru'); await A.p.evaluate(() => { const P = window.__app.P; P.mine = [{ id:'c1', t:'Mi canción', n:'x'.repeat(4e5) }]; window.__app.setInst(P.inst); }); await A.juega(20); await A.sube(); igual(T, 'sube comprimido', await enNube(u.c), { Bru:20 });
-    const B = await dispositivo({ ls:{ relleno:'x'.repeat(5.1e6) } }); await entra(B, u.m); await duerme(1500); vale(T, 'se dice', /No queda sitio/.test(await B.txt())); igual(T, 'la nube no cambia', await enNube(u.c), { Bru:20 }); await B.p.evaluate(() => localStorage.setItem('relleno', '')); await B.toca('Entrar', 'button[type=submit]').catch(() => {}); await B.toca('Probar otra vez').catch(() => {}); await B.p.waitForFunction(() => /todo aquí/.test(document.querySelector('#app h1').innerText), null, { timeout:9000 }); await B.toca('Empezar'); await B.quieto();
+    const B = await dispositivo({ ls:{ relleno:'x'.repeat(5.1e6) } }); await entra(B, u.m); await duerme(1500); vale(T, 'se dice', /No queda sitio/.test(await B.txt())); igual(T, 'la nube no cambia', await enNube(u.c), { Bru:20 }); await B.p.evaluate(() => localStorage.setItem('relleno', '')); await B.toca('Entrar', 'button[type=submit]').catch(() => {}); await B.toca('Probar otra vez').catch(() => {}); await todoAqui(B); await B.toca('Empezar'); await B.quieto();
     igual(T, 'con sitio, entra', [await xp(B, 'Bru'), (await B.us()).Bru.mine[0].n.length, await enNube(u.c)], [20, 4e5, { Bru:20 }]); igual(T, 'sin errores', [...A.er, ...B.er], []); await A.x.close(); await B.x.close();
   },
   async 'fallos de la nube'(T) {
@@ -144,7 +128,4 @@ const P = {
     A.falsa = (que, host) => host.startsWith('securetoken') ? { s:503 } : null; await A.abre(); await A.quieto(); await dentro('identidad caída'); igual(T, 'sin errores', A.er, []); await A.x.close();
   }
 };
-await limpia(); await empieza();
-const L = Object.entries(P).filter(([t]) => t.includes(solo)); let i = 0;
-await Promise.all([0, 1, 2].map(async () => { while (i < L.length) { const [t, f] = L[i++], t0 = Date.now(); try { await f(t); } catch (e) { mal++; linea.push(`  ✗ ${t}: ${e.message.split('\n')[0]}`); } console.log(`${t} (${((Date.now() - t0) / 1000).toFixed(0)} s)`); } }));
-await acaba(); linea.forEach(x => console.log(x)); console.log(`${bien} bien, ${mal} mal`); process.exit(mal ? 1 : 0);
+await corre(P);
