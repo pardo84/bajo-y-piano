@@ -77,7 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           source android/build/release.env
-          git log -1 --pretty=%B > notas.txt
+          # Empiezan por un carácter que no se ve (U+2060): sin él, la 1.0.83 y las de antes las traducen a medias en catalán
+          { printf '\342\201\240'; git log -1 --pretty=%B; } > notas.txt
           # Las de la rama «prueba» se marcan como de prueba, y los móviles no las ofrecen
           TIPO=--latest; NOMBRE="$VERSION_NAME · $SERIAL"
           if [ "$GITHUB_REF_NAME" != "main" ]; then TIPO=--prerelease; NOMBRE="Prueba $NOMBRE"; printf '\nVersión de prueba, del cambio %s.\n' "$GITHUB_SHA" >> notas.txt; fi

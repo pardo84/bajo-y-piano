@@ -724,7 +724,7 @@ body.nbB{background:radial-gradient(120% 60% at 50% 0,#4a2a86,var(--bg) 75%) no-
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="upd" id="upd" hidden role="dialog" aria-labelledby="updT">
   <b id="updT">Hay una versión nueva</b>
-  <div class="notes" id="updN"></div>
+  <div class="notes" id="updN" translate="no"></div>
   <div class="meter" id="updBar" hidden><i id="updP"></i></div>
   <div class="small" id="updMsg" aria-live="polite"></div>
   <div class="row"><button class="pri" id="updGo">Actualizar ahora</button><button class="lt" id="updLater">Más tarde</button></div>
@@ -13636,7 +13636,7 @@ function updateArrived() {
 function showUpdate() {
   const r = upd.rel, b = upd.box;
   b.querySelector('#updT').textContent = 'Hay una versión nueva: ' + r.title;
-  b.querySelector('#updN').textContent = r.notes || 'Mejoras y correcciones.';
+  b.querySelector('#updN').textContent = r.notes || tr('Mejoras y correcciones.');
   b.querySelector('#updMsg').textContent = `Tienes la ${VER.name} (serie ${VER.serial}).`;
   b.querySelector('#updBar').hidden = true;
   b.querySelector('#updGo').disabled = false;
