@@ -1,0 +1,39 @@
+# Prueba las cuentas con los simuladores oficiales de Firebase: las reglas, la sincronización y las pantallas.
+# No usa el proyecto de verdad ni ningún secreto.
+name: Probar las cuentas
+
+on:
+  push:
+    paths: ['index.html', 'firebase/**', 'tests/cuentas/**', 'android/google/**', '.github/workflows/cuentas.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cuentas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cuentas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Simuladores y navegador
+        run: |
+          npm install --no-save --no-audit --no-fund firebase-tools@14.27.0 playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Probar
+        run: cd firebase && npx firebase emulators:exec --only auth,firestore --project demo-lolala "bash ../tests/cuentas/todo.sh"

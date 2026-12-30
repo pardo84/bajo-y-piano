@@ -1,10 +1,12 @@
 # Cada cambio subido a main compila la APK, le pone la siguiente serie y la publica
 # como una versión nueva. La app lo detecta al abrirse y ofrece actualizar.
+# La rama «prueba» hace lo mismo, pero sale marcada como versión de prueba: los móviles no la ofrecen
+# y solo se instala a mano, desde Releases. Sirve para probar algo delicado antes de que llegue a todos.
 name: Publicar versión
 
 on:
   push:
-    branches: [main]
+    branches: [main, prueba]
     paths-ignore: ['**.md', '.github/workflows/licencia.yml']
   workflow_dispatch:
 
@@ -12,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: version
+  group: version-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -25,6 +27,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      # Con las cuentas puestas, si al proyecto de Firebase le falta algo nadie podría entrar: mejor que no salga
+      - name: Comprobar el proyecto de Firebase
+        env:
+          FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
+        run: |
+          if [ -z "$FIREBASE_JSON" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Falta el secreto FIREBASE_JSON (Settings > Secrets and variables > Actions): sin él no hay cuentas que probar."
+            exit 1
+          fi
+          python3 android/google/google.py comprueba
 
       - name: Probar la detección de notas
         run: node tests/pitch.test.js && node tests/escucha.test.mjs && node tests/altavoz.test.mjs && node tests/acordes.test.mjs
@@ -53,6 +66,8 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           # De aquí sale la clave pública de las licencias
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          # Las cuentas: el archivo google-services.json del proyecto de Firebase. Sin él, la app va sin cuentas
+          FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
           # La versión 2 se compiló a mano; las de GitHub siguen desde la 3.
           OFFSET: '2'
         run: BUILD_NUMBER=$((GITHUB_RUN_NUMBER + OFFSET)) android/build.sh
@@ -62,5 +77,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           source android/build/release.env
-          git log -1 --pretty=%B > notas.txt
-          gh release create "v$VERSION_NAME" "$APK" --title "$VERSION_NAME · $SERIAL" --notes-file notas.txt --latest
+          # Empiezan por un carácter que no se ve (U+2060): sin él, la 1.0.83 y las de antes las traducen a medias en catalán
+          { printf '\342\201\240'; git log -1 --pretty=%B; } > notas.txt
+          # Las de la rama «prueba» se marcan como de prueba, y los móviles no las ofrecen
+          TIPO=--latest; NOMBRE="$VERSION_NAME · $SERIAL"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then TIPO=--prerelease; NOMBRE="Prueba $NOMBRE"; printf '\nVersión de prueba, del cambio %s.\n' "$GITHUB_SHA" >> notas.txt; fi
+          gh release create "v$VERSION_NAME" "$APK" --title "$NOMBRE" --notes-file notas.txt $TIPO

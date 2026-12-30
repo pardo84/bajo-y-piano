@@ -30,19 +30,39 @@ open('res/values/repo.xml', 'w', encoding='utf-8').write(
   f'<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_repo" translatable="false">{repo}</string><string name="lic_key" translatable="false">{lic}</string></resources>\n')
 PY
 
+# --- Cuentas ---
+# Con FIREBASE_JSON (el archivo google-services.json del proyecto de Firebase) la app pide entrar con una cuenta.
+# Sin él se compila como siempre: cada móvil guarda lo suyo y no lleva nada de Google.
+CUENTAS="$(python3 google/google.py datos)"
+
 rm -rf build && mkdir -p build/classes build/dex build/gen assets
 cp ../index.html ../bajo.bin ../licencia-spleeter.txt ../licencia-playwrite.txt assets/
 rm -rf assets/clips && cp -r ../clips assets/clips
 rm -rf assets/musica && cp -r ../musica assets/musica
 "$BT/aapt2" compile --dir res -o build/res.zip
-"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets --java build/gen \
+MANIFIESTO=AndroidManifest.xml; FUENTES=(src); RES=(build/res.zip); MAS=(); CP=""
+if [ "$CUENTAS" = "google" ]; then
+  python3 google/google.py bibliotecas build/google
+  for d in build/google/res/*/; do n="$(basename "$d")"; "$BT/aapt2" compile --dir "$d" -o "build/google/$n.zip"; RES=("build/google/$n.zip" "${RES[@]}"); done
+  MANIFIESTO=build/google/AndroidManifest.xml; FUENTES+=(google/src); CP="$(printf '%s:' build/google/jars/*.jar)"
+  # De los textos de Google solo se guardan los idiomas de la app (y el inglés, que es el de reserva)
+  MAS=(--auto-add-overlay --extra-packages "$(cat build/google/paquetes.txt)" --proguard build/google/pantallas.pro -c es,ca,en)
+fi
+"$BT/aapt2" link -o build/base.apk -I "$JAR" --manifest "$MANIFIESTO" -A assets --java build/gen \
   --min-sdk-version 26 --target-sdk-version 35 --version-code "$VERSION_CODE" \
-  --version-name "$VERSION_NAME ($SERIAL)" build/res.zip
-javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" \
-  -d build/classes $(find src build/gen -name '*.java')
-"$BT/d8" --release --min-api 26 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
+  --version-name "$VERSION_NAME ($SERIAL)" ${MAS[@]+"${MAS[@]}"} "${RES[@]}"
+javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" -cp "$CP" \
+  -d build/classes $(find "${FUENTES[@]}" build/gen -name '*.java')
+if [ "$CUENTAS" = "google" ]; then
+  # R8 deja solo lo que se usa de las bibliotecas; la app va entera
+  java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --output build/dex --no-data-resources --map-diagnostics info none \
+    --pg-conf google/reglas.pro --pg-conf build/google/reglas.pro --pg-conf build/google/pantallas.pro \
+    $(find build/classes -name '*.class') build/google/jars/*.jar
+else
+  "$BT/d8" --release --min-api 26 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
+fi
 cp build/base.apk build/unsigned.apk
-(cd build/dex && zip -q ../unsigned.apk classes.dex)
+(cd build/dex && zip -q ../unsigned.apk classes*.dex)
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
 
 # --- Firma: siempre la misma clave, o Android no instalará la actualización encima ---
@@ -50,6 +70,11 @@ if [ ! -f firma.jks ]; then
   if [ "$CI" = "true" ]; then echo "Falta la clave de firma (secreto ANDROID_KEYSTORE_BASE64)." >&2; exit 1; fi
   keytool -genkeypair -keystore firma.jks -alias bajoypiano -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass "${KS_PASS:-bajoypiano}" -keypass "${KS_PASS:-bajoypiano}" -dname "CN=Bajo y piano" >/dev/null 2>&1
+fi
+# Google solo deja entrar a la app si su firma está dada de alta en el proyecto de Firebase
+if [ "$CUENTAS" = "google" ]; then
+  SHA1="$(keytool -list -v -keystore firma.jks -alias bajoypiano -storepass "${KS_PASS:-bajoypiano}" 2>/dev/null | sed -n 's/^.*SHA1: *//p' | head -1)"
+  python3 google/google.py huella "$SHA1" || [ "$CI" != "true" ]
 fi
 OUT="../Lolala-$SERIAL.apk"
 "$BT/apksigner" sign --ks firma.jks --ks-key-alias bajoypiano --ks-pass "pass:${KS_PASS:-bajoypiano}" --out "$OUT" build/aligned.apk

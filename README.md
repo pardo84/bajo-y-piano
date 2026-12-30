@@ -33,6 +33,7 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Bienvenida** la primera vez: idioma, usuario, cursos, personaje, puntos y ajustes. Se puede volver a ver desde «Usuarios».
 - **Control de tiempo** por usuario: límite diario, horario, tiempo extra y PIN de mayores.
 - **Copia de seguridad** en archivo, para pasar los usuarios y su progreso a otro móvil.
+- **Cuentas** (si se activan; opcionales): se entra con Google o con correo y contraseña, y los perfiles, el progreso, la configuración y la licencia van con la cuenta a todos sus dispositivos.
 - **Buscar actualización**, en «Usuarios»: comprueba si hay versión nueva y la instala.
 
 ## Cómo sale una versión nueva
@@ -54,6 +55,7 @@ En *Settings › Secrets and variables › Actions* del repositorio, crea:
 |---|---|
 | `ANDROID_KEYSTORE_BASE64` | La clave de firma `firma.jks` en base64 (`base64 -w0 firma.jks`) |
 | `ANDROID_KEYSTORE_PASSWORD` | La contraseña de esa clave |
+| `FIREBASE_JSON` | Solo para las cuentas: el contenido de `google-services.json`. Sin él, la app sale sin cuentas |
 
 Usa **siempre la misma clave**: si cambia, Android no deja instalar la actualización encima.
 La clave no se sube nunca al repositorio. El repositorio debe ser **público** para que la app
@@ -82,6 +84,8 @@ node tests/chess.test.js
 node tests/bajo.test.mjs
 ```
 
+Las de las cuentas usan los simuladores de Firebase: [firebase/LEEME.md](firebase/LEEME.md#pruebas).
+
 La primera comprueba que la detección de notas reconoce bien tonos de bajo (Mi1 a Mi3) y de piano
 (Do3 a Do6). La segunda comprueba las reglas del ajedrez contando todas las jugadas posibles en
 posiciones de referencia, que cada problema de los 10 niveles tenga solución y que el móvil sepa dar mate.
@@ -99,6 +103,22 @@ móvil con la red del bajo de [Spleeter](https://github.com/deezer/spleeter) (li
 [licencia-spleeter.txt](licencia-spleeter.txt)). Sus pesos están en `bajo.bin`, que escribe
 `tools/bajo/pesos.py`; el motor es `tools/bajo/bajo.c` y `tools/bajo/compila.sh` lo guarda en `index.html`.
 Las redes pequeñas que escriben la tablatura están entrenadas con canciones propias.
+
+## Cuentas
+
+Los pasos para activarlas están en [firebase/LEEME.md](firebase/LEEME.md). Sin el secreto `FIREBASE_JSON` la app sale sin cuentas: cada móvil guarda lo suyo, y no lleva nada de Google.
+
+Con las cuentas activadas:
+
+- Se entra desde **Usuarios > Tu cuenta**, o en la bienvenida, con Google o con correo y contraseña. El idioma se toma del dispositivo y se puede cambiar en esa misma ventana.
+- Ahora es opcional: sin cuenta, la app va como siempre. Para que haya que entrar siempre, se cambia una etiqueta: [firebase/LEEME.md](firebase/LEEME.md#cuenta-opcional-u-obligatoria).
+- Solo entra quien está invitado. Quien administra invita, da días de licencia y pasa una cuenta a otro correo desde la propia app.
+- Al entrar en un dispositivo nuevo se baja todo. Si se juega en dos a la vez, o sin conexión, los puntos se suman. Se puede jugar 7 días seguidos sin conexión.
+- La licencia va con la cuenta: no hace falta ningún código. Los de un móvil siguen valiendo en ese móvil.
+- Si un móvil ya tenía usuarios, pasan a la cuenta la primera vez que se entra.
+
+El código está en `index.html`, entre `// ===== Cuentas` y `// ===== Fin de cuentas`. Habla con Firebase por su API web, sin bibliotecas. Quién puede ver y cambiar cada cosa lo deciden las reglas: [firebase/firestore.rules](firebase/firestore.rules).
+Las bibliotecas de Google solo se usan para la ventana de elegir cuenta de Android; se bajan al compilar, con versión y huella fijas (`android/google/bibliotecas.txt`).
 
 ## Licencias
 
