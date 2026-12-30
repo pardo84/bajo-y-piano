@@ -295,6 +295,28 @@ public class MainActivity extends Activity {
                 Intent it = new Intent(Intent.ACTION_SEND); it.setType("text/plain"); it.putExtra(Intent.EXTRA_TEXT, t);
                 runOnUiThread(() -> startActivity(Intent.createChooser(it, null)));
             }
+            // ----- Cuentas -----
+            // Entrar con Google: la clase solo está si la app se ha compilado con las cuentas (android/google)
+            @JavascriptInterface public boolean googleOk() {
+                try { return (Boolean) Class.forName("app.bajoypiano.Google").getMethod("hay", android.content.Context.class).invoke(null, MainActivity.this); } catch (Throwable e) { return false; }
+            }
+            // Contesta con window.__google(llave, null) o window.__google(null, motivo)
+            @JavascriptInterface public void googleIn(String cliente) {
+                java.util.function.BiConsumer<String, String> fin = (llave, motivo) -> runOnUiThread(() -> {
+                    if (web != null) web.evaluateJavascript("window.__google && window.__google(" + (llave == null ? "null" : org.json.JSONObject.quote(llave)) + "," + (motivo == null ? "null" : org.json.JSONObject.quote(motivo)) + ")", null);
+                });
+                runOnUiThread(() -> {
+                    try { Class.forName("app.bajoypiano.Google").getMethod("entrar", Activity.class, String.class, java.util.function.BiConsumer.class).invoke(null, MainActivity.this, cliente, fin); }
+                    catch (Throwable e) { fin.accept(null, String.valueOf(e.getCause() == null ? e : e.getCause())); }
+                });
+            }
+            // El nombre que tiene puesto el móvil, para reconocerlo en la lista de dispositivos de la cuenta
+            @JavascriptInterface public String devName() {
+                String n = null;
+                try { n = android.provider.Settings.Global.getString(getContentResolver(), android.provider.Settings.Global.DEVICE_NAME); } catch (Exception e) { }
+                if (n == null || n.trim().isEmpty()) n = Build.MODEL.toLowerCase(Locale.ROOT).startsWith(Build.MANUFACTURER.toLowerCase(Locale.ROOT)) ? Build.MODEL : Build.MANUFACTURER + " " + Build.MODEL;
+                return n.trim();
+            }
             @JavascriptInterface public void stopListen() { runOnUiThread(() -> { if (sr != null) sr.cancel(); }); }
             // Pantalla encendida mientras se toca una canción
             @JavascriptInterface public void keepOn(boolean on) {

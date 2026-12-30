@@ -57,6 +57,11 @@ const P = {
     // Cierra la ventana de Google: no pasa nada
     const G = await dispositivo({ movil:{ google:'cancela' } }); await G.toca('Entrar con Google'); await duerme(300); igual(T, 'cancelar no molesta', [await G.h1(), await G.p.locator('#cuM').isVisible(), await G.p.locator('.nbg').isEnabled(), (await G.p.locator('.nbg').innerText()).trim()], ['Iniciar sesión', false, true, 'Entrar con Google']); igual(T, 'sin errores', [...D.er, ...E.er, ...F.er, ...G.er], []); for (const x of [D, E, F, G]) await x.x.close();
   },
+  async 'Google falla o no contesta'(T) {
+    const dice = async (google, ms) => { const D = await dispositivo({ movil:{ google } }); await D.toca('Entrar con Google'); await D.p.waitForSelector('#cuM:not([hidden])', { timeout:ms }); const t = await D.p.locator('#cuM').innerText(); vale(T, google + ': se puede seguir', await D.p.locator('.nbg').isEnabled() && await D.p.locator('#cu_m').isEnabled()); await D.toca('Regístrate'); await D.es('Crear cuenta'); return t; };
+    const [a, b, c] = await Promise.all([dice('falla GetCredentialUnknownException: [28444] Developer console is not set up correctly.', 4000), dice('falla NoCredentialException: No credentials available', 4000), dice('nunca', 26000)]);
+    igual(T, 'falta configurar', a, 'Falta terminar de preparar la nube de Lolalá. Avisa a quien la lleva.'); const no = 'No se ha podido entrar con Google. Prueba otra vez o usa tu correo y una contraseña.'; igual(T, 'sin cuenta de Google', b, no); igual(T, 'sin respuesta', c, no);
+  },
   async 'borrar la cuenta entrando con Google'(T) {
     const m = 'blai@example.com', c = 'cuentablai001'; await commit('owner', pon('accesos/' + m, { cuenta:c, alta:1 })); const D = await dispositivo({ movil:{ google:m } }); await D.toca('Entrar con Google'); await D.es('Antes de empezar'); await D.toca('Soy madre'); await D.es('¿Quién va a aprender?'); await D.toca('Saltar'); await D.sube(); await cuenta(D); await D.toca('Borrar la cuenta'); await D.es('¿Borrar la cuenta?'); igual(T, 'no pide contraseña', await D.p.locator('#cu_o').count(), 0); await D.toca('Sí, borrarlo todo'); await D.es('Iniciar sesión'); igual(T, 'borrada', [await nube(c), await doc('accesos/' + m)], [null, null]); igual(T, 'sin errores', D.er, []); await D.x.close();
   },

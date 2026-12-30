@@ -703,7 +703,7 @@ body.nbB{background:radial-gradient(120% 60% at 50% 0,#4a2a86,var(--bg) 75%) no-
 .nbd{margin:0;text-align:left;display:grid;gap:2px}.nbd dt{font-weight:600}.nbd dd{margin:0 0 6px;color:var(--mut);font-size:15px;line-height:1.35}
 .nbr{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.nbr>span:not(.pav){flex:1;overflow-wrap:anywhere}.nbr .sec{min-height:44px;padding:0 14px;flex:none}.nbx{display:block;color:var(--mut);font-size:14px;line-height:1.3}.nbr+.nbr{border-top:1px solid var(--line);padding-top:8px}#cuD .plist,.nbc .plist{gap:8px}
 .nbz{border-color:var(--red)}.nbh{text-align:center;max-width:440px;margin:0 auto}.nbn .nbc{text-align:left}.nbn .nbc h1{text-align:center}
-.nbq{display:block}.nbq summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer}.nbq summary small{color:var(--mut);text-align:right}.nbq[open] summary{margin-bottom:8px}.nbq>.row{margin-top:12px}.nbq .nbr+.nbr{padding-top:4px;margin-top:4px}
+.nbq{display:block}.nbq summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer}.nbq summary small{color:var(--mut);text-align:right;white-space:nowrap}.nbq[open] summary{margin-bottom:8px}.nbq>.row{margin-top:12px}.nbq .nbr+.nbr{padding-top:4px;margin-top:4px}
 .nb1,.nb2{display:contents}
 @media(orientation:landscape) and (max-height:560px){.nb{max-width:none}.nb1,.nb2{display:grid;gap:8px;align-content:start}.nb2{position:sticky;top:10px;align-self:start}.nb:not(.nbn){display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;background:var(--card);border-radius:22px;padding:8px 16px 14px}.nb:not(.nbn) .nbc{display:contents}.nb:not(.nbn) :is(.nbt,h1,.nb1){grid-column:1}.nb:not(.nbn) .nb2{grid-column:2;grid-row:1/span 3;padding-top:6px}.nb:not(.nbn) h1{font-size:22px;padding:2px 0 4px}.nbn .nbc{grid-template-columns:1fr 1fr;gap:10px 24px}.nbn .nbc h1{grid-column:1/-1}.nbl{width:62px;height:62px;margin-bottom:0}.nbi{margin-bottom:0}.nbh{max-width:none}.nbh .lilola{width:84px;height:84px}}
 </style>
@@ -13791,7 +13791,7 @@ setInterval(() => { if (!NUBE && !document.hidden && Date.now() - SYNC.at > 6000
 // Se activan al compilar la app con un proyecto de Firebase (etiqueta app-nube). Sin él, todo sigue guardado solo en el dispositivo.
 // Se habla con Firebase por su API web, sin bibliotecas. Quién puede ver y cambiar cada cosa: firebase/firestore.rules
 const NUBE = (() => { const m = document.querySelector('meta[name=app-nube]'); return m && m.content && m.dataset.k ? { p:m.content, k:m.dataset.k, w:m.dataset.w || '' } : null; })();
-const C_DISP = 5, C_DIAS = 7, C_PRUEBA = 30;
+const C_DISP = 5, C_DIAS = 7, C_PRUEBA = 30, C_GOO = 20;
 let CTA = (NUBE && readJ('bp-cta')) || {};
 const nGuarda = () => writeJ('bp-cta', CTA);
 const NB = { tok:'', exp:0, dame:null, base:null, rev:{}, env:null, leida:'', H:null, busy:false, again:false, timer:0, para:0, state:'espera', at:0 };
@@ -14127,7 +14127,13 @@ const cuDia = t => new Date(t).toLocaleDateString(LANG === 'ca' ? 'ca-ES' : 'es-
 // Google: lo pide Android con su propia ventana. Donde no la hay, el botón no sale
 const nHayGoogle = () => { try { return !!(NUBE && NUBE.w && window.AndroidApp && AndroidApp.googleOk && AndroidApp.googleOk()); } catch (e) { return false; } };
 async function nGoogle() {
-  const t = await new Promise((ok, no) => { window.__google = (x, e) => x ? ok(x) : no({ code:e === 'cancela' ? 'cancela' : 'google', msg:e || '' }); AndroidApp.googleIn(NUBE.w); });
+  let r = 0, n = 0;
+  const t = await new Promise((ok, no) => {
+    window.__google = (x, e) => x ? ok(x) : no({ code:e === 'cancela' ? 'cancela' : 'google', msg:e || '' });
+    // Si Google no contesta y su ventana no está delante, no se espera más: los botones no pueden quedarse parados
+    r = setInterval(() => { if (!document.hidden && !SND_OFF && ++n >= C_GOO) no({ code:'google', msg:'sin respuesta' }); }, 1000);
+    AndroidApp.googleIn(NUBE.w);
+  }).finally(() => { clearInterval(r); window.__google = null; });
   const d = await nId('signInWithIdp', { postBody:'id_token=' + encodeURIComponent(t) + '&providerId=google.com', requestUri:'http://localhost', returnSecureToken:true });
   if (d.needConfirmation || !d.idToken) throw { t:'Ya hay una cuenta con ese correo. Entra con tu contraseña.' }; return d;
 }
@@ -14135,7 +14141,11 @@ function nFallo(e) {
   const m = e && e.msg || '', c = e && e.code; if (e && e.t) return e.t; if (c === 'cancela') return '';
   if (!c) { console.error(e); return 'Algo ha fallado. Prueba otra vez.'; }
   if (c === 'red') return 'No hay conexión. Mira si tienes internet y prueba otra vez.';
-  if (c === 'google') return 'No se ha podido entrar con Google. Prueba otra vez o usa tu correo y una contraseña.';
+  if (c === 'google') {
+    if (/28444|DEVELOPER_ERROR|\b10:/.test(m)) return 'Falta terminar de preparar la nube de Lolalá. Avisa a quien la lleva.';
+    if (/NETWORK_ERROR|\b7:/.test(m)) return 'No hay conexión. Mira si tienes internet y prueba otra vez.';
+    return 'No se ha podido entrar con Google. Prueba otra vez o usa tu correo y una contraseña.';
+  }
   if (c === 'sitio') return 'No queda sitio en este dispositivo. Libera espacio y prueba otra vez.';
   if (/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(m)) return 'El correo o la contraseña no son correctos.';
   if (/EMAIL_EXISTS/.test(m)) return 'Ya hay una cuenta con ese correo. Entra o recupera la contraseña.';

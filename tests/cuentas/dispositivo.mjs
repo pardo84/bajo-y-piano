@@ -20,7 +20,7 @@ export async function empieza() {
 }
 export async function acaba() { await B.close(); S.close(); }
 const HOSTS = { 'identitytoolkit.googleapis.com':`${AUTH}/identitytoolkit.googleapis.com`, 'securetoken.googleapis.com':`${AUTH}/securetoken.googleapis.com`, 'firestore.googleapis.com':FS };
-// movil: { id, nombre, google (correo con el que entra), dias (licencia antigua) }, o null para un navegador sin Android. ls: lo que ya había guardado
+// movil: { id, nombre, google (correo con el que entra; o «cancela», «nunca» o «falla …»), dias (licencia antigua) }, o null para un navegador sin Android. ls: lo que ya había guardado
 export async function dispositivo({ w = 360, h = 720, lang = 'es-ES', movil = {}, ls = null, escala = 1 } = {}) {
   const x = await B.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:escala, hasTouch:true, isMobile:true, locale:lang, reducedMotion:'reduce' });
   const D = { x, er:[], red:true, pierde:null, antes:null, falsa:null, pide:0, vuelo:0, ult:0, log:[], docs:0 };
@@ -42,7 +42,7 @@ export async function dispositivo({ w = 360, h = 720, lang = 'es-ES', movil = {}
   if (movil) await x.addInitScript(M => {
     window.AndroidApp = {
       licState:() => JSON.stringify({ id:M.id, free:0, had:!!M.dias, left:M.dias || 0, until:0 }), devName:() => M.nombre || 'OPPO A80', googleOk:() => !!M.google, shareMsg:t => { window.__mensaje = t; },
-      googleIn:() => setTimeout(() => window.__google(M.google === 'cancela' ? '' : JSON.stringify({ sub:'g-' + M.google, email:M.google, email_verified:true, name:M.gn || 'Persona de Google' }), M.google === 'cancela' ? 'cancela' : ''), 30)
+      googleIn:() => { if (M.google === 'nunca') return; const no = /^(cancela$|falla )/.test(M.google); setTimeout(() => window.__google(no ? null : JSON.stringify({ sub:'g-' + M.google, email:M.google, email_verified:true, name:M.gn || 'Persona de Google' }), no ? M.google : null), 30); }
     };
   }, { id:'M' + Math.random().toString(36).slice(2, 9).toUpperCase(), ...movil });
   await x.addInitScript(L => { if (L && !localStorage.getItem('puesto')) { localStorage.setItem('puesto', '1'); Object.entries(L).forEach(([k, v]) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))); } }, ls);

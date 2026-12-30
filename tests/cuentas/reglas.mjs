@@ -90,4 +90,9 @@ await no('salir de la lista dejando la cuenta', commit(ana, quita('accesos/ana@x
 await si('borrarlo todo', commit(ana, quita(`cuentas/${A}/perfiles/p1`), quita('cuentas/' + A), quita('licencias/' + A), quita('peticiones/ana@x.com'), quita('accesos/ana@x.com')));
 await no('después ya no entra', commit(ana, ...crea(A, 'ana@x.com')));
 await no('otra colección cualquiera', commit(jefa, pon('otra/x', {})));
+
+// La marca para saber desde fuera que estas reglas están puestas (android/google/google.py): se puede mirar, no hay nada, y no se puede escribir
+const nadie = async d => (await get(null, d)).s; n += 3;
+if (await nadie('reglas/1') !== 404 || await nadie('reglas/0') !== 403 || await nadie('accesos/ana@x.com') !== 403) { mal++; console.log('✗ la marca de las reglas'); }
+await no('escribir la marca', commit(jefa, pon('reglas/1', {})));
 console.log(mal ? `${mal} de ${n} mal` : `Reglas: ${n} comprobaciones bien`); process.exit(mal ? 1 : 0);
