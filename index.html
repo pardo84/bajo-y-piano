@@ -450,16 +450,18 @@ body.viendo{overflow:hidden}
 .tsay{background:var(--paper);color:var(--dk);border-radius:16px;padding:10px 12px;position:relative}.tsay::before{content:'';position:absolute;left:44px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--paper)}.tsay p{margin:0 0 8px;font-weight:600;font-size:16px;line-height:1.3;min-height:3.9em}.tsay .row{gap:6px}.tsay button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;background:var(--dk);color:var(--paper)}
 .calrows{display:flex;flex-direction:column;gap:12px}.calrow{display:flex;align-items:center;gap:12px}.calrow svg{flex:none;color:var(--tl)}.calrow b{display:block;font-size:16px}.calrow small{display:block;color:var(--mut);font-size:14px}.calrow small.calbad{color:#ff9b7a}.calrow input[type=range]{width:100%;accent-color:var(--tl);min-height:32px}.calrow button{min-height:38px;padding:4px 12px;flex:none}.caltest .note.ok{background:var(--tl);color:var(--dk)}.caltest .note.err{background:#ff4d6d33}
 #tLg{flex-basis:calc(100% - 60px)}#tCal{flex:0 0 52px;padding:0;display:flex;align-items:center;justify-content:center}#tGo,#tAu,#tRef{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}[hidden].tbtn,[hidden].tsay{display:none}
-.thead{display:block;width:100%;height:clamp(270px,calc(100dvh - 420px),560px);touch-action:manipulation}
+.thead{display:block;width:100%;height:clamp(270px,calc(100dvh - 434px),560px);touch-action:manipulation}
 .tk{cursor:pointer;outline:none}.tke{fill:#3a2a4a;stroke:#fff8ee;stroke-width:3;transition:fill .2s}.tkt{font-size:20px;font-weight:800;fill:#fff8ee;pointer-events:none}.tkn{font-size:12px;font-weight:600;fill:#cbb9d9;pointer-events:none}.tkok,.tkf{opacity:0;transition:opacity .15s}
 .tk:focus-visible .tke{stroke:#ffb020;stroke-width:5}.tk.ok .tke{fill:#1f8f84;stroke:#3fd1c0}.tk.ok .tkok{opacity:1}.tk.ok .tkn{fill:#d8fff9}
 .tk.sel .tke{fill:#ffd23a;stroke:#fff8ee}.tk.sel .tkt,.tk.sel .tkn{fill:#1b1024}.tk.sel.ok .tke{fill:#3fd1c0}
-.tkk{transform-box:fill-box;transform-origin:50% 50%}.tk.up .tkk,.tk.dn .tkk{animation:tkgira .9s ease-in-out infinite}@keyframes tkgira{50%{transform:scaleY(.7)}}
-.tk.up .tkf,.tk.dn .tkf{opacity:1}.tkf path{transform-box:fill-box;transform-origin:50% 50%}.tk.up .tkf path{animation:tksube .7s ease-out infinite}.tk.dn .tkf path{animation:tkbaja .7s ease-out infinite}
-@keyframes tksube{0%{transform:translateY(7px);opacity:.2}60%{opacity:1}100%{transform:translateY(-7px);opacity:.2}}@keyframes tkbaja{0%{transform:scaleY(-1) translateY(7px);opacity:.2}60%{opacity:1}100%{transform:scaleY(-1) translateY(-7px);opacity:.2}}
+.tkk{transform-box:fill-box;transform-origin:50% 50%}.tk.up .tkk,.tk.dn .tkk{animation:tkgira .9s ease-in-out infinite}@keyframes tkgira{50%{transform:scaleY(.86)}}
+.tk.up .tkn,.tk.dn .tkn{font-size:13.5px;font-weight:800}.tk.dn .tke{fill:#8fd0ff}
+#tNote{display:inline-block;margin-right:8px}#tHz{display:inline-block}.tinf #tHow{font-size:14.5px;line-height:1.25;min-height:2.5em;margin-top:3px;color:#e6dcee}#tHow.mal{color:#ffd23a;font-weight:700}#tMsg.ap,#tMsg.fl{font-size:21px;font-weight:800}#tMsg.ap{color:#ff9b7a}#tMsg.fl{color:#8fd0ff}#tDial .act{fill:#fff8ee;font-weight:800}.guia #tHow{display:none}
+.comog{display:grid;grid-template-columns:1fr 1fr;gap:8px}.comog>div{background:var(--bg);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.25}.comog svg{width:100%;height:auto;display:block}.comog b{font-size:18px}.comog .ap b{color:#ff9b7a}.comog .fl b{color:#8fd0ff}.comol{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:9px;text-align:left}.comol li{counter-increment:p;position:relative;padding-left:38px;min-height:28px;font-size:15px;line-height:1.3}.comol li::before{content:counter(p);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--tl);color:var(--dk);font-weight:800;display:grid;place-items:center}.c2.como .celbody{text-align:left;align-items:stretch;gap:12px}.como .cuer{animation:tvib .05s linear infinite alternate}@media(prefers-reduced-motion:reduce){.como .cuer{animation:none}}
+@media(orientation:landscape) and (max-height:560px){.celbox.c2.como{display:flex;flex-direction:column}.como .comog svg{display:none}.como h2{font-size:20px}.c2.como .celbody{gap:8px}}
 .ts path{fill:none;stroke-linejoin:round}.tsl{stroke:#d9d5e4}.tsg{stroke:transparent;stroke-linecap:round}.ts.ok .tsl{stroke:#6fe6d8}.ts.sel .tsl{stroke:#ffe27a}.ts.sel .tsg{stroke:#ffd23a55}.ts.sel.ok .tsl{stroke:#3fd1c0}.ts.sel.ok .tsg{stroke:#3fd1c066}.tpo{fill:#5b5568}
 .ts.vib .tsl{animation:tvib .05s linear infinite alternate}@keyframes tvib{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
-.tbig{position:relative}.tafi{position:absolute;left:0;bottom:4px;max-width:calc(50% - 46px);min-height:50px;padding:6px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;line-height:1.15;border-radius:16px}.tafi.der{left:auto;right:0}.tafi small{font-size:12.5px;color:var(--mut);font-weight:500}.tafi b{font-size:15px}div.tafi{padding:0}
+.tbig{position:relative}.tafi{position:absolute;left:0;bottom:4px;max-width:calc(50% - 46px);min-height:50px;padding:6px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;line-height:1.15;border-radius:16px}.tafi.der{left:auto;right:0;max-width:98px}.tafi small{font-size:12.5px;color:var(--mut);font-weight:500}.tafi b{font-size:15px}div.tafi{padding:0}
 .tk.otra .tke{fill:#ff4d6d}
 @media(max-width:340px){.tcard{grid-template-columns:70px 1fr}.tlo{width:70px;height:70px}.tinf .big{font-size:32px}.tbtn button{padding:4px 10px;font-size:14px}}
 @media(orientation:landscape) and (max-height:620px),(min-width:820px){.tuner{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}.thead{height:clamp(270px,calc(100dvh - 90px),620px)}}
@@ -12103,8 +12105,7 @@ function palaSVG(ti, TS) {
       <path d="M${e - s1 * 4} ${y}H${e + s1 * 24}" stroke="#8b8798" stroke-width="11" stroke-linecap="round"/><path d="M${e - s1 * 4} ${y - 2.500}H${e + s1 * 22}" stroke="#e9e6f2" stroke-width="3"/>
       <g class="tkk"><path class="tke" d="M${kx - s1 * 27} ${y - 11}C${kx - s1 * 20} ${y - 30} ${kx + s1 * 26} ${y - 34} ${kx + s1 * 33} ${y - 12}Q${kx + s1 * 37} ${y} ${kx + s1 * 33} ${y + 12}C${kx + s1 * 26} ${y + 34} ${kx - s1 * 20} ${y + 30} ${kx - s1 * 27} ${y + 11}Z"/><path d="M${kx - 16} ${y - 18}Q${kx} ${y - 24} ${kx + 18} ${y - 19}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>
       <text class="tkt" x="${kx + s1 * 3}" y="${y + 3}" text-anchor="middle">${tr(s.n)}</text><text class="tkn" x="${kx + s1 * 3}" y="${y + 18}" text-anchor="middle">${s.num}ª</text>
-      <g class="tkok" transform="translate(${kx + s1 * 32} ${y - 24})"><circle r="12" fill="#1b1024"/><path d="M-5 0L-1.500 4L6 -5" fill="none" stroke="#3fd1c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <g class="tkf" transform="translate(${r ? A.z ? kx + 45 : Math.min(kx + 45, 345) : A.z ? kx - 45 : Math.max(kx - 45, 15)} ${y})"><path d="M-9 6L0 -4L9 6M-9 17L0 7L9 17M-9 -5L0 -15L9 -5" fill="none" stroke="#ff8f5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+      <g class="tkok" transform="translate(${kx + s1 * 32} ${y - 24})"><circle r="12" fill="#1b1024"/><path d="M-5 0L-1.500 4L6 -5" fill="none" stroke="#3fd1c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
   };
   const cu = (s, i) => { const [px, y] = A.p[i], x = A.nx[i], w = A.g[i]; return `<g class="ts" data-s="${i}"><path class="tsg" d="M${x} 440V320L${px} ${y}" stroke-width="${w + 9}"/><path d="M${x + 1.5} 440V322L${px + 1.5} ${y + 2}" stroke="#0006" stroke-width="${w}" fill="none"/><path class="tsl" d="M${x} 440V320L${px} ${y}" stroke-width="${w}"/></g>`; };
   const po = i => { const [x, y] = A.p[i]; return `<circle cx="${x + 1}" cy="${y + 2}" r="12" fill="#0005"/><circle cx="${x}" cy="${y}" r="11.500" fill="url(#tMet)"/><circle class="tpo" data-p="${i}" cx="${x}" cy="${y}" r="5.500"/>`; };
@@ -12124,17 +12125,17 @@ function guiaTxt(ti, TS) {
   const ca = LANG === 'ca', T = (a, b) => ca ? b : a, nom = i => tr(TS[i].x ? TS[i].n : strName(TS[i], ti)), cual = i => TS[i].x && TS[i].x !== TS[i].n ? T(`la ${G_ORD.es[TS[i].num].toLowerCase()} cuerda`, `la ${G_ORD.ca[TS[i].num].toLowerCase()} corda`) : T(`la cuerda ${nom(i)}`, `la corda ${nom(i)}`), ins = { bajo:T('el bajo', 'el baix'), guitarra:T('la guitarra', 'la guitarra'), ukelele:T('el ukelele', 'l\'ukulele') }[ti], fem = ti === 'guitarra';
   const pista = i => ti === 'ukelele' ? [T('Es la que queda más arriba cuando lo sujetas.', 'És la que queda més amunt quan l\'aguantes.'), TS[1].m < TS[0].m ? T('Es la más grave.', 'És la més greu.') : '', '', T('Es la que queda más abajo.', 'És la que queda més avall.')][i] : i === 0 ? T('Es la más gruesa.', 'És la més gruixuda.') : i === TS.length - 1 ? T('Es la más fina.', 'És la més prima.') : '';
   return {
-    hola:T(`¡Vamos a afinar ${ins}! Yo te digo qué hacer y tú giras la clavija que brilla.`, `Anem a afinar ${ins}! Jo et dic què has de fer i tu gires la clavilla que brilla.`),
+    hola:T(`¡Vamos a afinar ${ins}! Yo te digo si hay que apretar o aflojar, y tú giras la clavija que brilla.`, `Anem a afinar ${ins}! Jo et dic si cal tensar o afluixar, i tu gires la clavilla que brilla.`),
     cuerda:i => T(`${G_ORD.es[TS[i].num]} cuerda: ${nom(i)}. ${pista(i)} Tiene que sonar así.`, `${G_ORD.ca[TS[i].num]} corda: ${nom(i)}. ${pista(i)} Ha de sonar així.`).replace(/\s+/g, ' '),
     toca:i => T(`Ahora tú. Toca ${cual(i)} y déjala sonar.`, `Ara tu. Toca ${cual(i)} i deixa-la sonar.`),
     otra:(k, i) => T(`Esa es ${cual(k)}. Ahora toca ${cual(i)}.`, `Aquesta és ${cual(k)}. Ara toca ${cual(i)}.`),
     calla:i => T(`No oigo ${cual(i)}. Tócala sola, un poco más fuerte y cerca del móvil.`, `No sento ${cual(i)}. Toca-la sola, una mica més fort i a prop del mòbil.`),
-    grave:[T('Suena muy grave. Tensa la clavija poco a poco, sin prisa, y vuelve a tocar.', 'Sona molt greu. Tensa la clavilla a poc a poc, sense pressa, i torna a tocar.'), T('Está grave. Tensa un poco la clavija y vuelve a tocar.', 'Està greu. Tensa una mica la clavilla i torna a tocar.'), T('¡Casi! Tensa solo un pelín.', 'Gairebé! Tensa només una miqueta.')],
-    aguda:[T('Suena muy aguda. Afloja la clavija poco a poco y vuelve a tocar.', 'Sona molt aguda. Afluixa la clavilla a poc a poc i torna a tocar.'), T('Está aguda. Afloja un poco la clavija y vuelve a tocar.', 'Està aguda. Afluixa una mica la clavilla i torna a tocar.'), T('¡Casi! Afloja solo un pelín.', 'Gairebé! Afluixa només una miqueta.')],
+    grave:[T('La cuerda está muy floja. Apriétala: gira su clavija poco a poco y vuelve a tocar.', 'La corda està molt fluixa. Tensa-la: gira la seva clavilla a poc a poc i torna a tocar.'), T('Está un poco floja. Aprieta la cuerda: gira su clavija un poquito y vuelve a tocar.', 'Està una mica fluixa. Tensa la corda: gira una mica la seva clavilla i torna a tocar.'), T('¡Casi! Aprieta solo un pelín.', 'Gairebé! Tensa només una miqueta.')],
+    aguda:[T('La cuerda está muy apretada. Aflójala: gira su clavija poco a poco y vuelve a tocar.', 'La corda està massa tensa. Afluixa-la: gira la seva clavilla a poc a poc i torna a tocar.'), T('Está un poco apretada. Afloja la cuerda: gira su clavija un poquito y vuelve a tocar.', 'Està una mica massa tensa. Afluixa la corda: gira una mica la seva clavilla i torna a tocar.'), T('¡Casi! Afloja solo un pelín.', 'Gairebé! Afluixa només una miqueta.')],
     sigue:[T('Vas bien. Sigue un poco más hacia el mismo lado.', 'Vas bé. Continua una mica més cap al mateix costat.')],
     reves:T('Al revés, se está alejando. Gira la clavija hacia el otro lado.', 'Al revés, s\'està allunyant. Gira la clavilla cap a l\'altre costat.'),
     bien:[T('¡Perfecta!', 'Perfecta!'), T('¡Afinada!', 'Afinada!'), T('¡Clavada!', 'Clavada!'), T('¡Muy bien!', 'Molt bé!')],
-    fin:T(`¡Ya tienes ${ins} afinad${fem ? 'a' : 'o'}! Si quieres, repasa una vez más: al tensar una cuerda, las otras se mueven un poquito.`, `Ja tens ${ins} afina${fem ? 'da' : 't'}! Si vols, repassa un cop més: en tensar una corda, les altres es mouen una miqueta.`)
+    fin:T(`¡Ya tienes ${ins} afinad${fem ? 'a' : 'o'}! Si quieres, repasa una vez más: al apretar una cuerda, las otras se mueven un poquito.`, `Ja tens ${ins} afina${fem ? 'da' : 't'}! Si vols, repassa un cop més: en tensar una corda, les altres es mouen una miqueta.`)
   };
 }
 // A: { TS, ti, pick(i), oir(i), show(texto), ok:Set, end() }
@@ -12150,7 +12151,7 @@ function guia(A) {
   };
   const stop = quiet => { if (!G.on) return; G.on = false; clearInterval(tm); clearTimeout(G.wait); if (quiet) hush(); A.end(); };
   const tm = setInterval(() => {
-    if (!G.on) return; const now = performance.now();
+    if (!G.on || G.pausa) return; const now = performance.now();
     if (G.then && !busy() && now - G.said > 250) { const f = G.then; G.then = null; f(); return; }
     if (G.listen && now - G.quiet > 9000) say(X.calla(G.i));
   }, 120);
@@ -12274,39 +12275,64 @@ function afiHoja(ti, cro, fin) {
     $('#afX').onclick = () => { if (id !== 'cro') { if (id !== afiDe(ti).id) delete q.ult; q.af = id; } q.cap = cap; P.la = la; P.zurdo = $('#afZ').checked; save(); close(); fin(id === 'cro'); }; pinta();
   });
 }
+// Hoja que explica qué es apretar y aflojar y cómo se gira la clavija. No dice «a la derecha» ni «a la izquierda»: depende de cómo esté puesta la cuerda, y el afinador oye si se va al revés
+Object.assign(I18N.ca, { 'aprieta':'tensa', 'afloja':'afluixa', 'Aprieta la cuerda':'Tensa la corda', 'Afloja la cuerda':'Afluixa la corda', 'Aprieta un pelín':'Tensa una miqueta', 'Afloja un pelín':'Afluixa una miqueta', 'Grave: aprieta':'Greu: tensa', 'Aguda: afloja':'Aguda: afluixa', 'Gira su clavija un poquito y toca otra vez.':'Gira una mica la seva clavilla i torna a tocar.', 'Gira su clavija poco a poco y toca otra vez.':'Gira la seva clavilla a poc a poc i torna a tocar.', 'Ya casi está. Gira muy poquito.':'Ja gairebé hi és. Gira molt poquet.', '¡Vas bien! Sigue hacia ese lado.':'Vas bé! Continua cap a aquest costat.', '¡Al revés! Gira la clavija hacia el otro lado.':'Al revés! Gira la clavilla cap a l\'altre costat.', 'Te has pasado. Gira un poquito hacia el otro lado.':'T\'has passat. Gira una mica cap a l\'altre costat.', 'Toca en el dibujo la clavija de esa cuerda.':'Toca al dibuix la clavilla d\'aquesta corda.',
+  '¡Así! Déjala sonar':'Així! Deixa-la sonar', 'Cómo se hace':'Com es fa', 'Cómo se afina una cuerda':'Com s\'afina una corda', 'Apretar':'Tensar', 'Aflojar':'Afluixar', 'La cuerda queda más tirante y suena más aguda.':'La corda queda més tibant i sona més aguda.', 'La cuerda queda más suelta y suena más grave.':'La corda queda més fluixa i sona més greu.', 'Toca la cuerda y mira qué dice Lola: aprieta o afloja.':'Toca la corda i mira què diu la Lola: tensa o afluixa.', 'Sigue esa cuerda con el dedo hasta su clavija. En el dibujo es la que se ilumina.':'Segueix aquesta corda amb el dit fins a la seva clavilla. Al dibuix és la que s\'il·lumina.', 'Gira la clavija muy poquito y vuelve a tocar.':'Gira la clavilla molt poquet i torna a tocar.', 'Si la aguja va hacia el centro, sigue igual. Si se aleja, gira hacia el otro lado.':'Si l\'agulla va cap al centre, continua igual. Si s\'allunya, gira cap a l\'altre costat.', 'Para cuando la aguja se ponga verde.':'Para quan l\'agulla es posi verda.', 'Aprieta siempre despacio. Si la clavija va muy dura, para: la cuerda se puede romper.':'Tensa sempre a poc a poc. Si la clavilla va molt dura, para: la corda es pot trencar.', 'Que lo cuente Lola':'Que ho expliqui la Lola', 'Entendido':'Entesos' }); I18_PAT = I18_RX = null;
+function comoHoja(fin) {
+  const pasos = ['Toca la cuerda y mira qué dice Lola: aprieta o afloja.', 'Sigue esa cuerda con el dedo hasta su clavija. En el dibujo es la que se ilumina.', 'Gira la clavija muy poquito y vuelve a tocar.', 'Si la aguja va hacia el centro, sigue igual. Si se aleja, gira hacia el otro lado.', 'Para cuando la aguja se ponga verde.'], ojo = 'Aprieta siempre despacio. Si la clavija va muy dura, para: la cuerda se puede romper.';
+  const dib = (d, c, k) => `<svg viewBox="0 0 140 60" aria-hidden="true"><path class="${k}" d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><rect x="8" y="16" width="8" height="28" rx="3" fill="#fff8ee"/><circle cx="118" cy="30" r="15" fill="#b9b5c6"/><circle cx="118" cy="30" r="6" fill="#5b5568"/></svg>`;
+  sheet(`<div class="celbox c2 plask sn como" role="dialog" aria-modal="true" aria-labelledby="coT"><div class="celbody"><h2 id="coT" tabindex="-1">Cómo se afina una cuerda</h2>
+      <div class="comog"><div class="ap">${dib('M14 30H106', '#ff9b7a', 'cuer')}<b>Apretar</b><span>La cuerda queda más tirante y suena más aguda.</span></div><div class="fl">${dib('M14 30C40 56 78 56 106 32', '#8fd0ff', '')}<b>Aflojar</b><span>La cuerda queda más suelta y suena más grave.</span></div></div>
+      <ol class="comol">${pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="small mut" style="margin:0">${ojo}</p></div>
+    <div class="celbtns"><button class="pri" id="coX">Entendido</button><button class="sec" id="coV">Que lo cuente Lola</button></div></div>`, (d, close) => {
+    d.querySelector('#coX').onclick = () => { hush(); close(); fin(); }; d.querySelector('#coV').onclick = () => { hush(); speak([...pasos, ojo].map(t => tr(t)).join(' '), true, true); };
+  });
+}
 // af: las cuerdas que pide la pieza de la que se viene; si no, las de quien toca. cro: dice cualquier nota, sin mirar las cuerdas
 VIEWS.tuner = ({ l, vuelta, af, cro, from }) => {
   volAviso();
   // Si estás en el piano, el afinador es el del bajo
   const ti = isFret(P.inst) ? P.inst : 'bajo', reales = af || realDe(ti), mia = iguales(reales, realDe(ti)), TS = cuerdasDe(reales, ti), abre = x => go('tuner', { l, vuelta, af:mia ? null : af, from, ...x, cal:1 });
   Mic.grave = Math.min(cro && ti === 'bajo' ? 23 : 99, ...reales) - 4; // también se oye una cuerda muy floja
-  let sel = -1, cur = -1, inTune = 0, sm = null, heard = 0, mute = 0, mood = '', mAt = 0, G = null, pico = 0, otra = 0, calla = performance.now(); const ok = new Set();
+  let sel = -1, cur = -1, antes = 0, bien = [], sm = null, heard = 0, mute = 0, mood = '', mAt = 0, G = null, pico = 0, otra = 0, calla = performance.now(); const ok = new Set();
   const X = c => Math.max(-50, Math.min(50, c)) * 3;
   app.innerHTML = `<div class="tuner"><h1 tabindex="-1" class="sr">Afinador · ${INSTS[ti].name}</h1>
-    <div class="tpan"><div class="card tcard"><div class="tlo" id="tLo"></div><div class="tinf"><div class="big" id="tNote">–</div><div id="tMsg" aria-live="polite"></div><div class="mut small" id="tHz"></div></div>
-      <svg id="tDial" viewBox="0 0 360 84" role="img" aria-label="Aguja del afinador"><rect x="165" y="8" width="30" height="50" rx="8" class="tz"/>${Array.from({ length:11 }, (_, k) => { const c = (k - 5) * 10; return `<path d="M${180 + X(c)} ${c % 50 ? 22 : 12}V${c % 50 ? 44 : 54}" stroke="${c ? '#8f7ca0' : '#fff8ee'}" stroke-width="${c % 50 ? 3 : 4}" stroke-linecap="round"/>`; }).join('')}
-        <text x="22" y="78" font-size="14">Grave</text><text x="338" y="78" text-anchor="end" font-size="14">Aguda</text><g id="tNe"><path d="M0 60L-10 74H10Z"/><rect x="-3.500" y="4" width="7" height="58" rx="3.500"/></g></svg></div>
+    <div class="tpan"><div class="card tcard"><div class="tlo" id="tLo"></div><div class="tinf"><div class="big" id="tNote">–</div><div class="mut small" id="tHz"></div><div id="tMsg" aria-live="polite"></div><div id="tHow" aria-live="polite"></div></div>
+      <svg id="tDial" viewBox="0 0 360 94" role="img" aria-label="Aguja del afinador"><rect x="159" y="8" width="42" height="50" rx="8" class="tz"/>${Array.from({ length:11 }, (_, k) => { const c = (k - 5) * 10; return `<path d="M${180 + X(c)} ${c % 50 ? 22 : 12}V${c % 50 ? 44 : 54}" stroke="${c ? '#8f7ca0' : '#fff8ee'}" stroke-width="${c % 50 ? 3 : 4}" stroke-linecap="round"/>`; }).join('')}
+        <text id="tGr" x="22" y="90" font-size="14">${cro ? 'Grave' : 'Grave: aprieta'}</text><text id="tAg" x="338" y="90" text-anchor="end" font-size="14">${cro ? 'Aguda' : 'Aguda: afloja'}</text><g id="tNe"><path d="M0 60L-10 74H10Z"/><rect x="-3.500" y="4" width="7" height="58" rx="3.500"/></g></svg></div>
       <div class="tsay" id="tSay" hidden><p id="tTx" translate="no" aria-live="polite"></p><div class="row"><button id="gR">Repetir</button><button id="gO">Oír</button><button id="gS">Saltar</button><button id="gP">Parar</button></div></div>
       <div class="row tbtn" id="tBt"><button class="pri" id="tLg">Afinar con Lola</button><button class="sec" id="tCal" aria-label="Ajustes de sonido" title="Ajustes de sonido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button><button class="sec" id="tGo">Activar micrófono</button><button id="tAu" aria-pressed="true">Automático</button><button class="sec" id="tRef">Oír la nota</button>${l ? '<button id="tDone">Terminar</button>' : vuelta ? '<button id="tVue">Volver a tocar</button>' : ''}</div><div id="mErr"></div></div>
-    <div class="tbig">${palaSVG(ti, TS)}${mia ? `<button class="sec tafi" id="tAf"><small>Afinación</small><b>${cro ? 'Cromático' : afiDe(ti).n}</b></button>` : `<div class="tafi"><small>${vuelta && vuelta.l ? 'Esta lección' : 'Esta canción'}</small><b translate="no">${nomAfi(ti, reales)}</b></div>`}</div></div>`;
+    <div class="tbig">${palaSVG(ti, TS)}${mia ? `<button class="sec tafi" id="tAf"><small>Afinación</small><b>${cro ? 'Cromático' : afiDe(ti).n}</b></button>` : `<div class="tafi"><small>${vuelta && vuelta.l ? 'Esta lección' : 'Esta canción'}</small><b translate="no">${nomAfi(ti, reales)}</b></div>`}${cro ? '' : '<button class="sec tafi der" id="tCo"><b>Cómo se hace</b></button>'}</div></div>`;
   const $ = s => app.querySelector(s), K = [...app.querySelectorAll('.tk')], S = [...app.querySelectorAll('.ts')], msg = $('#tMsg'), ne = $('#tNe'), lo = lola($('#tLo'), { bust:1, mute:1, calm:1, mood:Mic.on ? 'calma' : 'hola' });
   const feel = (m, ms) => { const n = performance.now(); if (m === mood || n - mAt < 900) return; mood = m; mAt = n; ms ? lo.act(m, ms) : lo.mood(m); };
   const setMsg = (t, c) => { if (msg.dataset.t !== t) { msg.dataset.t = t; msg.textContent = t; } msg.className = c || ''; };
+  // Qué hacer con la clavija. ref: cómo estaba esa cuerda la última vez; al compararlo se sabe si se gira hacia el lado bueno. queda: el consejo sigue puesto cuando la cuerda se calla, que es cuando se gira
+  let ref = null, giro = '', nf = 0, queda = null; const how = $('#tHow'), setHow = (t, m) => { if (how.dataset.t !== t) { how.dataset.t = t; how.textContent = t; } how.className = m ? 'mal' : ''; }, lado = d => { $('#tGr').classList.toggle('act', d > 0); $('#tAg').classList.toggle('act', d < 0); };
+  const consejo = (i, c) => {
+    const a = Math.abs(c); if (!ref || ref.i !== i) { if (++nf > 8) ref = { i, c }; if (ref && ref.i !== i) ref = null; giro = ''; }
+    else if (++nf > 8) {
+      if (Math.sign(ref.c) !== Math.sign(c)) { if (Math.abs(ref.c) > 5 && a > 8) { giro = 'pasa'; ref = { i, c }; } }
+      else if (a - Math.abs(ref.c) > 25) { giro = 'reves'; ref = { i, c }; } else if (Math.abs(ref.c) - a > 12) { giro = 'bien'; ref = { i, c }; }
+    }
+    const t = giro === 'reves' ? '¡Al revés! Gira la clavija hacia el otro lado.' : giro === 'pasa' ? 'Te has pasado. Gira un poquito hacia el otro lado.' : a < 12 ? 'Ya casi está. Gira muy poquito.' : giro === 'bien' ? '¡Vas bien! Sigue hacia ese lado.' : a > 150 ? 'Gira su clavija poco a poco y toca otra vez.' : 'Gira su clavija un poquito y toca otra vez.';
+    queda = { i, d:c < 0 ? 1 : -1, t:performance.now() }; setHow(t, giro === 'reves'); lado(queda.d);
+  };
   // act: cuerda que suena o elegida; dir: 1 hay que tensar, -1 aflojar, 0 afinada
-  const paint = (act, dir, on, mal) => { K.forEach((g, i) => { g.classList.toggle('sel', i === act); g.classList.toggle('otra', i === mal); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('up', i === act && dir > 0); g.classList.toggle('dn', i === act && dir < 0); g.setAttribute('aria-pressed', i === sel); }); S.forEach((g, i) => { g.classList.toggle('sel', i === act); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('vib', i === act && !!on); }); $('#tAu').setAttribute('aria-pressed', sel < 0 && !cro); };
-  const rest = () => { calla = performance.now(); otra = 0; ne.classList.remove('on', 'good'); $('#tDial').classList.remove('good'); $('#tHz').textContent = !Mic.on || G || sel >= 0 || cro ? '' : cejilla(ti) ? 'Quita la cejilla para afinar' : 'O elige una clavija'; $('#tNote').textContent = sel < 0 ? '–' : tr(strName(TS[sel], ti)); setMsg(!Mic.on ? 'Activa el micrófono para empezar' : cro ? 'Toca una nota' : ok.size === TS.length ? '¡Todas afinadas!' : sel < 0 ? 'Toca una cuerda al aire' : `Toca la cuerda ${tr(strName(TS[sel], ti))}`); paint(sel, 0, false); };
-  const pickS = i => { if (G) return; if (cro) return abre(); sel = sel === i ? -1 : i; sm = null; inTune = 0; cur = -1; heard = 0; rest(); };
+  const paint = (act, dir, on, mal) => { K.forEach((g, i) => { const n = g.querySelector('.tkn'), t = i === act && dir ? tr(dir > 0 ? 'aprieta' : 'afloja') : TS[i].num + 'ª'; if (n.textContent !== t) n.textContent = t;  g.classList.toggle('sel', i === act); g.classList.toggle('otra', i === mal); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('up', i === act && dir > 0); g.classList.toggle('dn', i === act && dir < 0); g.setAttribute('aria-pressed', i === sel); }); S.forEach((g, i) => { g.classList.toggle('sel', i === act); g.classList.toggle('ok', ok.has(i)); g.classList.toggle('vib', i === act && !!on); }); $('#tAu').setAttribute('aria-pressed', sel < 0 && !cro); };
+  const rest = () => { calla = performance.now(); otra = 0; nf = 0; ne.classList.remove('on', 'good'); $('#tDial').classList.remove('good'); if (queda && Mic.on && (sel < 0 || sel === queda.i)) { paint(queda.i, queda.d, false); return; } queda = null; lado(0); $('#tHz').textContent = ''; setHow(!Mic.on || G || sel >= 0 || cro ? '' : cejilla(ti) ? 'Quita la cejilla para afinar' : 'O elige una clavija'); $('#tNote').textContent = sel < 0 ? '–' : tr(strName(TS[sel], ti)); setMsg(!Mic.on ? 'Activa el micrófono para empezar' : cro ? 'Toca una nota' : ok.size === TS.length ? '¡Todas afinadas!' : sel < 0 ? 'Toca una cuerda al aire' : `Toca la cuerda ${tr(strName(TS[sel], ti))}`); paint(sel, 0, false); };
+  const pickS = i => { if (G) return; if (cro) return abre(); sel = sel === i ? -1 : i; sm = null; cur = -1; heard = 0; queda = ref = null; giro = ''; rest(); };
   K.forEach(g => { g.onclick = () => pickS(+g.dataset.i); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickS(+g.dataset.i); } }; });
   $('#tAu').onclick = () => { if (cro) abre(); else if (sel >= 0) pickS(sel); }; if (cro) { $('#tLg').hidden = $('#tRef').hidden = true; $('#tAu').textContent = 'Afinar las cuerdas'; }
   if (mia) $('#tAf').onclick = () => { if (!G) afiHoja(ti, !!cro, x => abre({ cro:x })); };
-  $('#tRef').onclick = () => { const i = sel < 0 ? Math.max(0, cur) : sel; mute = performance.now() + 2200; heard = 0; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); setTimeout(() => { if (msg.isConnected && !heard) rest(); }, 2100); };
+  $('#tRef').onclick = () => { const i = sel < 0 ? Math.max(0, cur) : sel; mute = performance.now() + 2200; heard = 0; tone(TS[i].m, null, 2, ti, .5); paint(i, queda && queda.i === i ? queda.d : 0, true); setTimeout(() => { if (msg.isConnected && !heard) rest(); }, 2100); };
+  if (!cro) $('#tCo').onclick = () => { if (G) G.pausa = true; mute = Infinity; comoHoja(() => { mute = performance.now() + 400; if (G) { G.pausa = false; G.quiet = performance.now(); } }); };
   // Guía hablada
   const guide = async () => {
     if (!Mic.on) await startMic(); if (!Mic.on || !msg.isConnected || G) return;
-    if (ok.size === TS.length) ok.clear();
+    if (ok.size === TS.length) { ok.clear(); bien = []; }
     $('#tBt').hidden = true; $('#tSay').hidden = false; $('.tuner').classList.add('guia'); sm = null; cur = -1;
-    G = guia({ TS, ti, ok, pick:i => { sel = i; sm = null; inTune = 0; cur = -1; heard = 0; rest(); }, oir:i => { mute = performance.now() + 2200; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); }, show:t => { $('#tTx').textContent = t; mood = ''; mAt = 0; },
-      end() { G = null; if (!msg.isConnected) return; $('#tBt').hidden = false; $('#tSay').hidden = true; $('.tuner').classList.remove('guia'); sel = -1; rest(); } });
+    G = guia({ TS, ti, ok, pick:i => { sel = i; sm = null; cur = -1; heard = 0; queda = ref = null; giro = ''; rest(); }, oir:i => { mute = performance.now() + 2200; tone(TS[i].m, null, 2, ti, .5); paint(i, 0, true); }, show:t => { $('#tTx').textContent = t; mood = ''; mAt = 0; },
+      end() { G = null; if (!msg.isConnected) return; $('#tBt').hidden = false; $('#tSay').hidden = true; $('.tuner').classList.remove('guia'); sel = -1; queda = ref = null; giro = ''; rest(); } });
   };
   $('#tCal').onclick = () => go('calib', { l, vuelta, from:'tuner', back:{ l, vuelta, af, cro, from } }); if (vuelta) $('#tVue').onclick = () => go('practice', vuelta);
   $('#tLg').onclick = guide; $('#gR').onclick = () => G && G.again(); $('#gS').onclick = () => G && G.skip(); $('#gP').onclick = () => G && G.stop(true); $('#gO').onclick = () => { if (G && !G.busy()) { G.quiet = performance.now(); $('#tRef').onclick(); } };
@@ -12315,7 +12341,7 @@ VIEWS.tuner = ({ l, vuelta, af, cro, from }) => {
     if (ev.kind !== 'frame') return; const now = performance.now();
     if (now < mute || (G && G.busy())) return;   // ni la nota de referencia ni la voz de Lola cuentan como cuerda
     if (ev.midi == null || ev.c < .85 || ev.rms < Math.max(.0025, Mic.noise * 4, Math.min(.01, pico * .12))) { // un instrumento que suena flojo también se afina; con uno fuerte no se atiende a lo que suena lejos
-      if (heard && now - heard > 1600) { heard = 0; sm = null; cur = -1; rest(); feel(ok.size === TS.length ? 'bien' : 'calma'); } else if (!heard && !G && ok.size < TS.length && now - calla > 12000) setMsg('No te oigo: acerca el móvil', 'b'); return; }
+      if (heard && now - heard > 1600) { heard = 0; sm = null; cur = -1; rest(); feel(ok.size === TS.length ? 'bien' : 'calma'); } else if (queda && !heard && now - queda.t > 20000) { queda = null; rest(); } else if (!queda && !heard && !G && ok.size < TS.length && now - calla > 12000) setMsg('No te oigo: acerca el móvil', 'b'); return; }
     if (cro) { const m = Math.round(ev.midi), d = (ev.midi - m) * 100; heard = now; if (m !== cur) { sm = null; cur = m; } sm = sm == null ? d : sm + (d - sm) * .25; const g = Math.abs(sm) <= 5; ne.style.transform = `translateX(${(180 + X(sm)).toFixed(1)}px)`; ne.classList.add('on'); ne.classList.toggle('good', g); $('#tDial').classList.toggle('good', g); $('#tNote').textContent = nm(m); $('#tHz').textContent = `${ev.f.toFixed(1)} Hz · ${sm > 0 ? '+' : ''}${sm.toFixed(0)} cents`; setMsg(g ? '¡Justa!' : sm < 0 ? 'Algo grave' : 'Algo aguda', g ? 'g' : 'b'); feel(g ? 'bien' : 'explica'); return; }
     let i = sel;
     if (i < 0) { let bd = 1e9; TS.forEach((s, k) => { let d = ((ev.midi - s.m) % 12 + 12) % 12; if (d > 6) d -= 12; const sc = Math.abs(d) * 100 + Math.abs(ev.midi - s.m) / 100; if (sc < bd) { bd = sc; i = k; } }); }
@@ -12325,21 +12351,23 @@ VIEWS.tuner = ({ l, vuelta, af, cro, from }) => {
     heard = now; pico = Math.max(pico, ev.rms);
     // Con una cuerda elegida: si lo que suena es otra, afinada, es que se ha tocado esa. Decir hacia dónde girar la clavija sería un error
     const mal = sel >= 0 && Math.abs(ev.midi - TS[sel].m) > 2.5 ? TS.findIndex((s, k) => k !== sel && s.m !== TS[sel].m && Math.abs(ev.midi - s.m) < (ok.has(k) ? .6 : .35)) : -1;
-    if (mal >= 0) { if (++otra < 7) return; ne.classList.remove('on', 'good'); $('#tDial').classList.remove('good'); sm = null; inTune = 0; $('#tNote').textContent = tr(strName(TS[mal], ti)); $('#tHz').textContent = ''; setMsg(`Esa es la cuerda ${strName(TS[mal], ti)}`, 'b'); paint(sel, 0, false, mal); feel('uy'); if (G && G.listen) G.otra(mal); return; } otra = 0;
-    if (i !== cur) { sm = null; inTune = 0; cur = i; }
+    if (mal >= 0) { if (++otra < 7) return; ne.classList.remove('on', 'good'); $('#tDial').classList.remove('good'); sm = null; $('#tNote').textContent = tr(strName(TS[mal], ti)); $('#tHz').textContent = ''; setMsg(`Esa es la cuerda ${strName(TS[mal], ti)}`, 'b'); queda = null; lado(0); setHow(`Toca la cuerda ${tr(strName(TS[sel], ti))}`); paint(sel, 0, false, mal); feel('uy'); if (G && G.listen) G.otra(mal); return; } otra = 0;
+    if (i !== cur) { sm = null; cur = i; nf = 0; }
     sm = sm == null || Math.abs(c - sm) > 60 ? c : sm + (c - sm) * .25; c = sm;
-    const a = Math.abs(c), good = a <= 5, lost = sel < 0 && a > 250;
+    const a = Math.abs(c), good = a <= 7, lost = sel < 0 && a > 250;
     ne.style.transform = `translateX(${(180 + X(c)).toFixed(1)}px)`; ne.classList.add('on'); ne.classList.toggle('good', good); $('#tDial').classList.toggle('good', good);
     $('#tNote').textContent = tr(strName(TS[i], ti)); $('#tHz').textContent = `${ev.f.toFixed(1)} Hz · ${c > 0 ? '+' : ''}${c.toFixed(0)} cents`;
-    if (good && ++inTune > (G ? 18 : 30) && !ok.has(i)) {
+    // El tiempo que lleva afinada se suma aunque la cuerda se apague y se vuelva a tocar: las finas suenan muy poco rato. Se va perdiendo si se desafina
+    const dt = Math.min(60, now - antes); antes = now; bien[i] = Math.max(0, (bien[i] || 0) + (good ? dt : a > 14 ? -dt : 0));
+    if (good && bien[i] > 220 && !ok.has(i)) {
       ok.add(i); if (ok.size === TS.length) { if (vuelta) $('#tVue').className = 'pri'; const q = insDe(ti); if (mia) delete q.ult; else q.ult = [...reales]; save(); } buzz('good'); mood = ''; mAt = 0; feel(ok.size === TS.length ? 'fiesta' : 'bien', 2200);
       if (ok.size === TS.length && l) { const prev = P.done[l.id] || 0; P.done[l.id] = 3; save(); if (!prev) celebrate(award({ id:l.id, s:3, prev, course:P.inst, lvl:1 }), { stars:3, msg:'¡Instrumento afinado!', buttons:[{ t:'Seguir', pri:1, go(){} }] }); }
       if (G && !(l && ok.size === TS.length)) G.tuned(i); else if (G) G.stop(true);
-    } else if (!good) inTune = 0;
+    }
     if (G && G.listen) { if (ok.has(i) && good) G.tuned(i); else G.hear(c); }
     paint(i, good || lost ? 0 : c < 0 ? 1 : -1, true);
-    if (good) setMsg(ok.size === TS.length ? '¡Todas afinadas!' : ok.has(i) ? '¡Afinada! A por otra' : '¡Afinada!', 'g');
-    else { setMsg(lost ? 'Muy desafinada: elige su clavija' : c < 0 ? (a < 12 ? 'Un pelín más' : a > 300 ? 'Tensa poco a poco' : 'Tensa la clavija') : a < 12 ? 'Un pelín menos' : a > 300 ? 'Afloja poco a poco' : 'Afloja la clavija', 'b'); feel(a > 60 ? 'uy' : 'explica'); }
+    if (good) { queda = ref = null; giro = ''; lado(0); setHow(''); } if (good) setMsg(ok.size === TS.length ? '¡Todas afinadas!' : ok.has(i) ? '¡Afinada! A por otra' : '¡Así! Déjala sonar', 'g');
+    else { if (lost) { queda = null; lado(0); setMsg('Muy desafinada: elige su clavija', 'b'); setHow('Toca en el dibujo la clavija de esa cuerda.'); } else { setMsg(c < 0 ? (a < 12 ? 'Aprieta un pelín' : 'Aprieta la cuerda') : a < 12 ? 'Afloja un pelín' : 'Afloja la cuerda', c < 0 ? 'ap' : 'fl'); consejo(i, c); } feel(a > 60 ? 'uy' : 'explica'); }
   };
   Mic.fine = true; Mic.subs.add(sub); cleanup.push(() => { Mic.subs.delete(sub); Mic.fine = false; if (ok.size) Mic.olvida(); });
   const startMic = async () => {
