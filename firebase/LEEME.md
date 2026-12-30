@@ -20,13 +20,16 @@ En el menú, **Seguridad > Authentication > Comenzar**. Luego, en la pestaña **
 1. **Correo electrónico/contraseña**: activa solo el primer interruptor y guarda.
 2. **Google**: actívalo, elige tu correo como correo de asistencia y guarda.
 
+En la pestaña **Plantillas**, cambia el **idioma de la plantilla** a español. Los correos salen en el idioma de cada persona, y en español si el suyo no está.
+
 ## 3. La base de datos
 
 1. En el menú, **Bases de datos y almacenamiento > Firestore > Crear base de datos**. Si pregunta la edición, **Standard**.
-2. Ubicación: `europe-southwest1 (Madrid)`. Después no se puede cambiar.
-3. Elige **modo de producción** y crea la base de datos.
-4. Pestaña **Reglas**: borra lo que haya, pega entero el archivo [firestore.rules](firestore.rules) y pulsa **Publicar**.
-5. Pestaña **Datos > Iniciar colección**. ID de la colección: `admins`. ID del documento: **tu correo, en minúsculas**. Añade un campo `ok`, de tipo `boolean`, con el valor `true`, y guarda. Con esto tú serás quien administra.
+2. Si pregunta el ID, déjalo como está: `(default)`.
+3. Ubicación: `europe-southwest1 (Madrid)`. Después no se puede cambiar.
+4. Elige **modo de producción** y crea la base de datos.
+5. Pestaña **Reglas**: borra lo que haya, pega entero el archivo [firestore.rules](firestore.rules) y pulsa **Publicar**.
+6. Pestaña **Datos > Iniciar colección**. ID de la colección: `admins`. ID del documento: **tu correo, en minúsculas**. Añade un campo `ok`, de tipo `boolean`, con el valor `true`, y guarda. Con esto tú serás quien administra.
 
 ## 4. Dar de alta la app
 
@@ -55,10 +58,12 @@ La rama `prueba` saca una **versión de prueba**: los móviles no la ofrecen y s
 - Solo entran los correos de la lista de invitados (**Administración**). Los demás ven un botón para pedir la invitación, y la petición te llega allí.
 - Cada cuenta puede usarse en 5 dispositivos y funciona hasta 7 días seguidos sin conexión.
 - La cuenta la crea siempre una persona adulta. En España, los datos de menores de 14 años necesitan el permiso de su familia.
+- Si la usan otras familias, quien administra responde de sus datos. Conviene que alguien que entienda de protección de datos revise lo que se explica en la pantalla «Antes de empezar».
 
 ## Qué se guarda y quién lo ve
 
-- Se guarda el correo, el nombre de quien crea la cuenta, los perfiles, su progreso y configuración, la licencia y el nombre de los dispositivos.
+- Se guarda el correo, el nombre de quien crea la cuenta, los perfiles, su progreso y configuración, la licencia y el nombre de los dispositivos. Si entra con Google, Google guarda también el nombre y la foto de esa cuenta.
+- El progreso está en la ubicación que elegiste en el paso 3. El correo y la contraseña los guarda Firebase Authentication, que no deja elegir dónde.
 - Las fotos, la voz y las canciones con audio propio no salen del dispositivo.
 - Quien administra ve los correos, los nombres y los días de licencia. El progreso de cada persona solo lo ve su cuenta.
 - Las contraseñas las guarda Google, cifradas. Ni la app ni quien administra pueden verlas.
