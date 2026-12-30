@@ -1,0 +1,73 @@
+rules_version = '2';
+// Reglas de Lolalá. Se pegan en la consola de Firebase: Firestore Database > Reglas > Publicar.
+// Pruebas: tests/cuentas/reglas.mjs
+//
+//   admins/{correo}               quien administra. Se crea a mano en la consola, nunca desde la app
+//   accesos/{correo}              lista de invitados: a qué cuenta entra cada correo
+//   cuentas/{cuenta}              cabecera: perfiles, dispositivos y número de cambio de cada perfil
+//   cuentas/{cuenta}/perfiles/*   el progreso y la configuración de cada persona
+//   licencias/{cuenta}            inicio de la prueba y hasta qué día llega la licencia
+//   peticiones/{correo}           pedir entrar, pedir licencia o cambiar de correo
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo vale un correo confirmado: con Google siempre lo está; con contraseña, al abrir el enlace
+    function entra() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string; }
+    function correo() { return request.auth.token.email.lower(); }
+    function soy(m) { return entra() && correo() == m; }
+    function admin() { return entra() && exists(/databases/$(database)/documents/admins/$(correo())); }
+    function acceso() { return get(/databases/$(database)/documents/accesos/$(correo())).data; }
+    function mia(c) { return entra() && acceso().cuenta == c && acceso().get('baja', false) == false; }
+    function corto(t, n) { return t is string && t.size() <= n; }
+
+    match /admins/{m} { allow get: if soy(m); }
+
+    match /accesos/{m} {
+      allow get: if soy(m) || admin();
+      allow list: if admin();
+      allow create, update: if admin() && m == m.lower() && request.resource.data.keys().hasOnly(['cuenta', 'alta', 'baja'])
+        && request.resource.data.cuenta.matches('^[A-Za-z0-9]{12,40}$');
+      // Quien borra su cuenta se borra también de la lista, pero solo si se borra todo a la vez
+      allow delete: if admin() || (soy(m) && !existsAfter(/databases/$(database)/documents/cuentas/$(resource.data.cuenta)));
+    }
+
+    match /cuentas/{c} {
+      function cabecera() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['nombre', 'correo', 'creada', 'acepta', 'perfiles', 'rev', 'disp', 'pts', 't'])
+          && corto(d.nombre, 40) && d.correo == correo() && corto(d.perfiles, 60000) && d.rev is map && d.pts is map
+          && d.disp is map && d.disp.size() <= 5 && d.t == request.time;
+      }
+      allow get: if mia(c) || admin();
+      allow list: if admin();
+      allow create: if mia(c) && cabecera() && request.resource.data.creada == request.time && request.resource.data.acepta is int;
+      allow update: if mia(c) && cabecera() && request.resource.data.creada == resource.data.creada && request.resource.data.acepta == resource.data.acepta;
+      allow delete: if mia(c) || admin();
+
+      // El progreso de cada persona no lo ve ni quien administra
+      match /perfiles/{p} {
+        allow read: if mia(c);
+        allow create, update: if mia(c) && request.resource.data.keys().hasOnly(['z', 'j', 't']) && request.resource.data.t == request.time;
+        allow delete: if mia(c) || admin();
+      }
+    }
+
+    match /licencias/{c} {
+      allow get: if mia(c) || admin();
+      allow list: if admin();
+      // La prueba empieza al crear la cuenta, con la hora del servidor. Los días solo los da quien administra
+      allow create: if (mia(c) && request.resource.data.keys().hasOnly(['ini']) && request.resource.data.ini == request.time) || admin();
+      allow update: if admin();
+      allow delete: if admin() || (mia(c) && !existsAfter(/databases/$(database)/documents/accesos/$(correo())));
+    }
+
+    match /peticiones/{m} {
+      allow get: if soy(m) || admin();
+      allow list: if admin();
+      allow create, update: if soy(m) && request.resource.data.keys().hasOnly(['tipo', 'nombre', 'viejo', 'dias', 'movil', 't'])
+        && request.resource.data.tipo in ['entrar', 'licencia', 'cambio'] && corto(request.resource.data.nombre, 40)
+        && corto(request.resource.data.get('viejo', ''), 120) && corto(request.resource.data.get('movil', ''), 20)
+        && request.resource.data.get('dias', 0) is int && request.resource.data.t == request.time;
+      allow delete: if soy(m) || admin();
+    }
+  }
+}
