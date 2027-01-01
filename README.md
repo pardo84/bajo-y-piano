@@ -13,7 +13,8 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
   ahogado), piezas gratis, mate en 1, ataque doble, clavadas y enfiladas, mate en 2, finales contra
   el móvil, aperturas y partidas completas. Además, partida libre contra el móvil (fácil, medio,
   difícil) o entre dos personas.
-- **Mira la mano**: animaciones de los dedos en bajo, guitarra, ukelele y piano, a la vez que suenan las notas y también despacio.
+- **Mira la mano**: animaciones de los dedos en bajo, guitarra, ukelele y piano, a la vez que suenan las notas y también despacio. Están en las lecciones de «Mi camino», en Entrenamiento y en un botón dentro de cada ejercicio y canción, que enseña la mano con sus primeras notas.
+- **Coloca las manos**: 17 lecciones de cómo sentarse, dónde va cada mano y qué número tiene cada dedo. A quien ya iba más adelante le salen como «Nueva» y no le cierran nada.
 - **Vídeos cortos de la NASA** en Astronomía, sin sonido y sin conexión (créditos en `clips/creditos.txt`).
 - **Canción original**: once piezas de la biblioteca suenan con una grabación de verdad, libre de derechos, casada con la partitura (créditos en `musica/creditos.txt`).
 - **Entrenamiento de ajedrez**: problema del día con los problemas ya aprendidos, repaso automático
@@ -82,6 +83,7 @@ Hace falta Java 17 o superior y, del SDK de Android, `platforms;android-35` y `b
 node tests/pitch.test.js
 node tests/chess.test.js
 node tests/bajo.test.mjs
+node tests/manos.test.mjs
 ```
 
 Las de las cuentas usan los simuladores de Firebase: [firebase/LEEME.md](firebase/LEEME.md#pruebas).
@@ -91,6 +93,8 @@ La primera comprueba que la detección de notas reconoce bien tonos de bajo (Mi1
 posiciones de referencia, que cada problema de los 10 niveles tenga solución y que el móvil sepa dar mate.
 La tercera separa el bajo de una canción sintética y comprueba sus notas, el tempo y que no escriba nada
 donde el bajo calla.
+La cuarta repasa las animaciones de las manos y sus lecciones, también en catalán, que los dedos del piano sean
+los de los libros y que una lección nueva no le quite a nadie lo que ya tenía abierto o terminado.
 
 ## Créditos
 
