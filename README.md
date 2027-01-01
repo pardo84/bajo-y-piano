@@ -16,6 +16,7 @@ prueba de micrófono y práctica con canciones. La partitura avanza y cada nota 
 - **Mira la mano**: animaciones de los dedos en bajo, guitarra, ukelele y piano, a la vez que suenan las notas y también despacio. Están en las lecciones de «Mi camino», en Entrenamiento y en un botón dentro de cada ejercicio y canción, que enseña la mano con sus primeras notas.
 - **Coloca las manos**: 17 lecciones de cómo sentarse, dónde va cada mano y qué número tiene cada dedo. A quien ya iba más adelante le salen como «Nueva» y no le cierran nada.
 - **Vídeos cortos de la NASA** en Astronomía, sin sonido y sin conexión (créditos en `clips/creditos.txt`).
+- **Fotos reales de minerales y rocas**, junto a su dibujo y en las preguntas, sin conexión (créditos en `fotos/creditos.txt`).
 - **Canción original**: once piezas de la biblioteca suenan con una grabación de verdad, libre de derechos, casada con la partitura (créditos en `musica/creditos.txt`).
 - **Entrenamiento de ajedrez**: problema del día con los problemas ya aprendidos, repaso automático
   de los problemas fallados y mates típicos (pasillo, coz, árabe, Anastasia, beso de la dama,

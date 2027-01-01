@@ -38,6 +38,7 @@ CUENTAS="$(python3 google/google.py datos)"
 rm -rf build && mkdir -p build/classes build/dex build/gen assets
 cp ../index.html ../bajo.bin ../licencia-spleeter.txt ../licencia-playwrite.txt assets/
 rm -rf assets/clips && cp -r ../clips assets/clips
+rm -rf assets/fotos && cp -r ../fotos assets/fotos
 rm -rf assets/musica && cp -r ../musica assets/musica
 "$BT/aapt2" compile --dir res -o build/res.zip
 MANIFIESTO=AndroidManifest.xml; FUENTES=(src); RES=(build/res.zip); MAS=(); CP=""

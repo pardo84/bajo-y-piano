@@ -1,0 +1,81 @@
+Fotos reales de minerales y rocas
+=================================
+
+Ejemplares de la colección del National Museum of Natural History, Smithsonian Institution (Smithsonian Open Access).
+Todas son de dominio público (CC0). Aquí están recortadas y reducidas. El Smithsonian no patrocina ni avala esta app.
+El citrino no tiene foto: no había ninguna segura en la colección, así que sigue con su dibujo.
+
+cuarzo.webp        «Quartz», Pasto Bueno, Ancash, Peru, South America
+                   https://n2t.net/ark:/65665/381eb18fe-e216-42bc-83bd-4966feb0709b
+amatista.webp      «Quartz (var. amethyst)», Upper Providence, Pennsylvania, United States, North America
+                   https://n2t.net/ark:/65665/379cb7608-6fc5-4ec5-964f-ba4d28ee4e13
+agata.webp         «Quartz (var. agate)», Dryhead, Montana, United States, North America
+                   https://n2t.net/ark:/65665/349ff0422-7267-4c8b-8ed4-46c9e0373e1e
+pirita.webp        «Pyrite», Logrono, La Rioja, Spain, Europe
+                   https://n2t.net/ark:/65665/395f72aed-e74a-4fc6-9dbf-6286ea71df23
+galena.webp        «Galena», Bernkastel (near) Kautenbach, Rhineland-Palatinate, Germany, Europe
+                   https://n2t.net/ark:/65665/3f3e6b158-aff8-4526-bcdc-733bc5e94d92
+halita.webp        «Halite», Eisleben, Thuringia, Germany, Europe
+                   https://n2t.net/ark:/65665/3a57d1ea6-ff1e-4586-8428-29c8d1304c70
+fluorita.webp      «Fluorite», Westmoreland, Chesire Co., New Hampshire, United States, North America
+                   https://n2t.net/ark:/65665/3656d6bec-cdeb-49d8-95bc-0dd734a6702e
+calcita.webp       «Calcite», Naica, Chihuahua, Mexico, North America
+                   https://n2t.net/ark:/65665/3a2e79a57-8f8d-4097-9834-bc333a6ae7bf
+yeso.webp          «Gypsum», Santa Rita Mtns., Cave of the Swords, Pima Co., Arizona, United States, North America
+                   https://n2t.net/ark:/65665/34a6d67c5-4c53-443a-8f5b-7d542ec958a2
+talco.webp         «Talc»
+                   https://n2t.net/ark:/65665/3ff086d6e-c77a-485f-97d7-702b0713f6ef
+azufre.webp        «Sulfur», Via Lacarno Dislocation Zone, Italy, Europe
+                   https://n2t.net/ark:/65665/3bb53dd11-bd98-415b-8e0a-e8a394bcfce0
+malaquita.webp     «Malachite», Congo (Kinshasa), Africa
+                   https://n2t.net/ark:/65665/35a9d0218-266c-4d37-bc74-c92ff92f335e
+azurita.webp       «Azurite», Morenci, Greenlee Co., Arizona, United States, North America
+                   https://n2t.net/ark:/65665/35215788b-953d-4b4e-939b-0870d3df89ca
+magnetita.webp     «Magnetite», Binnental, Valais, Switzerland, Europe
+                   https://n2t.net/ark:/65665/347cdc84d-73a8-4099-8324-2eec8952f286
+hematites.webp     «Hematite», Alston Moor, Cumbria, England, United Kingdom, Europe
+                   https://n2t.net/ark:/65665/3cc810c05-000f-4e09-9a9d-3553c2a50a67
+oro.webp           «Gold», Tuolumne Co., California, United States, North America
+                   https://n2t.net/ark:/65665/3dedd16ff-4c29-40bd-a463-5194657ddf6d
+cobre.webp         «Copper», Ajo, Pima Co., Arizona, United States, North America
+                   https://n2t.net/ark:/65665/302645430-42ac-4473-9d7e-0ecb956cbccf
+mica.webp          «Muscovite», Black Hills, Custer Co., South Dakota, United States, North America
+                   https://n2t.net/ark:/65665/35e36fef4-bd1f-4981-99df-43b2850540ee
+granate.webp       «Almandine», Westfield, Massachusetts, United States, North America
+                   https://n2t.net/ark:/65665/305651843-6552-4528-a8ae-6b17707cfb28
+esmeralda.webp     «Beryl (var. emerald)», Ural Mtns., Russia, Europe
+                   https://n2t.net/ark:/65665/3d1bcb39a-4470-46e7-bd23-f76b29fafeac
+rubi.webp          «Corundum (var. ruby)», Mandalay, Myanmar [Burma], Asia
+                   https://n2t.net/ark:/65665/3892a869a-b2e8-47b5-872a-07aa8b494d7d
+zafiro.webp        «Corundum», Malawi, Africa
+                   https://n2t.net/ark:/65665/312ccf5cc-da37-48b5-a4a1-08472ce59ce9
+diamante.webp      «Diamond», Murfreesboro, Pike Co., Arkansas, United States, North America
+                   https://n2t.net/ark:/65665/3d8fbfaea-2de7-4865-b3e4-0adccadca948
+grafito.webp       «Graphite», Rossie, Saint Lawrence Co., New York, United States, North America
+                   https://n2t.net/ark:/65665/3223c43b5-95f2-4eb2-9441-a6d67c0346f7
+turquesa.webp      «Turquoise», Arizona, United States, North America
+                   https://n2t.net/ark:/65665/355a27aba-f8dc-4946-bcc5-7461c7b64b37
+feldespato.webp    «Microcline», Tarryall Mtns., Park Co., Colorado, United States, North America
+                   https://n2t.net/ark:/65665/391677ad3-531d-4a81-86a2-db543f3ccf8a
+apatito.webp       «Apatite», Russia, Europe
+                   https://n2t.net/ark:/65665/37ac0195e-4e89-451d-bbc2-f4846fa86589
+topacio.webp       «Topaz», Tepetate, San Luis Potosí, Mexico, North America
+                   https://n2t.net/ark:/65665/3d00e6bc8-42d8-4f69-a577-0c62e0718de4
+granito.webp       «Granite», Rostock Dist, East Germany, Europe
+                   https://n2t.net/ark:/65665/3befc3f4e-deea-46f5-b16d-55c8d43ff149
+basalto.webp       «Basalt», Laki Flow, E Arm of (1783), Iceland, Europe
+                   https://n2t.net/ark:/65665/3d2293912-0797-4044-88c3-cf3b0714d970
+pomez.webp         «Pumice», Near Crater Lake National Park; 5 mi N Of Union City., Oregon, United States, North America
+                   https://n2t.net/ark:/65665/3447e7009-930b-4b13-bafe-11e841c29427
+obsidiana.webp     «Obsidian»
+                   https://n2t.net/ark:/65665/33240826d-be2c-41db-a1f0-bc3c32e144a5
+arenisca.webp      «Sandstone»
+                   https://n2t.net/ark:/65665/308d5f16a-cb37-407e-b5df-372615e272f0
+caliza.webp        «Fossiliferous limestone», Masqat, Oman, Asia, Indian Ocean
+                   https://n2t.net/ark:/65665/3ddd91133-75fd-492e-a1a8-787c3d142783
+conglomerado.webp  «Conglomerate», Michigan, United States, North America
+                   https://n2t.net/ark:/65665/3682780ef-8ac7-402f-bc26-f34ee402cb7a
+marmol.webp        «Marble», Alaska, United States, North America
+                   https://n2t.net/ark:/65665/39fc44e73-ffbd-4f97-bd58-29e5dab7da52
+pizarra.webp       «Slate», Lorraine, France, Europe
+                   https://n2t.net/ark:/65665/35614f5bf-7591-4fea-9ae1-e4462bea333e

@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
                 try {
                     InputStream in = getAssets().open(path.substring(1));
                     String mime = path.endsWith(".html") ? "text/html" : path.endsWith(".js") ? "text/javascript"
-                            : path.endsWith(".css") ? "text/css" : path.endsWith(".png") ? "image/png" : "application/octet-stream";
+                            : path.endsWith(".css") ? "text/css" : path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "application/octet-stream";
                     return new WebResourceResponse(mime, "utf-8", in);
                 } catch (Exception e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", null, null);
